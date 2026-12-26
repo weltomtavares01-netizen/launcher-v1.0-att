@@ -1,5 +1,5 @@
 import { Image, type ImageSource } from "expo-image";
-import { memo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { View, type LayoutChangeEvent, type ViewStyle } from "react-native";
 
 import type { Brand } from "@/lib/brands";
@@ -115,7 +115,10 @@ function StaticHomePreviewView({
     setCanvas((current) => current.width === width && current.height === height ? current : { width, height });
   };
 
-  const homeProps: HomeProps = {
+  // Keep the real HOME component's props stable while only the wallpaper changes.
+  // All five HOME layouts are memoized; stable props prevent them from rebuilding
+  // their clocks, shortcuts and player preview for an image-only selection.
+  const homeProps = useMemo<HomeProps>(() => ({
     hidden: false,
     staticPreview: true,
     width: frame.width,
@@ -137,7 +140,7 @@ function StaticHomePreviewView({
     onPlayer: NO_ACTION,
     onOpenSlot: NO_SLOT_ACTION,
     onHoldSlot: NO_SLOT_ACTION,
-  };
+  }), [frame.width, stamp.time, stamp.date, brand, vehicle, slots, apps, cardStyle, light, offerDefault]);
 
   return (
     <View
