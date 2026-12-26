@@ -404,7 +404,8 @@ async function rescan(list: MediaEntry[] = snap.roots) {
     });
     if (scanTurn !== turn) return;
     covers.clear();
-    set({ tracks: found.tracks, truncated: found.truncated });
+    // Publish the completed library and stop the progress state in one notification.
+    set({ tracks: found.tracks, truncated: found.truncated, scanning: null });
     await AsyncStorage.setItem(INDEX_KEY, JSON.stringify(packIndex(found.tracks)));
     if (found.unreadable.length > 0) say(`Sem acesso a ${found.unreadable.join(", ")}: confira se o pendrive está conectado`);
     else if (list.length > 0) {
