@@ -1,5 +1,5 @@
 import { Image } from "expo-image";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 import { startErrand } from "@/lib/away";
@@ -24,7 +24,7 @@ export function PersonalizationPanel({
   value: Personalization;
   onChange: (next: Personalization) => void;
   onBack: () => void;
-  homePreview: React.ReactNode;
+  homePreview: ReactNode;
 }) {
   const s = useScale();
   const colors = useThemeColors();
