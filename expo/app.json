@@ -24,6 +24,7 @@
     "plugins": [
       "./plugins/lovable-android-min-sdk",
       "./plugins/launcher-home",
+      "./plugins/with-android-release-optimization",
       "expo-router",
       "expo-asset",
       [
