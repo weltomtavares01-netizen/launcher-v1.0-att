@@ -59,13 +59,10 @@ export function PersonalizationPanel({
   const [previewBox, setPreviewBox] = useState({ width: 0, height: 0 });
   const [galleryColumnWidth, setGalleryColumnWidth] = useState(0);
   // Scale the source HOME uniformly to fit the measured preview viewport.
+  // Fit the complete HOME inside the measured inner viewport, preserving its exact aspect ratio.
   const previewScale = previewBox.width > 0 && previewBox.height > 0
-    ? Math.max(0.01, Math.min(
-        1,
-        (previewBox.width - s.px(20)) / homePreviewWidth,
-        (previewBox.height - s.px(20)) / homePreviewHeight,
-      ))
-    : Math.min((viewport.width * 0.45) / homePreviewWidth, (viewport.height * 0.48) / homePreviewHeight);
+    ? Math.min(1, previewBox.width / homePreviewWidth, previewBox.height / homePreviewHeight)
+    : Math.min(1, (viewport.width * 0.4) / homePreviewWidth, (viewport.height * 0.4) / homePreviewHeight);
   const currentLayoutIndex = Math.max(0, LAYOUTS.findIndex((item) => item.id === value.layout));
   const currentWallpaperIndex = Math.max(0, THEMES.findIndex((item) => item.id === previewThemeId));
   const changeLayout = (nextIndex: number) => {
@@ -346,12 +343,15 @@ export function PersonalizationPanel({
                 <Text className="font-semibold text-foreground" style={{ fontSize: s.type(16, 10), letterSpacing: 0.8 }}>PRÉVIA DA HOME</Text>
                 <Text className="text-muted-foreground" style={{ fontSize: s.type(13, 8) }}>{LAYOUTS.find((item) => item.id === value.layout)?.name} · {photoOn ? "Minha foto" : THEMES.find((item) => item.id === value.theme)?.name}</Text>
               </View>
-              <View onLayout={(event) => {
-                const { width, height } = event.nativeEvent.layout;
-                setPreviewBox((current) => current.width === width && current.height === height ? current : { width, height });
-              }} style={{ width: "100%", flex: 1, alignItems: "center", justifyContent: "center", overflow: "hidden", backgroundColor: colors.background, borderRadius: s.px(10), padding: s.px(8) }}>
-                <View style={{ width: homePreviewWidth * previewScale, height: homePreviewHeight * previewScale, alignItems: "center", justifyContent: "center", overflow: "hidden", borderRadius: s.px(8), borderWidth: 1, borderColor: colors.border, backgroundColor: "#080808" }}>
-                  <View style={{ position: "absolute", left: -(homePreviewWidth * (1 - previewScale)) / 2, top: -(homePreviewHeight * (1 - previewScale)) / 2, width: homePreviewWidth, height: homePreviewHeight, transform: [{ scale: previewScale }] }}>
+              <View style={{ width: "100%", flex: 1, minHeight: 0, backgroundColor: colors.background, borderRadius: s.px(10), padding: s.px(8) }}>
+                <View
+                  onLayout={(event) => {
+                    const { width, height } = event.nativeEvent.layout;
+                    setPreviewBox((current) => current.width === width && current.height === height ? current : { width, height });
+                  }}
+                  style={{ flex: 1, minWidth: 0, minHeight: 0, alignItems: "center", justifyContent: "center", overflow: "hidden", borderRadius: s.px(8), borderWidth: 1, borderColor: colors.border, backgroundColor: "#080808" }}
+                >
+                  <View style={{ width: homePreviewWidth, height: homePreviewHeight, alignItems: "center", justifyContent: "center", transform: [{ scale: previewScale }] }}>
                     {homePreview(value.layout, previewThemeId)}
                   </View>
                 </View>
