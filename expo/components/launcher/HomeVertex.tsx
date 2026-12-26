@@ -54,7 +54,7 @@ export const HomeVertex = memo(function HomeVertex({ hidden, width, time, date, 
 
       <View className="flex-1 flex-row" style={{ gap }}>
         <View className="flex-1 justify-center">
-          <ShortcutGrid slots={slots} apps={apps} onOpen={onOpenSlot} onHold={onHoldSlot} box={box} gap={cellGap} labelSize={labelSize} />
+          <ShortcutGrid slots={slots} apps={apps} onOpen={onOpenSlot} onHold={onHoldSlot} box={box} gap={cellGap} labelSize={labelSize} rectangular />
         </View>
 
         <View className="border-hairline border-border bg-card" style={[{ width: playerW, borderRadius: s.px(24), padding: inset, justifyContent: "space-between", minWidth: 0, overflow: "hidden" }, cardStyle]}>
