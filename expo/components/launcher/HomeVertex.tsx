@@ -16,7 +16,7 @@ import { useScale } from "./scale";
 import { Icon, ModeButton } from "./ui";
 
 /** Vértice: a clean cockpit composition with a wide shortcut field and a dedicated music panel. */
-export const HomeVertex = memo(function HomeVertex({ hidden, width, time, date, brand, vehicle, music, art, onBrokenCover, slots, apps, cardStyle, light, onToggleMode, offerDefault, onSetDefault, onPlay, onPlayer, onOpenSlot, onHoldSlot }: HomeProps) {
+export const HomeVertex = memo(function HomeVertex({ hidden, staticPreview = false, width, time, date, brand, vehicle, music, art, onBrokenCover, slots, apps, cardStyle, light, onToggleMode, offerDefault, onSetDefault, onPlay, onPlayer, onOpenSlot, onHoldSlot }: HomeProps) {
   const s = useScale();
   const colors = useThemeColors();
   const { track, state: player, volume } = music;
@@ -69,7 +69,7 @@ export const HomeVertex = memo(function HomeVertex({ hidden, width, time, date, 
             <Text className="font-semibold text-foreground" numberOfLines={1} style={{ width: "100%", flexShrink: 1, fontSize: s.type(19, 11), lineHeight: s.type(22, 13), textAlign: "center", marginTop: s.px(10), paddingHorizontal: s.px(4) }}>{title}</Text>
             <Text className="text-muted-foreground" numberOfLines={1} style={{ fontSize: s.type(14, 9), marginTop: s.px(4), width: "100%", textAlign: "center" }}>{track ? track.folderName : music.tracks.length ? "Escolha uma música" : "Abra Música para começar"}</Text>
           </Pressable>
-          <Progress />
+          <Progress frozen={staticPreview} />
           <View className="flex-row items-center justify-between">
             {control("backward.end.fill", "Faixa anterior", music.back, idle)}
             <Pressable className="items-center justify-center bg-primary active:opacity-80" style={{ width: s.tap(64), height: s.tap(64), borderRadius: s.tap(64) / 2 }} accessibilityRole="button" accessibilityLabel={player.playing ? "Pausar" : "Tocar"} onPress={onPlay}>
