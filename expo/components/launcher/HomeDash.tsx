@@ -35,7 +35,7 @@ export const HomeDash = memo(function HomeDash({ hidden, width, time, date, bran
   const gridW = ((width - side * 2 - dockW - gap * 2) * 14) / 24;
   const cellGap = px(20);
   const labelSize = type(22, 12);
-  const box = Math.max(44, Math.min((gridW - cellGap * 2) / 3, (px(668) - cellGap * 2) / 3 - labelSize * 1.3 - px(12)));
+  const box = Math.max(px(44), Math.min((gridW - cellGap * 2) / 3, (px(668) - cellGap * 2) / 3 - labelSize * 1.3 - px(12)));
   const inset = px(24);
   const radius = px(32);
   const cover = px(120);
@@ -127,7 +127,7 @@ export const HomeDash = memo(function HomeDash({ hidden, width, time, date, bran
             {date}
           </Text>
           {offerDefault ? (
-            <Pressable className="justify-center active:opacity-60" style={{ minHeight: 44, minWidth: 44 }} accessibilityRole="button" onPress={onSetDefault}>
+            <Pressable className="justify-center active:opacity-60" style={{ minHeight: tap(44), minWidth: tap(44) }} accessibilityRole="button" onPress={onSetDefault}>
               <Text className="font-medium text-primary" numberOfLines={1} style={{ fontSize: type(20, 12) }}>
                 Definir como tela inicial
               </Text>
