@@ -10,7 +10,7 @@ import { useScale } from "./scale";
 import { SeekTrack } from "./SeekTrack";
 import { EqualizerPanel } from "./EqualizerPanel";
 import { MusicPanel } from "./MusicPanel";
-import { Icon, Panel, RoundButton, TextButton } from "./ui";
+import { Icon, Panel, RoundButton } from "./ui";
 
 function SeekBar({ onSeek }: { onSeek: (fraction: number) => void }) {
   const { position, duration } = useProgress();
@@ -18,7 +18,7 @@ function SeekBar({ onSeek }: { onSeek: (fraction: number) => void }) {
 }
 
 /** Player on the left and the music library on the right, together on one landscape screen. */
-export function NowPlayingPanel({ music, onBack, onLibrary }: { music: Music; onBack: () => void; onLibrary: () => void }) {
+export function NowPlayingPanel({ music, onBack }: { music: Music; onBack: () => void }) {
   const s = useScale();
   const colors = useThemeColors();
   const { track, state } = music;
@@ -68,7 +68,6 @@ export function NowPlayingPanel({ music, onBack, onLibrary }: { music: Music; on
               </View>
               <Text className="font-semibold text-foreground text-center" style={{ fontSize: s.type(25, 14) }}>Nenhuma música selecionada</Text>
               <Text className="text-muted-foreground text-center" style={{ fontSize: s.type(18, 11) }}>Escolha uma faixa na biblioteca ao lado.</Text>
-              <TextButton label="Ver músicas" primary onPress={onLibrary} />
             </View>
           )}
         </View>
