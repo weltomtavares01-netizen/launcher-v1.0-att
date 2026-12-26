@@ -1,4 +1,4 @@
-import { Image } from "expo-image";
+import { Image, type ImageSource } from "expo-image";
 import { memo, useState } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions, type ViewStyle } from "react-native";
 
@@ -38,7 +38,7 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   onChange: (next: Personalization) => void;
   onBack: () => void;
   previewFrame: HomePreviewFrame;
-  previewWallpaper: number | { uri: string } | null;
+  previewWallpaper: ImageSource | null | undefined;
   previewOverlayColor?: string;
   slots: Slot[];
   apps: Map<string, InstalledApp>;
