@@ -123,14 +123,18 @@ export default function Painel() {
     setThemeColors(colors);
   }, [colors]);
 
-  const saveLook = (next: Personalization) => {
+  const saveLook = useCallback((next: Personalization) => {
     // A photo that was replaced or removed leaves the device's storage with the choice.
     if (look.photo && look.photo !== next.photo) forgetPhoto(look.photo);
     // Handed over together with the choice, so the whole screen changes in one drawing, not two.
     setThemeColors(colorsOf(themeOf(next.theme), next.mode));
     setLook(next);
     AsyncStorage.setItem(LOOK_KEY, JSON.stringify(next)).catch(() => {});
-  };
+  }, [look.photo]);
+
+  const backFromPersonalization = useCallback(() => {
+    setPanel((current) => current?.kind === "personalize" ? current.from : null);
+  }, []);
 
   const themeVars = useMemo(
     () =>
@@ -511,7 +515,7 @@ export default function Painel() {
           <SettingsPanel
             music={music}
             isDefault={isDefault}
-            onBack={() => setPanel(panel.from)}
+            onBack={backFromPersonalization}
             onSetDefault={() => void setDefault()}
             onSystem={(action) => void system(action)}
             onPersonalizeHome={() => setPanel({ kind: "personalize", from: panel, section: "home" })}
