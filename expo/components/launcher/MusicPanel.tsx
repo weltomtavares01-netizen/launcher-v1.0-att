@@ -43,7 +43,9 @@ export function MusicPanel({
   const [albumUri, setAlbumUri] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
 
-  const albums = useMemo(() => groupAlbums(music.tracks), [music.tracks]);
+  // Grouping thousands of tracks is only needed in the Albums tab. Do not do it
+  // while opening the player on the default Folders or Music list.
+  const albums = useMemo(() => (tab === "albuns" ? groupAlbums(music.tracks) : []), [tab, music.tracks]);
   const album = albums.find((item) => item.uri === albumUri);
   const folder = tab === "pastas" ? path[path.length - 1] : undefined;
   const playingUri = music.track?.uri;
