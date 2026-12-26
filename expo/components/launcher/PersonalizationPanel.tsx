@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, Tex
 
 import { startErrand } from "@/lib/away";
 import { BRANDS } from "@/lib/brands";
-import { brandOf, cleanVehicle, colorsOf, DEFAULT_PERSONALIZATION, type LayoutId, LAYOUTS, type Personalization, showsPhoto, THEMES, type ThemeId, VEHICLE_MAX } from "@/lib/personalization";
+import { brandOf, cleanVehicle, DEFAULT_PERSONALIZATION, type LayoutId, LAYOUTS, type Personalization, showsPhoto, THEMES, type ThemeId, VEHICLE_MAX } from "@/lib/personalization";
 import { photoAvailable, pickPhoto } from "@/lib/photo";
 import { useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -118,40 +118,6 @@ export function PersonalizationPanel({
       {section === "vehicle" ? (
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: s.px(32) }}>
-          {section === "home" ? (
-            <>
-          <SectionTitle>Layout da tela inicial</SectionTitle>
-          <View className="flex-row flex-wrap" style={{ gap: s.px(20), marginTop: s.px(12) }}>
-            {LAYOUTS.map((layout) => {
-              const selected = layout.id === value.layout;
-              return (
-                <Pressable
-                  key={layout.id}
-                  className="active:opacity-60"
-                  style={{ width: themeW, minHeight: 44, gap: s.px(8) }}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Layout ${layout.name}`}
-                  accessibilityState={{ selected }}
-                  onPress={() => {
-                    setGalleryIndex(LAYOUTS.findIndex((item) => item.id === layout.id));
-                    setGallery("layout");
-                  }}
-                >
-                  <LayoutSketch layout={layout.id} width={themeW} selected={selected} />
-                  <Text className={cn("font-medium", selected ? "text-primary" : "text-foreground")} numberOfLines={1} style={{ fontSize: label, lineHeight: label * 1.3 }}>
-                    {layout.name}
-                  </Text>
-                  <Text className="text-muted-foreground" numberOfLines={2} style={{ fontSize: s.type(18, 11), lineHeight: s.type(18, 11) * 1.3 }}>
-                    {layout.note}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-
-            </>
-          ) : (
-            <>
           <SectionTitle>Nome do veículo</SectionTitle>
           <TextInput
             className="bg-input font-medium text-foreground"
@@ -208,122 +174,7 @@ export function PersonalizationPanel({
             })}
           </View>
 
-            </>
-          )}
 
-          {section === "home" ? (
-            <>
-          <SectionTitle>Modo</SectionTitle>
-          <View className="flex-row flex-wrap" style={{ gap: s.px(16), marginTop: s.px(12) }}>
-            <Pill label="Escuro" selected={value.mode === "escuro"} onPress={() => onChange({ ...value, mode: "escuro" })} />
-            <Pill label="Claro (dia)" selected={value.mode === "claro"} onPress={() => onChange({ ...value, mode: "claro" })} />
-          </View>
-
-          <SectionTitle>Tema e wallpaper</SectionTitle>
-          <View className="flex-row flex-wrap" style={{ gap: s.px(20), marginTop: s.px(12) }}>
-            {THEMES.map((theme) => {
-              const selected = theme.id === value.theme;
-              const wallpaper = (value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[theme.id];
-              const tones = colorsOf(theme, value.mode);
-              return (
-                <Pressable
-                  key={theme.id}
-                  className="active:opacity-60"
-                  style={{ width: themeW, minHeight: 44, gap: s.px(8) }}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Tema ${theme.name}`}
-                  accessibilityState={{ selected }}
-                  onPress={() => {
-                    setGalleryIndex(THEMES.findIndex((item) => item.id === theme.id));
-                    setGallery("wallpaper");
-                  }}
-                >
-                  <View
-                    className="overflow-hidden"
-                    style={{
-                      width: themeW,
-                      height: (themeW * 9) / 16,
-                      borderRadius: s.px(20),
-                      borderWidth: 2,
-                      borderColor: selected ? colors.primary : tones.border,
-                      backgroundColor: tones.background,
-                    }}
-                  >
-                    {wallpaper ? <Image source={wallpaper} contentFit="cover" style={{ width: "100%", height: "100%" }} /> : undefined}
-                    {/* The theme's own accent and surfaces, so the colors are seen before choosing. */}
-                    <View className="absolute flex-row items-center" style={{ left: s.px(14), bottom: s.px(12), gap: s.px(8) }}>
-                      <View style={{ width: s.px(40), height: s.px(14), borderRadius: s.px(7), backgroundColor: tones.primary }} />
-                      <View style={{ width: s.px(22), height: s.px(14), borderRadius: s.px(7), backgroundColor: tones.secondary }} />
-                    </View>
-                  </View>
-                  <Text className={cn("font-medium", selected ? "text-primary" : "text-foreground")} numberOfLines={1} style={{ fontSize: label, lineHeight: label * 1.3 }}>
-                    {theme.name}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-
-          <SectionTitle>Sua foto de fundo</SectionTitle>
-          <View className="flex-row flex-wrap items-center" style={{ gap: s.px(24), marginTop: s.px(12) }}>
-            <Pressable
-              className="items-center justify-center overflow-hidden bg-secondary active:opacity-60"
-              style={{
-                width: themeW,
-                height: (themeW * 9) / 16,
-                borderRadius: s.px(20),
-                borderWidth: 2,
-                borderColor: photoOn ? colors.primary : colors.border,
-                opacity: photoAvailable || value.photo ? 1 : 0.4,
-              }}
-              accessibilityRole="button"
-              accessibilityLabel={value.photo ? "Usar minha foto como fundo" : "Escolher foto"}
-              accessibilityState={{ selected: photoOn, disabled: !photoAvailable && !value.photo }}
-              disabled={!photoAvailable && !value.photo}
-              onPress={() => {
-                if (value.photo) {
-                  onChange({ ...value, photoOn: true });
-                  setGalleryIndex(0);
-                  setGallery("photo");
-                } else {
-                  void choosePhoto();
-                }
-              }}
-            >
-              {value.photo ? (
-                <Image source={{ uri: value.photo }} contentFit="cover" style={{ width: "100%", height: "100%" }} />
-              ) : (
-                <Icon name="photo" android="image" size={s.type(56, 28)} color={colors.mutedForeground} />
-              )}
-            </Pressable>
-            <View style={{ flex: 1, minWidth: s.px(320), gap: s.px(16) }}>
-              <Text className="text-muted-foreground" style={{ fontSize: label, lineHeight: label * 1.35 }}>
-                {!photoAvailable
-                  ? "Escolher uma foto funciona no aparelho, não nesta prévia."
-                  : photoFailed
-                    ? "Não foi possível guardar essa foto. Tente outra."
-                    : "A foto fica no lugar do wallpaper. As cores continuam as do tema escolhido."}
-              </Text>
-              <View className="flex-row flex-wrap" style={{ gap: s.px(12) }}>
-                {value.photo ? (
-                  <>
-                    <Pill label="Usar foto" selected={photoOn} onPress={() => onChange({ ...value, photoOn: true })} />
-                    <Pill label="Usar wallpaper do tema" selected={!photoOn} onPress={() => onChange({ ...value, photoOn: false })} />
-                    <Pill label="Trocar foto" onPress={choosePhoto} />
-                    <Pill
-                      label="Remover foto"
-                      onPress={() => {
-                        setPhotoFailed(false);
-                        onChange({ ...value, photo: null, photoOn: false });
-                      }}
-                    />
-                  </>
-                ) : (
-                  <TextButton label="Escolher foto" primary disabled={!photoAvailable} onPress={choosePhoto} />
-                )}
-              </View>
-            </View>
-          </View>
 
           <View className="flex-row" style={{ marginTop: s.px(32) }}>
             <TextButton
@@ -335,8 +186,6 @@ export function PersonalizationPanel({
               }}
             />
           </View>
-            </>
-          ) : null}
         </ScrollView>
       </KeyboardAvoidingView>
       ) : null}
