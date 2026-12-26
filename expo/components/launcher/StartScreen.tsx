@@ -11,8 +11,8 @@ import { BrandLogo } from "./BrandMark";
 import { useScale } from "./scale";
 
 /** Brief brand welcome; prioritize showing HOME quickly on low-memory head units. */
-const HOLD = 80;
-const LIFT = 100;
+const HOLD = 1800;
+const LIFT = 200;
 
 /**
  * What shows when the launcher starts and each time HOME brings it back, as the car is turned on: the chosen maker's mark lights up over the theme's
