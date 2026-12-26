@@ -90,6 +90,15 @@ function set(patch: Partial<Snapshot>) {
 
   if (trackChanged) followCover();
   if (persistentChanged) scheduleSave();
+
+  if (keys.includes("state")) {
+    if (snap.state.playing) {
+      if (playerReleaseTimer) clearTimeout(playerReleaseTimer);
+      playerReleaseTimer = null;
+    } else {
+      schedulePausedPlayerRelease();
+    }
+  }
 }
 
 /** Seconds played and length of the current track, apart from the rest so only the progress bar follows each second. */
@@ -114,6 +123,8 @@ export function useProgress(): Progress {
 
 let player: AudioPlayer | null = null;
 let audioModeReady: Promise<void> = Promise.resolve();
+let playerReleaseTimer: ReturnType<typeof setTimeout> | null = null;
+let playerAppStateSubscription: ReturnType<typeof AppState.addEventListener> | null = null;
 let loadedUri: string | null = null;
 let failedUri: string | null = null;
 let finishedAt = 0;
@@ -140,6 +151,10 @@ function followCover() {
   setTimeout(() => {
     if (!folder || covers.has(folder)) return;
     const found = findCover(folder);
+    if (covers.size >= 64) {
+      const oldest = covers.keys().next().value;
+      if (oldest !== undefined) covers.delete(oldest);
+    }
     covers.set(folder, found);
     if (coverFolder === folder && found) set({ cover: found });
   }, 400);
@@ -167,6 +182,35 @@ function scheduleSave() {
 }
 
 // ---- Sound
+/**
+ * A paused player no longer needs a decoder or audio session forever.
+ * Keep it briefly for quick resume, then release native resources. Playing audio is never released.
+ */
+function schedulePausedPlayerRelease() {
+  if (!player || snap.state.playing) return;
+  if (playerReleaseTimer) clearTimeout(playerReleaseTimer);
+  const idlePlayer = player;
+  playerReleaseTimer = setTimeout(() => {
+    playerReleaseTimer = null;
+    if (player !== idlePlayer || snap.state.playing) return;
+
+    player = null;
+    loadedUri = null;
+    failedUri = null;
+    try {
+      idlePlayer.remove();
+    } catch {
+      // Native player may already have been released by Android.
+    }
+
+    playerAppStateSubscription?.remove();
+    playerAppStateSubscription = null;
+
+    const held = globalThis as { __rotaLauncherPlayer?: AudioPlayer };
+    if (held.__rotaLauncherPlayer === idlePlayer) delete held.__rotaLauncherPlayer;
+  }, 60_000);
+}
+
 function ensurePlayer(): AudioPlayer | null {
   if (player) return player;
   const Audio = getAudioModule();
@@ -193,7 +237,7 @@ function ensurePlayer(): AudioPlayer | null {
     held.__rotaLauncherPlayer = created;
     created.volume = systemVolumeAvailable ? 1 : snap.volume / VOLUME_MAX;
     created.addListener("playbackStatusUpdate", onStatus);
-    AppState.addEventListener("change", (state) => {
+    playerAppStateSubscription ??= AppState.addEventListener("change", (state) => {
       if (state === "active") syncFromSound();
     });
     return created;
@@ -370,6 +414,8 @@ function playList(list: Track[], index: number) {
 
 /** False when there is nothing to play yet. */
 function toggle(): boolean {
+  if (playerReleaseTimer) clearTimeout(playerReleaseTimer);
+  playerReleaseTimer = null;
   const current = snap.state;
   const now = nowTrack();
   if (!now) {
