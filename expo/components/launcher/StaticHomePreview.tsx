@@ -1,84 +1,159 @@
 import { Image } from "expo-image";
-import { memo } from "react";
-import { Text, View } from "react-native";
+import { memo, useState } from "react";
+import { View, type LayoutChangeEvent, type ViewStyle } from "react-native";
 
-import type { LayoutId, ThemeColors } from "@/lib/personalization";
+import type { Brand } from "@/lib/brands";
+import type { InstalledApp } from "@/lib/launcher";
+import type { LayoutId } from "@/lib/personalization";
+import type { Slot } from "@/lib/shortcuts";
+import type { Music } from "@/lib/use-music";
+import { useThemeColors } from "@/lib/theme";
+
+import { HomeClassic } from "./HomeClassic";
+import { HomeConsole } from "./HomeConsole";
+import { HomeDash } from "./HomeDash";
+import { HomeMinimal } from "./HomeMinimal";
+import { HomeVertex } from "./HomeVertex";
+import type { HomeProps } from "./home";
+
+export type HomePreviewFrame = {
+  width: number;
+  height: number;
+  style: ViewStyle;
+};
 
 type Props = {
   layout: LayoutId;
   wallpaper: number | { uri: string } | null;
   wallpaperFit: "cover" | "fill";
-  colors: ThemeColors;
+  overlayColor?: string;
+  frame: HomePreviewFrame;
+  brand: Brand | null;
   vehicle: string;
-  brandName: string | null;
+  slots: Slot[];
+  apps: Map<string, InstalledApp>;
+  cardStyle: ViewStyle | undefined;
+  light: boolean;
+  offerDefault: boolean;
 };
 
-function TileGrid({ colors, columns = 3 }: { colors: ThemeColors; columns?: number }) {
-  return (
-    <View style={{ flex: 1, flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignContent: "space-between", gap: 5 }}>
-      {Array.from({ length: 9 }, (_, index) => (
-        <View key={index} style={{ width: columns === 3 ? "31%" : "18%", height: "30%", alignItems: "center", justifyContent: "center", gap: 4 }}>
-          <View style={{ width: 25, height: 25, maxWidth: "85%", aspectRatio: 1, borderRadius: 7, backgroundColor: colors.secondary, borderWidth: 1, borderColor: colors.border }} />
-          <View style={{ width: "68%", height: 3, borderRadius: 2, backgroundColor: colors.foreground, opacity: 0.62 }} />
-        </View>
-      ))}
-    </View>
-  );
+const NO_ACTION = () => {};
+const NO_SLOT_ACTION = (_slot: Slot, _index: number) => {};
+
+// A frozen fixture: the real HOME layout is reused, but the preview never subscribes to live playback.
+const PREVIEW_MUSIC = {
+  ready: true,
+  roots: [],
+  tracks: [],
+  truncated: false,
+  scanning: null,
+  queue: [],
+  state: { playing: false, shuffle: false, repeat: "off", cursor: 0, order: [], position: 0 },
+  volume: 12,
+  cover: null,
+  track: undefined,
+  soundAvailable: false,
+  storageAvailable: false,
+  playList: NO_ACTION,
+  toggle: () => false,
+  skip: NO_ACTION,
+  back: NO_ACTION,
+  shuffle: NO_ACTION,
+  repeat: NO_ACTION,
+  seek: NO_ACTION,
+  changeVolume: NO_ACTION,
+  toggleMute: NO_ACTION,
+  addFolder: NO_ACTION,
+  removeFolder: NO_ACTION,
+  rescan: NO_ACTION,
+} as unknown as Music;
+
+const WEEKDAYS = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
+const MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+
+function frozenDate() {
+  const now = new Date();
+  const time = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+  const date = WEEKDAYS[now.getDay()] + ", " + now.getDate() + " de " + MONTHS[now.getMonth()];
+  return { time, date };
 }
 
-export const StaticHomePreview = memo(StaticHomePreviewView);
-
-function PlayerCard({ colors, horizontal = false }: { colors: ThemeColors; horizontal?: boolean }) {
-  return (
-    <View style={{ flex: 1, minWidth: 0, minHeight: 0, flexDirection: horizontal ? "row" : "column", alignItems: "center", justifyContent: "center", gap: 8, padding: 9, borderRadius: 9, backgroundColor: colors.card + "D9", borderWidth: 1, borderColor: colors.border }}>
-      <View style={{ width: horizontal ? 42 : "42%", maxWidth: 54, aspectRatio: 1, borderRadius: 7, backgroundColor: colors.secondary, alignItems: "center", justifyContent: "center" }}>
-        <View style={{ width: "35%", height: "35%", borderRadius: 5, borderWidth: 2, borderColor: colors.primary }} />
-      </View>
-      <View style={{ flex: 1, width: "100%", minWidth: 0, gap: 5 }}>
-        <View style={{ width: "74%", height: 5, borderRadius: 3, backgroundColor: colors.foreground, opacity: 0.84 }} />
-        <View style={{ width: "48%", height: 4, borderRadius: 3, backgroundColor: colors.mutedForeground, opacity: 0.8 }} />
-        <View style={{ height: 3, borderRadius: 2, marginTop: 4, backgroundColor: colors.primary, opacity: 0.7 }} />
-        <View style={{ flexDirection: "row", justifyContent: "center", gap: 12, marginTop: 3 }}>
-          {[0, 1, 2].map((item) => <View key={item} style={{ width: 7, height: 7, borderRadius: 5, backgroundColor: colors.foreground, opacity: 0.8 }} />)}
-        </View>
-      </View>
-    </View>
-  );
+function homeForLayout(layout: LayoutId) {
+  if (layout === "vertice") return HomeVertex;
+  if (layout === "console") return HomeConsole;
+  if (layout === "painel") return HomeDash;
+  if (layout === "minimo") return HomeMinimal;
+  return HomeClassic;
 }
 
-function Clock({ colors, large = false }: { colors: ThemeColors; large?: boolean }) {
-  return (
-    <View style={{ gap: 3 }}>
-      <Text numberOfLines={1} style={{ color: colors.foreground, fontSize: large ? 30 : 19, lineHeight: large ? 34 : 23, fontWeight: "300", letterSpacing: -1 }}>12:45</Text>
-      <View style={{ width: "76%", height: 3, borderRadius: 2, backgroundColor: colors.mutedForeground, opacity: 0.7 }} />
-    </View>
-  );
-}
+/** Draws the actual selected HOME layout on a frozen, non-interactive canvas. */
+function StaticHomePreviewView({
+  layout,
+  wallpaper,
+  wallpaperFit,
+  overlayColor,
+  frame,
+  brand,
+  vehicle,
+  slots,
+  apps,
+  cardStyle,
+  light,
+  offerDefault,
+}: Props) {
+  const colors = useThemeColors();
+  const [stamp] = useState(frozenDate);
+  const [canvas, setCanvas] = useState({ width: 0, height: 0 });
+  const Home = homeForLayout(layout);
+  const scale = canvas.width > 0 && canvas.height > 0
+    ? Math.min(canvas.width / frame.width, canvas.height / frame.height)
+    : 0;
 
-function StaticHomePreviewView({ layout, wallpaper, wallpaperFit, colors, vehicle, brandName }: Props) {
-  const title = vehicle || brandName || "NEXOR";
-  const topLine = (
-    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-      <Clock colors={colors} />
-      <Text numberOfLines={1} style={{ color: colors.foreground, fontSize: 11, fontWeight: "600", letterSpacing: 1.2, maxWidth: "55%" }}>{title.toUpperCase()}</Text>
-    </View>
-  );
-  const footer = (
-    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-      <View style={{ width: "24%", height: 4, borderRadius: 3, backgroundColor: colors.foreground, opacity: 0.54 }} />
-      <View style={{ flexDirection: "row", gap: 5 }}>
-        {[0, 1, 2, 3, 4].map((item) => <View key={item} style={{ width: 15, height: 15, borderRadius: 5, backgroundColor: colors.secondary, borderWidth: 1, borderColor: colors.border }} />)}
-      </View>
-      <View style={{ width: 34, height: 4, borderRadius: 3, backgroundColor: colors.primary }} />
-    </View>
-  );
+  const onCanvasLayout = (event: LayoutChangeEvent) => {
+    const width = event.nativeEvent.layout.width;
+    const height = event.nativeEvent.layout.height;
+    setCanvas((current) => current.width === width && current.height === height ? current : { width, height });
+  };
+
+  const homeProps: HomeProps = {
+    hidden: false,
+    staticPreview: true,
+    width: frame.width,
+    time: stamp.time,
+    date: stamp.date,
+    brand,
+    vehicle,
+    music: PREVIEW_MUSIC,
+    art: null,
+    onBrokenCover: NO_ACTION,
+    slots,
+    apps,
+    cardStyle,
+    light,
+    onToggleMode: NO_ACTION,
+    offerDefault,
+    onSetDefault: NO_ACTION,
+    onPlay: NO_ACTION,
+    onPlayer: NO_ACTION,
+    onOpenSlot: NO_SLOT_ACTION,
+    onHoldSlot: NO_SLOT_ACTION,
+  };
 
   return (
     <View
-      accessible
-      accessibilityLabel={`Prévia estática do layout ${layout}, sem controles ativos`}
       pointerEvents="none"
-      style={{ width: "100%", aspectRatio: 16 / 9, overflow: "hidden", borderRadius: 9, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.background }}
+      accessible
+      accessibilityLabel={"Prévia estática do layout real " + layout}
+      onLayout={onCanvasLayout}
+      style={{
+        width: "100%",
+        aspectRatio: 16 / 9,
+        overflow: "hidden",
+        borderRadius: 9,
+        borderWidth: 1,
+        borderColor: colors.border,
+        backgroundColor: colors.background,
+      }}
     >
       {wallpaper ? (
         <Image
@@ -91,75 +166,28 @@ function StaticHomePreviewView({ layout, wallpaper, wallpaperFit, colors, vehicl
           accessible={false}
         />
       ) : null}
-      <View style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: colors.background + (wallpaper ? "55" : "00") }} />
-      <View style={{ flex: 1, padding: 13, gap: 9 }}>
-        {layout === "classico" ? (
-          <>
-            <View style={{ flex: 1, flexDirection: "row", gap: 10 }}>
-              <View style={{ flex: 1, gap: 8 }}>
-                <Clock colors={colors} large />
-                <PlayerCard colors={colors} horizontal />
-              </View>
-              <View style={{ flex: 1.12, padding: 6, borderRadius: 9, backgroundColor: colors.card + "B8" }}>
-                <TileGrid colors={colors} />
-              </View>
-            </View>
-            {footer}
-          </>
-        ) : layout === "console" ? (
-          <>
-            {topLine}
-            <View style={{ flex: 1, flexDirection: "row", gap: 9 }}>
-              <PlayerCard colors={colors} horizontal />
-              <View style={{ width: "18%", justifyContent: "space-around", alignItems: "center", borderRadius: 9, backgroundColor: colors.card + "B8" }}>
-                {["+", "−", "♪"].map((item) => <Text key={item} style={{ color: colors.foreground, fontSize: 17, fontWeight: "600" }}>{item}</Text>)}
-              </View>
-            </View>
-            {footer}
-          </>
-        ) : layout === "minimo" ? (
-          <>
-            {topLine}
-            <View style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 8 }}>
-              <Clock colors={colors} large />
-              <View style={{ width: "60%", height: 36 }}>
-                <PlayerCard colors={colors} horizontal />
-              </View>
-            </View>
-            {footer}
-          </>
-        ) : layout === "painel" ? (
-          <>
-            <View style={{ flex: 1, flexDirection: "row", gap: 9 }}>
-              <View style={{ width: "13%", borderRadius: 9, backgroundColor: colors.card + "C8", alignItems: "center", justifyContent: "space-around", padding: 5 }}>
-                <Clock colors={colors} />
-                <Text style={{ color: colors.foreground, fontSize: 16 }}>−</Text>
-                <Text style={{ color: colors.foreground, fontSize: 16 }}>+</Text>
-              </View>
-              <View style={{ flex: 1, borderRadius: 9, padding: 7, backgroundColor: colors.card + "B8" }}>
-                <TileGrid colors={colors} />
-              </View>
-              <View style={{ width: "28%" }}>
-                <PlayerCard colors={colors} />
-              </View>
-            </View>
-            {footer}
-          </>
-        ) : (
-          <>
-            {topLine}
-            <View style={{ flex: 1, flexDirection: "row", gap: 9 }}>
-              <View style={{ flex: 1.5, borderRadius: 9, padding: 7, backgroundColor: colors.card + "B8" }}>
-                <TileGrid colors={colors} />
-              </View>
-              <View style={{ width: "31%" }}>
-                <PlayerCard colors={colors} />
-              </View>
-            </View>
-            {footer}
-          </>
-        )}
-      </View>
+      {overlayColor ? (
+        <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: overlayColor }} />
+      ) : null}
+      {scale > 0 ? (
+        <View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            width: frame.width,
+            height: frame.height,
+            left: (canvas.width - frame.width) / 2,
+            top: (canvas.height - frame.height) / 2,
+            transform: [{ scale }],
+          }}
+        >
+          <View style={frame.style}>
+            <Home {...homeProps} />
+          </View>
+        </View>
+      ) : null}
     </View>
   );
 }
+
+export const StaticHomePreview = memo(StaticHomePreviewView);
