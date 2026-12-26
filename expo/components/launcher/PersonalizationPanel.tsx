@@ -38,7 +38,7 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   onChange: (next: Personalization) => void;
   onBack: () => void;
   previewFrame: HomePreviewFrame;
-  previewWallpaper: ImageSource | null | undefined;
+  previewWallpaper: number | ImageSource | null | undefined;
   previewOverlayColor?: string;
   slots: Slot[];
   apps: Map<string, InstalledApp>;
