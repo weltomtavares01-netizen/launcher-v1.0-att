@@ -29,7 +29,7 @@ function Glyph({ slot, icon, size, glyph }: { slot: Slot; icon: string | undefin
 }
 
 /** The nine shortcuts of the classic home screen, three by three. */
-export const ShortcutGrid = memo(function ShortcutGrid({ slots, apps, onOpen, onHold, box, gap, labelSize }: Common & { box: number; gap: number; labelSize: number }) {
+export const ShortcutGrid = memo(function ShortcutGrid({ slots, apps, onOpen, onHold, box, gap, labelSize, rectangular = false }: Common & { box: number; gap: number; labelSize: number; rectangular?: boolean }) {
   const s = useScale();
   return (
     <View style={{ flex: 14, gap }}>
@@ -48,8 +48,8 @@ export const ShortcutGrid = memo(function ShortcutGrid({ slots, apps, onOpen, on
                 onPress={() => onOpen(slot, index)}
                 onLongPress={() => onHold(slot, index)}
               >
-                <View className="items-center justify-center border-hairline border-border bg-secondary" style={{ width: box, height: box, borderRadius: box * 0.24 }}>
-                  <Glyph slot={slot} icon={slot.kind === "app" ? apps.get(slot.packageName)?.icon : undefined} size={box * 0.66} glyph={box * 0.42} />
+                <View className="items-center justify-center border-hairline border-border bg-secondary" style={{ width: rectangular ? box * 1.42 : box, height: rectangular ? box * 0.78 : box, borderRadius: rectangular ? box * 0.16 : box * 0.24 }}>
+                  <Glyph slot={slot} icon={slot.kind === "app" ? apps.get(slot.packageName)?.icon : undefined} size={rectangular ? box * 0.42 : box * 0.66} glyph={rectangular ? box * 0.38 : box * 0.42} />
                 </View>
                 <Text
                   className={slot.kind === "empty" ? "text-muted-foreground" : "text-foreground"}
