@@ -19,10 +19,12 @@ export function PersonalizationPanel({
   value,
   onChange,
   onBack,
+  homePreview,
 }: {
   value: Personalization;
   onChange: (next: Personalization) => void;
   onBack: () => void;
+  homePreview: React.ReactNode;
 }) {
   const s = useScale();
   const colors = useThemeColors();
@@ -147,7 +149,9 @@ export function PersonalizationPanel({
           </View>
 
           <SectionTitle>Tema e wallpaper</SectionTitle>
-          <HomeThemePreview value={value} />
+          <View style={{ width: "100%", aspectRatio: 16 / 9, marginTop: s.px(12), borderRadius: s.px(16), overflow: "hidden", borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.background }}>
+            {homePreview}
+          </View>
           <View className="flex-row flex-wrap" style={{ gap: s.px(20), marginTop: s.px(12) }}>
             {THEMES.map((theme) => {
               const selected = theme.id === value.theme;
@@ -255,65 +259,6 @@ export function PersonalizationPanel({
         </ScrollView>
       </KeyboardAvoidingView>
     </Panel>
-  );
-}
-
-function HomeThemePreview({ value }: { value: Personalization }) {
-  const s = useScale();
-  const theme = THEMES.find((item) => item.id === value.theme) ?? THEMES[0];
-  const colors = colorsOf(theme, value.mode);
-  const brand = brandOf(value.brand);
-  const wallpaper = value.photoOn && value.photo ? { uri: value.photo } : (value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[theme.id];
-  const icons = ["music.note", "play.rectangle", "folder", "dot.radiowaves.left.and.right", "wave.3.right", "square.grid.2x2"];
-  return (
-    <View style={{ width: "100%", aspectRatio: 16 / 9, marginTop: s.px(12), padding: s.px(14), borderRadius: s.px(16), overflow: "hidden", borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.background }}>
-      {wallpaper ? <Image source={wallpaper} contentFit="cover" style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, opacity: 0.45 }} /> : null}
-      <View style={{ flex: 1, justifyContent: "space-between" }}>
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-          <View>
-            <Text style={{ color: colors.foreground, fontSize: s.type(28, 14), fontWeight: "300" }}>09:41</Text>
-            <Text style={{ color: colors.mutedForeground, fontSize: s.type(10, 7) }}>SEXTA-FEIRA · 26 DE DEZEMBRO</Text>
-          </View>
-          <Icon name="bluetooth" size={s.px(18)} color={colors.mutedForeground} />
-        </View>
-        <View style={{ flex: 1, flexDirection: "row", gap: s.px(10), paddingVertical: s.px(8) }}>
-          <View style={{ flex: 1, borderRadius: s.px(12), borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card + "e8", padding: s.px(10), justifyContent: "space-between" }}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: s.px(8) }}>
-              <View style={{ width: s.px(38), height: s.px(38), borderRadius: s.px(7), backgroundColor: colors.secondary, alignItems: "center", justifyContent: "center" }}>
-                <Icon name="music.note" size={s.px(20)} color={colors.primary} />
-              </View>
-              <View style={{ flex: 1, gap: 4 }}>
-                <View style={{ width: "85%", height: 5, borderRadius: 4, backgroundColor: colors.foreground }} />
-                <View style={{ width: "55%", height: 4, borderRadius: 4, backgroundColor: colors.mutedForeground }} />
-              </View>
-            </View>
-            <View style={{ height: 3, backgroundColor: colors.secondary, borderRadius: 3 }}>
-              <View style={{ width: "58%", height: 3, backgroundColor: colors.primary, borderRadius: 3 }} />
-            </View>
-            <View style={{ flexDirection: "row", justifyContent: "center", alignItems: "center", gap: s.px(14) }}>
-              <Icon name="backward.end.fill" size={s.px(15)} color={colors.foreground} />
-              <View style={{ width: s.px(25), height: s.px(25), borderRadius: 20, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" }}>
-                <Icon name="play.fill" size={s.px(13)} color={colors.primaryForeground} />
-              </View>
-              <Icon name="forward.end.fill" size={s.px(15)} color={colors.foreground} />
-            </View>
-          </View>
-          <View style={{ flex: 1, flexDirection: "row", flexWrap: "wrap", justifyContent: "center", alignContent: "center", gap: s.px(6) }}>
-            {icons.map((name) => <View key={name} style={{ width: "29%", aspectRatio: 1.15, borderRadius: s.px(8), backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, alignItems: "center", justifyContent: "center" }}><Icon name={name as any} size={s.px(19)} color={colors.primary} /></View>)}
-          </View>
-        </View>
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: s.px(6) }}>
-            {brand ? <BrandLogo brand={brand} size={s.px(19)} color={colors.foreground} /> : null}
-            <Text style={{ color: colors.foreground, fontSize: s.type(11, 8), letterSpacing: 1.2 }}>{value.vehicle}</Text>
-          </View>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: s.px(8) }}>
-            <Icon name="volume-2" size={s.px(15)} color={colors.mutedForeground} />
-            <Icon name={value.mode === "claro" ? "sun.max.fill" : "moon.fill"} size={s.px(15)} color={colors.primary} />
-          </View>
-        </View>
-      </View>
-    </View>
   );
 }
 
