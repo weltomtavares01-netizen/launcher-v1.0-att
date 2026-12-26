@@ -309,7 +309,7 @@ function HomeThemePreview({ value }: { value: Personalization }) {
           </View>
           <View style={{ flexDirection: "row", alignItems: "center", gap: s.px(8) }}>
             <Icon name="volume-2" size={s.px(15)} color={colors.mutedForeground} />
-            <Icon name={value.mode === "claro" ? "sun" : "moon"} size={s.px(15)} color={colors.primary} />
+            <Icon name={value.mode === "claro" ? "sun.max.fill" : "moon.fill"} size={s.px(15)} color={colors.primary} />
           </View>
         </View>
       </View>
