@@ -228,7 +228,7 @@ export function MusicPanel({
           contentContainerStyle={{ paddingBottom: s.px(8) }}
           data={items}
           keyExtractor={(item) => item.key}
-          ListEmptyComponent={embeddedEmpty}
+          ListEmptyComponent={embeddedEmpty ?? undefined}
           renderItem={renderItem}
           initialNumToRender={10}
           maxToRenderPerBatch={10}
