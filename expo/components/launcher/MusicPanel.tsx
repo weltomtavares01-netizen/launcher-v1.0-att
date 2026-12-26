@@ -7,7 +7,7 @@ import type { Music } from "@/lib/use-music";
 import { listFolder } from "@/lib/usb";
 
 import { useScale } from "./scale";
-import { Empty, Panel, Pill, RoundButton, Row, TextButton } from "./ui";
+import { Empty, Icon, Panel, Pill, RoundButton, Row, TextButton } from "./ui";
 
 export type MusicTab = "pastas" | "albuns" | "musicas";
 const TABS: { id: MusicTab; label: string }[] = [
@@ -177,6 +177,29 @@ export function MusicPanel({
     </View>
   ) : undefined;
 
+  const embeddedEmpty = items.length > 0 ? null : (
+    <View className="flex-1 items-center justify-center" style={{ paddingHorizontal: s.px(20), paddingVertical: s.px(18), gap: s.px(10), minHeight: s.px(190) }}>
+      <View className="items-center justify-center bg-secondary" style={{ width: s.px(76), height: s.px(76), borderRadius: s.px(22) }}>
+        <Icon name={tab === "pastas" ? "folder" : tab === "albuns" ? "opticaldisc" : "music.note.list"} size={s.px(34)} color="currentColor" />
+      </View>
+      <Text className="font-semibold text-foreground text-center" style={{ fontSize: s.type(21, 13) }}>
+        {music.roots.length === 0 ? "Adicione suas músicas" : tab === "pastas" ? "Pasta vazia" : "Nenhuma música encontrada"}
+      </Text>
+      <Text className="text-muted-foreground text-center" style={{ fontSize: s.type(16, 10), lineHeight: s.type(16, 10) * 1.4 }}>
+        {music.roots.length === 0
+          ? music.storageAvailable
+            ? "Escolha uma pasta do armazenamento ou conecte seu pendrive para montar sua biblioteca."
+            : "A biblioteca de pastas fica disponível quando a Nexor está instalada na multimídia Android."
+          : tab === "pastas" ? "Entre em outra pasta ou escolha um local diferente." : "Adicione uma pasta com músicas para preencher sua biblioteca."}
+      </Text>
+      {music.roots.length === 0 && music.storageAvailable
+        ? <TextButton primary label="Adicionar pasta ou pendrive" onPress={() => void music.addFolder()} />
+        : music.roots.length > 0 && tab !== "pastas"
+          ? <TextButton label="Ler pastas novamente" onPress={() => void music.rescan()} />
+          : null}
+    </View>
+  );
+
   if (embedded) {
     return (
       <View className="flex-1 bg-card border-hairline border-border" style={{ borderRadius: s.px(26), padding: s.px(16), minWidth: 0 }}>
@@ -200,7 +223,7 @@ export function MusicPanel({
           style={{ flex: 1 }}
           data={items}
           keyExtractor={(item) => item.key}
-          ListEmptyComponent={<View style={{ paddingTop: s.px(28) }}>{empty}</View>}
+          ListEmptyComponent={embeddedEmpty}
           renderItem={renderItem}
           initialNumToRender={10}
           maxToRenderPerBatch={10}
