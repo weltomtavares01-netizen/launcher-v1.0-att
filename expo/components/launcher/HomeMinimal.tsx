@@ -18,7 +18,7 @@ import { Icon, ModeButton } from "./ui";
  * the nine shortcuts in a bar with no surface behind them. It shows no cover and no progress bar, so nothing on it
  * is drawn again while a song plays; both are one touch away, in the large player.
  */
-export const HomeMinimal = memo(function HomeMinimal({ hidden, time, date, brand, vehicle, music, slots, apps, light, onToggleMode, offerDefault, onSetDefault, onPlay, onPlayer, onOpenSlot, onHoldSlot }: HomeProps) {
+export const HomeMinimal = memo(function HomeMinimal({ hidden, staticPreview = false, time, date, brand, vehicle, music, slots, apps, light, onToggleMode, offerDefault, onSetDefault, onPlay, onPlayer, onOpenSlot, onHoldSlot }: HomeProps) {
   const s = useScale();
   const colors = useThemeColors();
   const { track, state: player, volume } = music;
