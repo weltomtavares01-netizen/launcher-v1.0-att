@@ -143,6 +143,7 @@ export const LAYOUTS = [
   { id: "classico", name: "Clássico", note: "Relógio e player à esquerda, atalhos em grade" },
   { id: "console", name: "Console", note: "Player grande no centro, atalhos em barra" },
   { id: "minimo", name: "Minimalista", note: "Relógio grande, música em uma linha, atalhos em barra" },
+  { id: "painel", name: "Painel", note: "Barra lateral, atalhos em blocos, estilo CarPlay" },
 ] as const;
 
 export type LayoutId = (typeof LAYOUTS)[number]["id"];

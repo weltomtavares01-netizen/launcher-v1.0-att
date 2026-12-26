@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppsPanel } from "@/components/launcher/AppsPanel";
 import { HomeClassic } from "@/components/launcher/HomeClassic";
+import { HomeDash } from "@/components/launcher/HomeDash";
 import { HomeConsole } from "@/components/launcher/HomeConsole";
 import { HomeMinimal } from "@/components/launcher/HomeMinimal";
 import { MusicPanel, type MusicTab } from "@/components/launcher/MusicPanel";
@@ -354,7 +355,7 @@ export default function Painel() {
   }, [u, sideInset, pad.top, pad.bottom]);
   const { px, side } = scale;
   const topPad = px(36);
-  const Home = look.layout === "console" ? HomeConsole : look.layout === "minimo" ? HomeMinimal : HomeClassic;
+  const Home = look.layout === "console" ? HomeConsole : look.layout === "painel" ? HomeDash : look.layout === "minimo" ? HomeMinimal : HomeClassic;
 
   // A cover that cannot be opened gives way to the note.
   const [brokenCover, setBrokenCover] = useState<string | null>(null);

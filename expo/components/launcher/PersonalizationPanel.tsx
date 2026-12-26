@@ -305,6 +305,30 @@ function LayoutSketch({ layout, width, selected }: { layout: LayoutId; width: nu
             </View>
           </View>
         </>
+      ) : layout === "painel" ? (
+        <View className="flex-1 flex-row" style={{ gap: 8 * u }}>
+          <View className="items-center justify-between" style={[card, { width: 26 * u, paddingVertical: 7 * u }]}>
+            {line(16, 5, colors.foreground)}
+            <View style={{ gap: 4 * u }}>
+              {tile(0, 10)}
+              {tile(1, 10)}
+            </View>
+          </View>
+          <View className="justify-between" style={{ flex: 14 }}>
+            {[0, 1, 2].map((row) => (
+              <View key={row} className="flex-row justify-around">
+                {[0, 1, 2].map((column) => tile(column, 24))}
+              </View>
+            ))}
+          </View>
+          <View style={{ flex: 10, gap: 6 * u }}>
+            {line(60, 4, colors.mutedForeground)}
+            <View className="flex-1 items-center justify-between" style={[card, { padding: 7 * u }]}>
+              <View style={{ alignSelf: "flex-start" }}>{line(48, 5, colors.foreground)}</View>
+              {line(14, 14, colors.primary)}
+            </View>
+          </View>
+        </View>
       ) : layout === "minimo" ? (
         <>
           <View className="flex-1 items-center justify-center" style={{ gap: 6 * u }}>
