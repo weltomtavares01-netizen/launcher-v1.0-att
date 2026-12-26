@@ -512,7 +512,55 @@ export default function Painel() {
             }}
           />
         ) : undefined}
-        {panel?.kind === "personalize" ? <PersonalizationPanel value={look} onChange={saveLook} onBack={() => setPanel(panel.from)} /> : undefined}
+        {panel?.kind === "personalize" ? (
+          <PersonalizationPanel
+            value={look}
+            onChange={saveLook}
+            onBack={() => setPanel(panel.from)}
+            homePreview={
+              <View style={{ width: W, height: H, overflow: "hidden" }} pointerEvents="none">
+                {wallpaper ? (
+                  <Image
+                    source={wallpaper}
+                    contentFit={photo ? "cover" : "fill"}
+                    style={StyleSheet.absoluteFill}
+                    accessible={false}
+                  />
+                ) : undefined}
+                {wallpaper ? (
+                  <View
+                    style={[
+                      StyleSheet.absoluteFill,
+                      { backgroundColor: photo ? withAlpha(colors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(colors.background, 0.2) },
+                  ]}
+                  />
+                ) : undefined}
+                <Home
+                  hidden={false}
+                  width={W}
+                  time={`${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`}
+                  date={`${WEEKDAYS[now.getDay()]}, ${now.getDate()} de ${MONTHS[now.getMonth()]}`}
+                  brand={brandOf(look.brand)}
+                  vehicle={look.vehicle}
+                  music={music}
+                  art={art}
+                  onBrokenCover={() => {}}
+                  slots={slots}
+                  apps={appsByPackage}
+                  cardStyle={cardStyle}
+                  light={light}
+                  onToggleMode={() => {}}
+                  offerDefault={false}
+                  onSetDefault={() => {}}
+                  onPlay={() => {}}
+                  onPlayer={() => {}}
+                  onOpenSlot={() => {}}
+                  onHoldSlot={() => {}}
+                />
+              </View>
+            }
+          />
+        ) : undefined}
         {opening ? (
           <StartScreen
             key={opening.run}
