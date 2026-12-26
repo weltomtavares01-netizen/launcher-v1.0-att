@@ -140,6 +140,37 @@ export function PersonalizationPanel({
             })}
           </View>
 
+          <SectionTitle>Meu carro na tela inicial</SectionTitle>
+          <Text className="text-muted-foreground" style={{ fontSize: label, lineHeight: label * 1.35, marginTop: s.px(8) }}>
+            Escolha o modelo e a geração do veículo para personalizar a tela inicial.
+          </Text>
+          <View className="flex-row flex-wrap" style={{ gap: s.px(12), marginTop: s.px(14) }}>
+            {[
+              { model: "Logan", brand: "renault", generations: ["2007–2010", "2011–2013", "2014–2020", "2021–atual"] },
+              { model: "Gol", brand: "volkswagen", generations: ["Quadrado", "G2 (Bolinha)", "G3", "G4", "G5", "G6", "G7"] },
+              { model: "Uno", brand: "fiat", generations: ["Uno quadrado", "Novo Uno", "Uno 2015–2021"] },
+              { model: "Corsa", brand: "chevrolet", generations: ["Wind", "Corsa II", "Corsa 2002–2012"] },
+            ].map((car) => (
+              <Pill key={car.model} label={car.model} selected={value.vehicleModel === car.model}
+                onPress={() => onChange({ ...value, brand: car.brand, vehicle: car.model.toUpperCase(), vehicleModel: car.model, vehicleGeneration: car.generations[0]! })} />
+            ))}
+          </View>
+          {(() => {
+            const generations =
+              value.vehicleModel === "Gol" ? ["Quadrado", "G2 (Bolinha)", "G3", "G4", "G5", "G6", "G7"] :
+              value.vehicleModel === "Uno" ? ["Uno quadrado", "Novo Uno", "Uno 2015–2021"] :
+              value.vehicleModel === "Corsa" ? ["Wind", "Corsa II", "Corsa 2002–2012"] :
+              ["2007–2010", "2011–2013", "2014–2020", "2021–atual"];
+            return <View className="flex-row flex-wrap" style={{ gap: s.px(12), marginTop: s.px(12) }}>
+              {generations.map((generation) => <Pill key={generation} label={generation}
+                selected={value.vehicleGeneration === generation}
+                onPress={() => onChange({ ...value, vehicleGeneration: generation })} />)}
+            </View>;
+          })()}
+          <Text className="text-muted-foreground" style={{ fontSize: s.type(18, 11), lineHeight: s.type(18, 11) * 1.35, marginTop: s.px(10) }}>
+            Selecionado: {value.vehicleModel} · {value.vehicleGeneration}
+          </Text>
+
           <SectionTitle>Modo</SectionTitle>
           <View className="flex-row flex-wrap" style={{ gap: s.px(16), marginTop: s.px(12) }}>
             <Pill label="Escuro" selected={value.mode === "escuro"} onPress={() => onChange({ ...value, mode: "escuro" })} />
