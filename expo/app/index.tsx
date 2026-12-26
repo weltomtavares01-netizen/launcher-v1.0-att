@@ -525,7 +525,7 @@ export default function Painel() {
           />
         ) : undefined}
         {panel?.kind === "playing" ? (
-          <NowPlayingPanel music={music} onBack={() => setPanel(null)} onLibrary={() => setPanel({ kind: "music", tab: "musicas" })} />
+          <NowPlayingPanel music={music} onBack={() => setPanel(null)} />
         ) : undefined}
         {panel?.kind === "apps" || panel?.kind === "pick" ? (
           <AppsPanel
