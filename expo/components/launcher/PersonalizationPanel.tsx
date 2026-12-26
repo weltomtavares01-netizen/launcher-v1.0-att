@@ -1,17 +1,18 @@
 import { Image } from "expo-image";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from "react-native";
 
 import { startErrand } from "@/lib/away";
 import { BRANDS } from "@/lib/brands";
-import { brandOf, cleanVehicle, DEFAULT_PERSONALIZATION, type LayoutId, LAYOUTS, type Personalization, showsPhoto, THEMES, type ThemeId, VEHICLE_MAX } from "@/lib/personalization";
+import { brandOf, cleanVehicle, colorsOf, DEFAULT_PERSONALIZATION, type LayoutId, LAYOUTS, type Personalization, showsPhoto, THEMES, VEHICLE_MAX } from "@/lib/personalization";
 import { photoAvailable, pickPhoto } from "@/lib/photo";
 import { useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 import { BrandLogo, BrandMark } from "./BrandMark";
-import { ScaleContext, useScale } from "./scale";
+import { useScale } from "./scale";
 import { Icon, Panel, Pill, SectionTitle, TextButton } from "./ui";
+import { StaticHomePreview } from "./StaticHomePreview";
 import { WALLPAPER_THUMBS, WALLPAPER_THUMBS_LIGHT } from "./wallpapers";
 
 
@@ -21,17 +22,15 @@ export function PersonalizationPanel({
   value,
   onChange,
   onBack,
-  homePreview,
-  homePreviewWidth,
-  homePreviewHeight,
+  section,
+  value,
+  onChange,
+  onBack,
 }: {
   section: "home" | "vehicle";
   value: Personalization;
   onChange: (next: Personalization) => void;
   onBack: () => void;
-  homePreview: (layout: LayoutId, theme?: ThemeId, width?: number, height?: number, contentWidth?: number, contentHeight?: number) => ReactNode;
-  homePreviewWidth: number;
-  homePreviewHeight: number;
 }) {
   const s = useScale();
   const colors = useThemeColors();
@@ -45,40 +44,14 @@ export function PersonalizationPanel({
   const photoOn = showsPhoto(value);
   // Said under the photo when the last one chosen could not be kept.
   const [photoFailed, setPhotoFailed] = useState(false);
-  // A personalização da tela inicial abre diretamente a galeria, sem exibir a página antiga.
+  // A galeria mostra uma única representação estática; nenhum componente funcional da HOME é montado aqui.
   const [gallery, setGallery] = useState<"layout" | "wallpaper" | "photo" | null>(section === "home" ? "layout" : null);
-  const [galleryIndex, setGalleryIndex] = useState(0);
-  // A prévia acompanha o toque imediatamente, sem esperar a persistência do estado da tela principal.
-  const [previewThemeId, setPreviewThemeId] = useState<ThemeId>(value.theme);
-  useEffect(() => {
-    setPreviewThemeId(value.theme);
-  }, [value.theme]);
-  const [previewBox, setPreviewBox] = useState({ width: 0, height: 0 });
   const [galleryColumnWidth, setGalleryColumnWidth] = useState(0);
-  // Ajusta primeiro o quadro inteiro ao espaço disponível. Em seguida, renderiza
-  // os elementos da HOME a 82% desse quadro para criar margens laterais reais.
-  const previewFitScale = previewBox.width > 0 && previewBox.height > 0
-    ? Math.min(0.96, previewBox.width / homePreviewWidth, previewBox.height / homePreviewHeight)
-    : Math.min(0.96, (viewport.width * 0.38) / homePreviewWidth, (viewport.height * 0.38) / homePreviewHeight);
-  const previewScale = previewFitScale * 0.82;
-  const previewFrameWidth = homePreviewWidth * previewFitScale;
-  const previewFrameHeight = homePreviewHeight * previewFitScale;
-  const previewContentWidth = homePreviewWidth * previewScale;
-  const previewContentHeight = homePreviewHeight * previewScale;
-  const previewScaleContext = {
-    px: (n: number) => s.px(n) * previewScale,
-    type: (n: number, min: number) => s.type(n, min) * previewScale,
-    tap: (n: number) => s.tap(n) * previewScale,
-    side: s.side * previewScale,
-    top: s.top * previewScale,
-    bottom: s.bottom * previewScale,
-  };
   const currentLayoutIndex = Math.max(0, LAYOUTS.findIndex((item) => item.id === value.layout));
-  const currentWallpaperIndex = Math.max(0, THEMES.findIndex((item) => item.id === previewThemeId));
+  const currentWallpaperIndex = Math.max(0, THEMES.findIndex((item) => item.id === value.theme));
   const changeLayout = (nextIndex: number) => {
     const item = LAYOUTS[nextIndex];
     if (item) {
-      setGalleryIndex(nextIndex);
       onChange({ ...value, layout: item.id });
     }
   };
@@ -86,7 +59,6 @@ export function PersonalizationPanel({
     const item = THEMES[nextIndex];
     if (item) {
       setGalleryIndex(nextIndex);
-      setPreviewThemeId(item.id);
       onChange({ ...value, theme: item.id, photoOn: false });
     }
   };
@@ -98,7 +70,6 @@ export function PersonalizationPanel({
     setPhotoFailed(picked === "failed");
     if (picked && picked !== "failed") {
       onChange({ ...value, photo: picked.uri, photoOn: true });
-      setGalleryIndex(0);
       setGallery("photo");
     }
   };
@@ -204,20 +175,15 @@ export function PersonalizationPanel({
                 <Text className="font-semibold text-foreground" style={{ fontSize: s.type(16, 10), letterSpacing: 0.8 }}>PRÉVIA DA HOME</Text>
                 <Text className="text-muted-foreground" style={{ fontSize: s.type(13, 8) }}>{LAYOUTS.find((item) => item.id === value.layout)?.name} · {photoOn ? "Minha foto" : THEMES.find((item) => item.id === value.theme)?.name}</Text>
               </View>
-              <View style={{ width: "100%", flex: 1, minHeight: 0, backgroundColor: colors.background, borderRadius: s.px(10), padding: s.px(8) }}>
-                <View
-                  onLayout={(event) => {
-                    const { width, height } = event.nativeEvent.layout;
-                    setPreviewBox((current) => current.width === width && current.height === height ? current : { width, height });
-                  }}
-                  style={{ flex: 1, minWidth: 0, minHeight: 0, alignItems: "center", justifyContent: "center", overflow: "hidden", borderRadius: s.px(8), borderWidth: 1, borderColor: colors.border, backgroundColor: "#080808" }}
-                >
-                  <View style={{ width: previewFrameWidth, height: previewFrameHeight, overflow: "hidden" }}>
-                    <ScaleContext.Provider value={previewScaleContext}>
-                      {homePreview(value.layout, previewThemeId, previewFrameWidth, previewFrameHeight, previewContentWidth, previewContentHeight)}
-                    </ScaleContext.Provider>
-                  </View>
-                </View>
+              <View style={{ width: "100%", flex: 1, minHeight: 0, alignItems: "center", justifyContent: "center", backgroundColor: colors.background, borderRadius: s.px(10), padding: s.px(8) }}>
+                <StaticHomePreview
+                  layout={value.layout}
+                  wallpaper={photoOn && value.photo ? { uri: value.photo } : (value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[value.theme] ?? null}
+                  wallpaperFit={photoOn ? "cover" : "fill"}
+                  colors={colorsOf(THEMES[currentWallpaperIndex]!, value.mode)}
+                  vehicle={value.vehicle}
+                  brandName={brand?.name ?? null}
+                />
               </View>
             </View>
 
