@@ -24,7 +24,7 @@ export type HomePreviewFrame = {
 
 type Props = {
   layout: LayoutId;
-  wallpaper: ImageSource | null | undefined;
+  wallpaper: number | ImageSource | null | undefined;
   wallpaperFit: "cover" | "fill";
   overlayColor?: string;
   frame: HomePreviewFrame;
