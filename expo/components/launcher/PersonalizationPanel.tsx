@@ -1,5 +1,5 @@
 import { Image } from "expo-image";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from "react-native";
 
 import { startErrand } from "@/lib/away";
@@ -43,6 +43,10 @@ export function PersonalizationPanel({
   // Said under the photo when the last one chosen could not be kept.
   const [photoFailed, setPhotoFailed] = useState(false);
   const [gallery, setGallery] = useState<"layout" | "wallpaper" | "photo" | null>(null);
+  useEffect(() => {
+    // Ao entrar em Personalizar tela inicial, abrir diretamente a galeria unificada.
+    setGallery("layout");
+  }, []);
   const [galleryIndex, setGalleryIndex] = useState(0);
   const [previewBox, setPreviewBox] = useState({ width: 0, height: 0 });
   const previewScale = previewBox.width > 0 && previewBox.height > 0
