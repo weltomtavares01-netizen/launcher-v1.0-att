@@ -1,10 +1,10 @@
 import { Image } from "expo-image";
-import { memo, useMemo, useState } from "react";
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { memo, useState } from "react";
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions, type ViewStyle } from "react-native";
 
 import { startErrand } from "@/lib/away";
 import { BRANDS } from "@/lib/brands";
-import { brandOf, cleanVehicle, colorsOf, DEFAULT_PERSONALIZATION, type LayoutId, LAYOUTS, type Personalization, showsPhoto, THEMES, VEHICLE_MAX } from "@/lib/personalization";
+import { brandOf, cleanVehicle, DEFAULT_PERSONALIZATION, type LayoutId, LAYOUTS, type Personalization, showsPhoto, THEMES, VEHICLE_MAX } from "@/lib/personalization";
 import { photoAvailable, pickPhoto } from "@/lib/photo";
 import { useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -12,7 +12,9 @@ import { cn } from "@/lib/utils";
 import { BrandLogo, BrandMark } from "./BrandMark";
 import { useScale } from "./scale";
 import { Icon, Panel, Pill, SectionTitle, TextButton } from "./ui";
-import { StaticHomePreview } from "./StaticHomePreview";
+import { StaticHomePreview, type HomePreviewFrame } from "./StaticHomePreview";
+import type { InstalledApp } from "@/lib/launcher";
+import type { Slot } from "@/lib/shortcuts";
 import { WALLPAPER_THUMBS, WALLPAPER_THUMBS_LIGHT } from "./wallpapers";
 
 
@@ -22,11 +24,27 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   value,
   onChange,
   onBack,
+  previewFrame,
+  previewWallpaper,
+  previewOverlayColor,
+  slots,
+  apps,
+  light,
+  cardStyle,
+  offerDefault,
 }: {
   section: "home" | "vehicle";
   value: Personalization;
   onChange: (next: Personalization) => void;
   onBack: () => void;
+  previewFrame: HomePreviewFrame;
+  previewWallpaper: number | { uri: string } | null;
+  previewOverlayColor?: string;
+  slots: Slot[];
+  apps: Map<string, InstalledApp>;
+  light: boolean;
+  cardStyle: ViewStyle | undefined;
+  offerDefault: boolean;
 }) {
   const s = useScale();
   const colors = useThemeColors();
@@ -45,13 +63,6 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   const [galleryColumnWidth, setGalleryColumnWidth] = useState(0);
   const currentLayoutIndex = Math.max(0, LAYOUTS.findIndex((item) => item.id === value.layout));
   const currentWallpaperIndex = Math.max(0, THEMES.findIndex((item) => item.id === value.theme));
-  const previewColors = useMemo(() => colorsOf(THEMES[currentWallpaperIndex]!, value.mode), [currentWallpaperIndex, value.mode]);
-  const previewWallpaper = useMemo(
-    () => photoOn && value.photo
-      ? { uri: value.photo }
-      : (value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[value.theme] ?? null,
-    [photoOn, value.photo, value.mode, value.theme],
-  );
   const changeLayout = (nextIndex: number) => {
     const item = LAYOUTS[nextIndex];
     if (item) {
@@ -182,9 +193,15 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
                   layout={value.layout}
                   wallpaper={previewWallpaper}
                   wallpaperFit={photoOn ? "cover" : "fill"}
-                  colors={previewColors}
+                  overlayColor={previewOverlayColor}
+                  frame={previewFrame}
+                  brand={brand}
                   vehicle={value.vehicle}
-                  brandName={brand?.name ?? null}
+                  slots={slots}
+                  apps={apps}
+                  cardStyle={cardStyle}
+                  light={light}
+                  offerDefault={offerDefault}
                 />
               </View>
             </View>
