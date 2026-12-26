@@ -22,7 +22,7 @@ import {
   toggleShuffle,
   VOLUME_MAX,
 } from "./player-queue";
-import { onSystemVolume, readSystemVolume, stepSystemVolume, systemVolumeAvailable } from "./volume";
+import { onSystemVolume, readSystemVolume, setSystemVolume, stepSystemVolume, systemVolumeAvailable } from "./volume";
 import { findCover, pickRoot, scanTracks, storageAvailable, TRACK_LIMIT } from "./usb";
 
 const SETTINGS_KEY = "rota-launcher/musica";
@@ -280,6 +280,7 @@ function start() {
   if (systemVolumeAvailable) {
     followSystemVolume();
     onSystemVolume((volume) => {
+      if (volume > 0) lastAudibleVolume = volume;
       if (volume !== snap.volume) set({ volume });
     });
     AppState.addEventListener("change", (state) => {
@@ -388,6 +389,7 @@ function removeFolder(uri: string) {
 
 /** Presses are answered one after the other, each from where the device's volume then is. */
 let volumeTurn: Promise<unknown> = Promise.resolve();
+let lastAudibleVolume = 12;
 
 /**
  * − and + change the media volume of the device, as its volume keys do. Where that is out of reach (Quick view,
@@ -397,6 +399,7 @@ function changeVolume(delta: number) {
   if (!systemVolumeAvailable) {
     const volume = stepVolume(snap.volume, delta);
     if (player) player.volume = volume / VOLUME_MAX;
+    if (volume > 0) lastAudibleVolume = volume;
     set({ volume });
     return;
   }
@@ -404,7 +407,30 @@ function changeVolume(delta: number) {
     .then(() => stepSystemVolume(delta))
     .then((volume) => {
       if (volume === null) say("O Android não deixou mudar o volume");
-      else if (volume !== snap.volume) set({ volume });
+      else if (volume !== snap.volume) {
+        if (volume > 0) lastAudibleVolume = volume;
+        set({ volume });
+      }
+    });
+}
+
+/** One touch mutes the Android media stream; the next restores the previous audible level. */
+function toggleMute() {
+  const target = snap.volume > 0 ? 0 : Math.max(1, lastAudibleVolume);
+  if (snap.volume > 0) lastAudibleVolume = snap.volume;
+  if (!systemVolumeAvailable) {
+    if (player) player.volume = target / VOLUME_MAX;
+    set({ volume: target });
+    return;
+  }
+  volumeTurn = volumeTurn
+    .then(() => setSystemVolume(target))
+    .then((volume) => {
+      if (volume === null) say("O Android não deixou silenciar o volume");
+      else {
+        if (volume > 0) lastAudibleVolume = volume;
+        set({ volume });
+      }
     });
 }
 
@@ -426,6 +452,7 @@ const commands = {
     setProgress(Math.floor(to), progress.duration);
   },
   changeVolume,
+  toggleMute,
   addFolder,
   removeFolder,
   rescan: () => rescan(),
