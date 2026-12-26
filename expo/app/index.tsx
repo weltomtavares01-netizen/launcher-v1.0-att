@@ -149,7 +149,7 @@ export default function Painel() {
   const wallpaper = useMemo(() => (photo ? { uri: photo } : (light ? WALLPAPERS_LIGHT : WALLPAPERS)[theme.id]), [photo, theme.id, light]);
   // Over a wallpaper the player card lets it show through. The same object while the theme stays, so the home
   // screen is not drawn again for it.
-  const cardStyle = useMemo(() => (wallpaper ? { backgroundColor: withAlpha(colors.card, 0.78) } : undefined), [wallpaper, colors]);
+  const cardStyle = useMemo(() => (wallpaper ? { backgroundColor: withAlpha(colors.card, light ? 0.92 : 0.78) } : undefined), [wallpaper, colors, light]);
 
   const saveSlots = (next: Slot[]) => {
     setSlots(next);
@@ -397,7 +397,7 @@ export default function Painel() {
           </>
         ) : undefined}
         {/* Dims the wallpaper so the clock, the date and the labels stay readable at a glance; a photo can be bright, so it is dimmed more. */}
-        {wallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: withAlpha(colors.background, photo ? 0.6 : 0.2) }]} /> : undefined}
+        {wallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: photo ? withAlpha(colors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(colors.background, 0.2) }]} /> : undefined}
         <Home
           hidden={!!panel}
           width={W}
