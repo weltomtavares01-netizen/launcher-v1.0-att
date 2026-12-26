@@ -4,6 +4,8 @@ import android.media.audiofx.BassBoost
 import android.media.audiofx.Equalizer
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import kotlin.math.ln
+import kotlin.math.roundToInt
 
 class AudioEqualizerModule : Module() {
   private var equalizer: Equalizer? = null
