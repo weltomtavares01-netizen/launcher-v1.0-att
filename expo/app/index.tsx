@@ -429,11 +429,11 @@ export default function Painel() {
       >
         {/* Stretched to the panel, never cropped: the whole wallpaper shows on the 16:9 head unit and on wider phones alike.
             A photo comes in any shape, so it fills the panel and loses its edges instead of being distorted. */}
-        {homeVisible && photo ? <Image source={wallpaper} contentFit="cover" cachePolicy="disk" transition={0} style={StyleSheet.absoluteFill} accessible={false} /> : undefined}
+        {homeVisible && photo ? <Image source={wallpaper} contentFit="cover" cachePolicy="memory-disk" transition={0} style={StyleSheet.absoluteFill} accessible={false} /> : undefined}
         {/* Decode only the active wallpaper. The alternate day/night version is loaded when selected,
             avoiding a second full-screen decoded image sitting in memory and being composited underneath. */}
         {homeVisible && !photo && wallpaper ? (
-          <Image source={wallpaper} contentFit="fill" style={StyleSheet.absoluteFill} cachePolicy="disk" transition={0} accessible={false} />
+          <Image source={wallpaper} contentFit="fill" style={StyleSheet.absoluteFill} cachePolicy="memory-disk" transition={0} accessible={false} />
         ) : undefined}
         {/* Dims the wallpaper so the clock, the date and the labels stay readable at a glance; a photo can be bright, so it is dimmed more. */}
         {homeVisible && wallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: photo ? withAlpha(colors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(colors.background, 0.2) }]} /> : undefined}
