@@ -48,6 +48,11 @@ export function RoundButton({
   );
 }
 
+/** The dedicated button of the home screen that changes between the light mode, for the day, and the dark mode. */
+export function ModeButton({ light, onPress, size = 80 }: { light: boolean; onPress: () => void; size?: number }) {
+  return <RoundButton icon={light ? "moon" : "sun.max"} label={light ? "Mudar para o modo escuro" : "Mudar para o modo claro"} onPress={onPress} size={size} />;
+}
+
 export function TextButton({ label, onPress, primary, disabled }: { label: string; onPress: () => void; primary?: boolean; disabled?: boolean }) {
   const s = useScale();
   return (

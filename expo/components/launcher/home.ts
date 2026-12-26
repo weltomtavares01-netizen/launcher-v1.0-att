@@ -24,6 +24,9 @@ export type HomeProps = {
   apps: Map<string, InstalledApp>;
   /** Over a wallpaper, what lets it show through the surfaces. */
   cardStyle: ViewStyle | undefined;
+  /** The light mode is in use: the day and night button shows what it changes to. */
+  light: boolean;
+  onToggleMode: () => void;
   offerDefault: boolean;
   onSetDefault: () => void;
   onPlay: () => void;

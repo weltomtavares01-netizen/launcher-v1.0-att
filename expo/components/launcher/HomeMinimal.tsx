@@ -11,14 +11,14 @@ import { BrandMark } from "./BrandMark";
 import type { HomeProps } from "./home";
 import { ShortcutBar } from "./Shortcuts";
 import { useScale } from "./scale";
-import { Icon } from "./ui";
+import { Icon, ModeButton } from "./ui";
 
 /**
  * The third home screen, and the lightest: the clock alone in the middle, the song and its controls on one line,
  * the nine shortcuts in a bar with no surface behind them. It shows no cover and no progress bar, so nothing on it
  * is drawn again while a song plays; both are one touch away, in the large player.
  */
-export const HomeMinimal = memo(function HomeMinimal({ hidden, time, date, brand, vehicle, music, slots, apps, offerDefault, onSetDefault, onPlay, onPlayer, onOpenSlot, onHoldSlot }: HomeProps) {
+export const HomeMinimal = memo(function HomeMinimal({ hidden, time, date, brand, vehicle, music, slots, apps, light, onToggleMode, offerDefault, onSetDefault, onPlay, onPlayer, onOpenSlot, onHoldSlot }: HomeProps) {
   const s = useScale();
   const colors = useThemeColors();
   const { track, state: player, volume } = music;
@@ -47,13 +47,23 @@ export const HomeMinimal = memo(function HomeMinimal({ hidden, time, date, brand
     <View className="flex-1" style={{ gap: s.px(16), display: hidden ? "none" : "flex" }}>
       <View className="flex-row items-center justify-between" style={{ minHeight: s.px(60), gap: s.px(32) }}>
         <BrandMark brand={brand} vehicle={vehicle} />
-        {offerDefault ? (
-          <Pressable className="justify-center active:opacity-60" style={{ minHeight: 44, minWidth: 44 }} accessibilityRole="button" onPress={onSetDefault}>
-            <Text className="font-medium text-primary" numberOfLines={1} style={{ fontSize: s.type(22, 12) }}>
-              Definir como tela inicial
-            </Text>
-          </Pressable>
-        ) : undefined}
+        <View className="flex-row items-center" style={{ gap: s.px(32) }}>
+          {offerDefault ? (
+            <Pressable className="justify-center active:opacity-60" style={{ minHeight: 44, minWidth: 44 }} accessibilityRole="button" onPress={onSetDefault}>
+              <Text className="font-medium text-primary" numberOfLines={1} style={{ fontSize: s.type(22, 12) }}>
+                Definir como tela inicial
+              </Text>
+            </Pressable>
+          ) : undefined}
+          <ModeButton
+            light={light}
+            size={72}
+            onPress={() => {
+              tick();
+              onToggleMode();
+            }}
+          />
+        </View>
       </View>
 
       {/* The clock has the screen to itself */}

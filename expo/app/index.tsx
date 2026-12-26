@@ -17,7 +17,7 @@ import { type Scale, ScaleContext } from "@/components/launcher/scale";
 import { SettingsPanel } from "@/components/launcher/SettingsPanel";
 import { SlotMenu } from "@/components/launcher/SlotMenu";
 import { StartScreen } from "@/components/launcher/StartScreen";
-import { WALLPAPERS } from "@/components/launcher/wallpapers";
+import { WALLPAPERS, WALLPAPERS_LIGHT } from "@/components/launcher/wallpapers";
 import { useNow } from "@/components/native/useNow";
 import { useToast } from "@/components/ui/Toast";
 import { appsSignature, restoreApps } from "@/lib/apps-cache";
@@ -34,7 +34,7 @@ import {
   openSystemScreen,
   requestDefaultLauncher,
 } from "@/lib/launcher";
-import { brandOf, channels, DEFAULT_PERSONALIZATION, type Personalization, restorePersonalization, showsPhoto, themeOf, withAlpha } from "@/lib/personalization";
+import { brandOf, channels, colorsOf, DEFAULT_PERSONALIZATION, otherMode, type Personalization, restorePersonalization, showsPhoto, themeOf, withAlpha } from "@/lib/personalization";
 import { forgetPhoto } from "@/lib/photo";
 import { addApp, assign, BUILTINS, DEFAULT_SLOTS, isFixed, keepOriginalLooks, matchApps, replaceApp, restoreSlots, type Slot, slotLabel } from "@/lib/shortcuts";
 import { setThemeColors } from "@/lib/theme";
@@ -85,6 +85,9 @@ export default function Painel() {
 
   const [look, setLook] = useState<Personalization>(DEFAULT_PERSONALIZATION);
   const theme = themeOf(look.theme);
+  const light = look.mode === "claro";
+  // The theme's colors by night or by day; the same object while the theme and the mode stay.
+  const colors = colorsOf(theme, look.mode);
   // The opening covers the panel until the saved mark, name and theme are known, then shows them and lifts.
   const [lookReady, setLookReady] = useState(false);
   // It plays when the launcher starts and each time it comes back to the front, HOME above all: `awake` is false
@@ -104,8 +107,8 @@ export default function Painel() {
 
   // Icons and other colors read in code follow the same theme as the style sheet's variables below.
   useEffect(() => {
-    setThemeColors(theme.colors);
-  }, [theme]);
+    setThemeColors(colors);
+  }, [colors]);
 
   const saveLook = (next: Personalization) => {
     // A photo that was replaced or removed leaves the device's storage with the choice.
@@ -117,30 +120,30 @@ export default function Painel() {
   const themeVars = useMemo(
     () =>
       vars({
-        "--background": channels(theme.colors.background),
-        "--foreground": channels(theme.colors.foreground),
-        "--card": channels(theme.colors.card),
-        "--card-foreground": channels(theme.colors.cardForeground),
-        "--primary": channels(theme.colors.primary),
-        "--primary-foreground": channels(theme.colors.primaryForeground),
-        "--secondary": channels(theme.colors.secondary),
-        "--secondary-foreground": channels(theme.colors.secondaryForeground),
-        "--muted": channels(theme.colors.muted),
-        "--muted-foreground": channels(theme.colors.mutedForeground),
-        "--destructive": channels(theme.colors.destructive),
-        "--destructive-foreground": channels(theme.colors.destructiveForeground),
-        "--border": channels(theme.colors.border),
-        "--input": channels(theme.colors.input),
+        "--background": channels(colors.background),
+        "--foreground": channels(colors.foreground),
+        "--card": channels(colors.card),
+        "--card-foreground": channels(colors.cardForeground),
+        "--primary": channels(colors.primary),
+        "--primary-foreground": channels(colors.primaryForeground),
+        "--secondary": channels(colors.secondary),
+        "--secondary-foreground": channels(colors.secondaryForeground),
+        "--muted": channels(colors.muted),
+        "--muted-foreground": channels(colors.mutedForeground),
+        "--destructive": channels(colors.destructive),
+        "--destructive-foreground": channels(colors.destructiveForeground),
+        "--border": channels(colors.border),
+        "--input": channels(colors.input),
       }),
-    [theme],
+    [colors],
   );
   // The owner's photo, while switched on, takes the place of the theme's wallpaper.
   const photo = showsPhoto(look) ? look.photo : null;
   // The same source from one render to the next, so the picture is not handed to the image view again each minute.
-  const wallpaper = useMemo(() => (photo ? { uri: photo } : WALLPAPERS[theme.id]), [photo, theme.id]);
+  const wallpaper = useMemo(() => (photo ? { uri: photo } : (light ? WALLPAPERS_LIGHT : WALLPAPERS)[theme.id]), [photo, theme.id, light]);
   // Over a wallpaper the player card lets it show through. The same object while the theme stays, so the home
   // screen is not drawn again for it.
-  const cardStyle = useMemo(() => (wallpaper ? { backgroundColor: withAlpha(theme.colors.card, 0.78) } : undefined), [wallpaper, theme]);
+  const cardStyle = useMemo(() => (wallpaper ? { backgroundColor: withAlpha(colors.card, 0.78) } : undefined), [wallpaper, colors]);
 
   const saveSlots = (next: Slot[]) => {
     setSlots(next);
@@ -320,8 +323,10 @@ export default function Painel() {
   };
   // The home screen keeps the same functions for good, which always run the newest rules.
   const openPlayer = () => setPanel(music.track ? { kind: "playing" } : { kind: "music", tab: "musicas" });
-  const homeActions = useRef({ play, setDefault, openPlayer });
-  homeActions.current = { play, setDefault, openPlayer };
+  const toggleMode = () => saveLook({ ...look, mode: otherMode(look.mode) });
+  const homeActions = useRef({ play, setDefault, openPlayer, toggleMode });
+  homeActions.current = { play, setDefault, openPlayer, toggleMode };
+  const onToggleMode = useCallback(() => homeActions.current.toggleMode(), []);
   const onPlay = useCallback(() => homeActions.current.play(), []);
   const onSetDefault = useCallback(() => void homeActions.current.setDefault(), []);
   const onPlayer = useCallback(() => homeActions.current.openPlayer(), []);
@@ -378,7 +383,7 @@ export default function Painel() {
             A photo comes in any shape, so it fills the panel and loses its edges instead of being distorted. */}
         {wallpaper ? <Image source={wallpaper} contentFit={photo ? "cover" : "fill"} style={StyleSheet.absoluteFill} accessible={false} /> : undefined}
         {/* Dims the wallpaper so the clock, the date and the labels stay readable at a glance; a photo can be bright, so it is dimmed more. */}
-        {wallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: withAlpha(theme.colors.background, photo ? 0.6 : 0.2) }]} /> : undefined}
+        {wallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: withAlpha(colors.background, photo ? 0.6 : 0.2) }]} /> : undefined}
         <Home
           hidden={!!panel}
           width={W}
@@ -392,6 +397,8 @@ export default function Painel() {
           slots={slots}
           apps={appsByPackage}
           cardStyle={cardStyle}
+          light={light}
+          onToggleMode={onToggleMode}
           offerDefault={launcherAvailable && !isDefault}
           onSetDefault={onSetDefault}
           onPlay={onPlay}
@@ -492,7 +499,7 @@ export default function Painel() {
             key={opening.run}
             brand={brandOf(look.brand)}
             vehicle={look.vehicle}
-            colors={theme.colors}
+            colors={colors}
             ready={lookReady && opening.awake}
             onDone={() => {
               setOpening(null);

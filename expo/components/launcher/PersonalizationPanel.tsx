@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput,
 
 import { startErrand } from "@/lib/away";
 import { BRANDS } from "@/lib/brands";
-import { brandOf, cleanVehicle, DEFAULT_PERSONALIZATION, type LayoutId, LAYOUTS, type Personalization, showsPhoto, THEMES, VEHICLE_MAX } from "@/lib/personalization";
+import { brandOf, cleanVehicle, colorsOf, DEFAULT_PERSONALIZATION, type LayoutId, LAYOUTS, type Personalization, showsPhoto, THEMES, VEHICLE_MAX } from "@/lib/personalization";
 import { photoAvailable, pickPhoto } from "@/lib/photo";
 import { useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { BrandLogo, BrandMark } from "./BrandMark";
 import { useScale } from "./scale";
 import { Icon, Panel, Pill, SectionTitle, TextButton } from "./ui";
-import { WALLPAPER_THUMBS } from "./wallpapers";
+import { WALLPAPER_THUMBS, WALLPAPER_THUMBS_LIGHT } from "./wallpapers";
 
 /** The maker's mark and the vehicle's name at the foot of the home screen, and the theme with its wallpaper. */
 export function PersonalizationPanel({
@@ -140,11 +140,18 @@ export function PersonalizationPanel({
             })}
           </View>
 
+          <SectionTitle>Modo</SectionTitle>
+          <View className="flex-row flex-wrap" style={{ gap: s.px(16), marginTop: s.px(12) }}>
+            <Pill label="Escuro" selected={value.mode === "escuro"} onPress={() => onChange({ ...value, mode: "escuro" })} />
+            <Pill label="Claro (dia)" selected={value.mode === "claro"} onPress={() => onChange({ ...value, mode: "claro" })} />
+          </View>
+
           <SectionTitle>Tema e wallpaper</SectionTitle>
           <View className="flex-row flex-wrap" style={{ gap: s.px(20), marginTop: s.px(12) }}>
             {THEMES.map((theme) => {
               const selected = theme.id === value.theme;
-              const wallpaper = WALLPAPER_THUMBS[theme.id];
+              const wallpaper = (value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[theme.id];
+              const tones = colorsOf(theme, value.mode);
               return (
                 <Pressable
                   key={theme.id}
@@ -162,15 +169,15 @@ export function PersonalizationPanel({
                       height: (themeW * 9) / 16,
                       borderRadius: s.px(20),
                       borderWidth: 2,
-                      borderColor: selected ? colors.primary : theme.colors.border,
-                      backgroundColor: theme.colors.background,
+                      borderColor: selected ? colors.primary : tones.border,
+                      backgroundColor: tones.background,
                     }}
                   >
                     {wallpaper ? <Image source={wallpaper} contentFit="cover" style={{ width: "100%", height: "100%" }} /> : undefined}
                     {/* The theme's own accent and surfaces, so the colors are seen before choosing. */}
                     <View className="absolute flex-row items-center" style={{ left: s.px(14), bottom: s.px(12), gap: s.px(8) }}>
-                      <View style={{ width: s.px(40), height: s.px(14), borderRadius: s.px(7), backgroundColor: theme.colors.primary }} />
-                      <View style={{ width: s.px(22), height: s.px(14), borderRadius: s.px(7), backgroundColor: theme.colors.secondary }} />
+                      <View style={{ width: s.px(40), height: s.px(14), borderRadius: s.px(7), backgroundColor: tones.primary }} />
+                      <View style={{ width: s.px(22), height: s.px(14), borderRadius: s.px(7), backgroundColor: tones.secondary }} />
                     </View>
                   </View>
                   <Text className={cn("font-medium", selected ? "text-primary" : "text-foreground")} numberOfLines={1} style={{ fontSize: label, lineHeight: label * 1.3 }}>
@@ -240,7 +247,7 @@ export function PersonalizationPanel({
               disabled={isDefault}
               onPress={() => {
                 setText(DEFAULT_PERSONALIZATION.vehicle);
-                onChange(DEFAULT_PERSONALIZATION);
+                onChange({ ...DEFAULT_PERSONALIZATION, mode: value.mode });
               }}
             />
           </View>

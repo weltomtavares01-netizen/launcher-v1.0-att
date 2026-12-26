@@ -38,67 +38,100 @@ function colors(c: { background: string; card: string; secondary: string; border
   };
 }
 
-/** Each theme carries its wallpaper (by the same id, where it has one) and the colors that go with it. */
+/** The same theme by day: a pale ground, near-black lettering and the accent darkened until it reads in sunlight. */
+function lightColors(c: { background: string; card: string; secondary: string; border: string; primary: string; mutedForeground: string }): ThemeColors {
+  return {
+    background: c.background,
+    foreground: "#10151b",
+    card: c.card,
+    cardForeground: "#10151b",
+    primary: c.primary,
+    primaryForeground: "#ffffff",
+    secondary: c.secondary,
+    secondaryForeground: "#10151b",
+    muted: c.secondary,
+    mutedForeground: c.mutedForeground,
+    destructive: "#b3261e",
+    destructiveForeground: "#ffffff",
+    border: c.border,
+    input: c.secondary,
+  };
+}
+
+/**
+ * Each theme carries its wallpaper (by the same id, where it has one) and two sets of colors: `colors` for the
+ * dark mode, `light` for the light mode used by day.
+ */
 export const THEMES = [
   {
     id: "onda",
     name: "Onda azul",
     wallpaper: true,
     colors: colors({ background: "#05080d", card: "#0d1520", secondary: "#162131", border: "#243349", primary: "#8dbcf2", mutedForeground: "#93a4b8" }),
+    light: lightColors({ background: "#eef2f7", card: "#ffffff", secondary: "#dde5ef", border: "#c3cfdd", primary: "#1d5fa8", mutedForeground: "#4d5c6e" }),
   },
   {
     id: "lamina",
     name: "Lâmina",
     wallpaper: true,
     colors: colors({ background: "#04060a", card: "#0b1018", secondary: "#141b26", border: "#202b3a", primary: "#5aa8ff", mutedForeground: "#8c9aad" }),
+    light: lightColors({ background: "#eef2f8", card: "#ffffff", secondary: "#dbe4f1", border: "#c0cde0", primary: "#0f58b3", mutedForeground: "#4c5a6d" }),
   },
   {
     id: "colmeia",
     name: "Grafite",
     wallpaper: true,
     colors: colors({ background: "#08090b", card: "#121417", secondary: "#1c1f24", border: "#2c3138", primary: "#d6dce4", mutedForeground: "#9aa1ab" }),
+    light: lightColors({ background: "#f0f1f3", card: "#ffffff", secondary: "#e0e3e7", border: "#c6cbd2", primary: "#2b323b", mutedForeground: "#555c66" }),
   },
   {
     id: "seda",
     name: "Aço",
     wallpaper: true,
     colors: colors({ background: "#05070b", card: "#0e131b", secondary: "#18202c", border: "#283446", primary: "#b9c8de", mutedForeground: "#94a1b4" }),
+    light: lightColors({ background: "#eef1f5", card: "#ffffff", secondary: "#dde3eb", border: "#c3ccd8", primary: "#3c5475", mutedForeground: "#505c6c" }),
   },
   {
     id: "brasa",
     name: "Brasa",
     wallpaper: true,
     colors: colors({ background: "#080505", card: "#150d0c", secondary: "#211513", border: "#38231f", primary: "#ff8a5c", mutedForeground: "#b09c97" }),
+    light: lightColors({ background: "#f7f1ee", card: "#ffffff", secondary: "#eedfd9", border: "#dcc6bd", primary: "#a83a14", mutedForeground: "#6b5852" }),
   },
   {
     id: "ambar",
     name: "Âmbar",
     wallpaper: true,
     colors: colors({ background: "#080604", card: "#15110b", secondary: "#211a11", border: "#382c1c", primary: "#f2b765", mutedForeground: "#aca08f" }),
+    light: lightColors({ background: "#f7f3ea", card: "#ffffff", secondary: "#ede3d0", border: "#d9cbb0", primary: "#7d5108", mutedForeground: "#665b48" }),
   },
   {
     id: "aurora",
     name: "Aurora",
     wallpaper: true,
     colors: colors({ background: "#030807", card: "#0b1513", secondary: "#13211e", border: "#203833", primary: "#6fe0c2", mutedForeground: "#92aaa4" }),
+    light: lightColors({ background: "#edf5f2", card: "#ffffff", secondary: "#d9e9e4", border: "#bdd4cd", primary: "#0b6a52", mutedForeground: "#4a5f59" }),
   },
   {
     id: "violeta",
     name: "Violeta",
     wallpaper: true,
     colors: colors({ background: "#06050b", card: "#100e1a", secondary: "#191628", border: "#2b2644", primary: "#b9a2ff", mutedForeground: "#a09bb5" }),
+    light: lightColors({ background: "#f1eff8", card: "#ffffff", secondary: "#e2def1", border: "#cac4e0", primary: "#5b3fc4", mutedForeground: "#595470" }),
   },
   {
     id: "noite",
     name: "Noite lisa",
     wallpaper: false,
     colors: colors({ background: "#0b121c", card: "#141e2c", secondary: "#1c293b", border: "#263448", primary: "#9cc3ee", mutedForeground: "#93a4b8" }),
+    light: lightColors({ background: "#e9eef5", card: "#ffffff", secondary: "#d8e1ec", border: "#bfccdc", primary: "#245f9e", mutedForeground: "#4d5c6e" }),
   },
   {
     id: "preto",
     name: "Preto liso",
     wallpaper: false,
     colors: colors({ background: "#000000", card: "#0c0d0f", secondary: "#17191c", border: "#26292e", primary: "#e3e7ec", mutedForeground: "#979da6" }),
+    light: lightColors({ background: "#ffffff", card: "#f3f4f6", secondary: "#e5e7ea", border: "#cdd1d6", primary: "#15181c", mutedForeground: "#555b63" }),
   },
 ] as const;
 
@@ -114,13 +147,26 @@ export const LAYOUTS = [
 
 export type LayoutId = (typeof LAYOUTS)[number]["id"];
 
+/** Dark is the look by night; light is for the day, when a dark screen is hard to read in the sun. */
+export type Mode = "escuro" | "claro";
+
+/** The colors of a theme in the mode in use. */
+export function colorsOf(theme: Theme, mode: Mode): ThemeColors {
+  return mode === "claro" ? theme.light : theme.colors;
+}
+
+/** What the day and night button on the home screen changes to. */
+export function otherMode(mode: Mode): Mode {
+  return mode === "claro" ? "escuro" : "claro";
+}
+
 /**
  * `brand` is null when the owner wants no mark beside the name. `photo` is the owner's own picture, kept on the
  * device; while `photoOn` it takes the place of the theme's wallpaper, and the theme still gives the colors.
  */
-export type Personalization = { brand: string | null; vehicle: string; theme: ThemeId; layout: LayoutId; photo: string | null; photoOn: boolean };
+export type Personalization = { brand: string | null; vehicle: string; theme: ThemeId; mode: Mode; layout: LayoutId; photo: string | null; photoOn: boolean };
 
-export const DEFAULT_PERSONALIZATION: Personalization = { brand: "renault", vehicle: "LOGAN", theme: "colmeia", layout: "classico", photo: null, photoOn: false };
+export const DEFAULT_PERSONALIZATION: Personalization = { brand: "renault", vehicle: "LOGAN", theme: "colmeia", mode: "escuro", layout: "classico", photo: null, photoOn: false };
 
 /** The owner's picture is the background only while there is one and it is switched on. */
 export function showsPhoto(look: Pick<Personalization, "photo" | "photoOn">): boolean {
@@ -151,6 +197,7 @@ export function restorePersonalization(raw: unknown): Personalization {
     brand: saved.brand === null ? null : typeof saved.brand === "string" && brandOf(saved.brand) ? saved.brand : DEFAULT_PERSONALIZATION.brand,
     vehicle: typeof saved.vehicle === "string" ? cleanVehicle(saved.vehicle) : DEFAULT_PERSONALIZATION.vehicle,
     theme: THEMES.some((theme) => theme.id === saved.theme) ? (saved.theme as ThemeId) : DEFAULT_PERSONALIZATION.theme,
+    mode: saved.mode === "claro" ? "claro" : "escuro",
     layout: LAYOUTS.some((layout) => layout.id === saved.layout) ? (saved.layout as LayoutId) : DEFAULT_PERSONALIZATION.layout,
     photo,
     photoOn: photo !== null && saved.photoOn === true,

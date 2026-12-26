@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import { BRANDS } from "./brands";
-import { brandOf, channels, LAYOUTS, cleanVehicle, DEFAULT_PERSONALIZATION, restorePersonalization, showsPhoto, THEMES, themeOf, withAlpha } from "./personalization";
+import { brandOf, channels, colorsOf, otherMode, LAYOUTS, cleanVehicle, DEFAULT_PERSONALIZATION, restorePersonalization, showsPhoto, THEMES, themeOf, withAlpha } from "./personalization";
 
 test("it starts with the Renault mark and the name LOGAN", () => {
   expect(brandOf(DEFAULT_PERSONALIZATION.brand)?.name).toBe("Renault");
@@ -10,18 +10,18 @@ test("it starts with the Renault mark and the name LOGAN", () => {
 
 test("Chevrolet with ONIX can be chosen and comes back after a restart", () => {
   const saved = JSON.parse(JSON.stringify({ brand: "chevrolet", vehicle: "onix", theme: "colmeia" }));
-  expect(restorePersonalization(saved)).toEqual({ brand: "chevrolet", vehicle: "ONIX", theme: "colmeia", layout: "classico", photo: null, photoOn: false });
+  expect(restorePersonalization(saved)).toEqual({ brand: "chevrolet", vehicle: "ONIX", theme: "colmeia", mode: "escuro", layout: "classico", photo: null, photoOn: false });
   expect(BRANDS.find((brand) => brand.id === "chevrolet")?.models).toContain("ONIX");
 });
 
 test("a saved choice of no mark and no name is kept", () => {
-  expect(restorePersonalization({ brand: null, vehicle: "", theme: "preto" })).toEqual({ brand: null, vehicle: "", theme: "preto", layout: "classico", photo: null, photoOn: false });
+  expect(restorePersonalization({ brand: null, vehicle: "", theme: "preto" })).toEqual({ brand: null, vehicle: "", theme: "preto", mode: "escuro", layout: "classico", photo: null, photoOn: false });
 });
 
 test("damaged or unknown saved values fall back one by one", () => {
   expect(restorePersonalization(null)).toEqual(DEFAULT_PERSONALIZATION);
   expect(restorePersonalization({ brand: "nenhuma", vehicle: 7, theme: "rosa" })).toEqual(DEFAULT_PERSONALIZATION);
-  expect(restorePersonalization({ brand: "fiat", theme: "rosa" })).toEqual({ brand: "fiat", vehicle: "LOGAN", theme: "colmeia", layout: "classico", photo: null, photoOn: false });
+  expect(restorePersonalization({ brand: "fiat", theme: "rosa" })).toEqual({ brand: "fiat", vehicle: "LOGAN", theme: "colmeia", mode: "escuro", layout: "classico", photo: null, photoOn: false });
 });
 
 test("the vehicle's name is shown in capitals, with single spaces and a length that fits", () => {
@@ -61,4 +61,43 @@ test("the owner's photo takes the wallpaper's place only while there is one and 
 
 test("the new themes Brasa, Âmbar, Aurora and Violeta each come with a wallpaper", () => {
   for (const id of ["brasa", "ambar", "aurora", "violeta"]) expect(THEMES.find((theme) => theme.id === id)?.wallpaper).toBe(true);
+});
+
+/** How far apart two colors are for the eye, from 1 (the same) to 21 (black on white). */
+function contrast(a: string, b: string): number {
+  const light = (hex: string) => {
+    const [r, g, bl] = [1, 3, 5].map((at) => {
+      const v = parseInt(hex.slice(at, at + 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    }) as [number, number, number];
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [hi, lo] = [light(a), light(b)].sort((x, y) => y - x) as [number, number];
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+test("it starts in the dark mode, the day button switches to the light mode and back, and the choice comes back after a restart", () => {
+  expect(DEFAULT_PERSONALIZATION.mode).toBe("escuro");
+  expect(otherMode("escuro")).toBe("claro");
+  expect(otherMode("claro")).toBe("escuro");
+  const saved = restorePersonalization(JSON.parse(JSON.stringify({ ...DEFAULT_PERSONALIZATION, theme: "brasa", mode: otherMode("escuro") })));
+  expect(saved.mode).toBe("claro");
+  expect(saved.theme).toBe("brasa");
+  // Saved before the light mode existed, or damaged.
+  expect(restorePersonalization({ theme: "brasa" }).mode).toBe("escuro");
+  expect(restorePersonalization({ mode: "rosa" }).mode).toBe("escuro");
+});
+
+test("every theme has a light mode with a pale ground and dark lettering that reads by day, and keeps its dark mode", () => {
+  for (const theme of THEMES) {
+    const light = colorsOf(theme, "claro");
+    expect(colorsOf(theme, "escuro")).toBe(theme.colors);
+    expect(contrast(light.background, "#ffffff")).toBeLessThan(1.25);
+    for (const ground of [light.background, light.card, light.secondary]) {
+      expect(contrast(light.foreground, ground)).toBeGreaterThan(12);
+      expect(contrast(light.mutedForeground, ground)).toBeGreaterThan(4.5);
+      expect(contrast(light.primary, ground)).toBeGreaterThan(4.5);
+    }
+    expect(contrast(light.primaryForeground, light.primary)).toBeGreaterThan(4.5);
+  }
 });
