@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { useEffect, useState, type ReactNode } from "react";
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { KeyboardAvoidingView, LayoutAnimation, Modal, Platform, Pressable, ScrollView, Text, TextInput, UIManager, View, useWindowDimensions } from "react-native";
 
 import { startErrand } from "@/lib/away";
 import { BRANDS } from "@/lib/brands";
@@ -13,6 +13,10 @@ import { BrandLogo, BrandMark } from "./BrandMark";
 import { useScale } from "./scale";
 import { Icon, Panel, Pill, SectionTitle, TextButton } from "./ui";
 import { WALLPAPER_THUMBS, WALLPAPER_THUMBS_LIGHT } from "./wallpapers";
+
+if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
 
 /** The maker's mark and the vehicle's name at the foot of the home screen, and the theme with its wallpaper. */
 export function PersonalizationPanel({
@@ -65,6 +69,7 @@ export function PersonalizationPanel({
   const changeLayout = (nextIndex: number) => {
     const item = LAYOUTS[nextIndex];
     if (item) {
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
       setGalleryIndex(nextIndex);
       onChange({ ...value, layout: item.id });
     }
@@ -72,6 +77,7 @@ export function PersonalizationPanel({
   const changeWallpaper = (nextIndex: number) => {
     const item = THEMES[nextIndex];
     if (item) {
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
       setGalleryIndex(nextIndex);
       onChange({ ...value, theme: item.id, photoOn: false });
     }
@@ -365,7 +371,7 @@ export function PersonalizationPanel({
                     accessibilityLabel="Layout anterior"
                     style={{ width: s.tap(32), height: s.tap(40), flexShrink: 0, borderRadius: s.px(8), alignItems: "center", justifyContent: "center", backgroundColor: colors.secondary, borderWidth: 1, borderColor: colors.primary, opacity: 1, zIndex: 5 }}
                   >
-                    <Icon name="chevron-left" size={s.px(22)} color={colors.foreground} />
+                    <Text style={{ color: colors.foreground, fontSize: s.px(34), lineHeight: s.px(38), fontWeight: "700", includeFontPadding: false }}>‹</Text>
                   </Pressable>
                   <View style={{ flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center" }}>
                     <LayoutSketch layout={LAYOUTS[currentLayoutIndex].id} width={Math.max(s.px(64), Math.min(s.px(240), galleryColumnWidth > 0 ? galleryColumnWidth - s.px(92) : viewport.width * 0.18))} selected />
@@ -379,7 +385,7 @@ export function PersonalizationPanel({
                     accessibilityLabel="Próximo layout"
                     style={{ width: s.tap(32), height: s.tap(40), flexShrink: 0, borderRadius: s.px(8), alignItems: "center", justifyContent: "center", backgroundColor: colors.secondary, borderWidth: 1, borderColor: colors.primary, opacity: 1, zIndex: 5 }}
                   >
-                    <Icon name="chevron-right" size={s.px(22)} color={colors.foreground} />
+                    <Text style={{ color: colors.foreground, fontSize: s.px(34), lineHeight: s.px(38), fontWeight: "700", includeFontPadding: false }}>›</Text>
                   </Pressable>
                 </View>
               </View>
@@ -402,7 +408,7 @@ export function PersonalizationPanel({
                   <View style={{ flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center" }}>
                     <View style={{ width: "100%", maxWidth: Math.max(s.px(64), Math.min(s.px(240), galleryColumnWidth > 0 ? galleryColumnWidth - s.px(92) : viewport.width * 0.18)), aspectRatio: 16 / 9, maxHeight: s.px(150), borderRadius: s.px(10), overflow: "hidden", borderWidth: 2, borderColor: !photoOn ? colors.primary : colors.border, backgroundColor: colors.background }}>
                       {(value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[THEMES[currentWallpaperIndex].id]
-                        ? <Image source={(value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[THEMES[currentWallpaperIndex].id]} contentFit="cover" style={{ width: "100%", height: "100%" }} />
+                        ? <Image key={THEMES[currentWallpaperIndex].id} source={(value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[THEMES[currentWallpaperIndex].id]} contentFit="cover" transition={220} style={{ width: "100%", height: "100%" }} />
                         : null}
                     </View>
                     <Text className="font-semibold text-foreground" numberOfLines={1} style={{ fontSize: s.type(15, 10), marginTop: s.px(7) }}>{THEMES[currentWallpaperIndex].name}</Text>
