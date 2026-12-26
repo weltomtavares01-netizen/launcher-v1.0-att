@@ -11,6 +11,8 @@ import type { Music } from "@/lib/use-music";
  */
 export type HomeProps = {
   hidden: boolean;
+  /** Draw a frozen, non-interactive snapshot for personalization. */
+  staticPreview?: boolean;
   /** The panel's width, sideways. */
   width: number;
   time: string;
