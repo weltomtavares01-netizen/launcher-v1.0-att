@@ -10,18 +10,31 @@ test("it starts with the Renault mark and the name LOGAN", () => {
 
 test("Chevrolet with ONIX can be chosen and comes back after a restart", () => {
   const saved = JSON.parse(JSON.stringify({ brand: "chevrolet", vehicle: "onix", theme: "colmeia" }));
-  expect(restorePersonalization(saved)).toEqual({ brand: "chevrolet", vehicle: "ONIX", theme: "colmeia", mode: "escuro", layout: "classico", photo: null, photoOn: false });
+  expect(restorePersonalization(saved)).toEqual({
+    ...DEFAULT_PERSONALIZATION,
+    brand: "chevrolet",
+    vehicle: "ONIX",
+    theme: "colmeia",
+  });
   expect(BRANDS.find((brand) => brand.id === "chevrolet")?.models).toContain("ONIX");
 });
 
 test("a saved choice of no mark and no name is kept", () => {
-  expect(restorePersonalization({ brand: null, vehicle: "", theme: "preto" })).toEqual({ brand: null, vehicle: "", theme: "preto", mode: "escuro", layout: "classico", photo: null, photoOn: false });
+  expect(restorePersonalization({ brand: null, vehicle: "", theme: "preto" })).toEqual({
+    ...DEFAULT_PERSONALIZATION,
+    brand: null,
+    vehicle: "",
+    theme: "preto",
+  });
 });
 
 test("damaged or unknown saved values fall back one by one", () => {
   expect(restorePersonalization(null)).toEqual(DEFAULT_PERSONALIZATION);
   expect(restorePersonalization({ brand: "nenhuma", vehicle: 7, theme: "rosa" })).toEqual(DEFAULT_PERSONALIZATION);
-  expect(restorePersonalization({ brand: "fiat", theme: "rosa" })).toEqual({ brand: "fiat", vehicle: "LOGAN", theme: "colmeia", mode: "escuro", layout: "classico", photo: null, photoOn: false });
+  expect(restorePersonalization({ brand: "fiat", theme: "rosa" })).toEqual({
+    ...DEFAULT_PERSONALIZATION,
+    brand: "fiat",
+  });
 });
 
 test("the vehicle's name is shown in capitals, with single spaces and a length that fits", () => {
@@ -36,14 +49,15 @@ test("every theme has its own colors, and an unknown theme falls back to the fir
   expect(withAlpha("#0b121c", 0.5)).toBe("#0b121c80");
 });
 
-test("the home screen has four layouts: the classic one stays the default and the chosen one comes back after a restart", () => {
-  expect(LAYOUTS.map((layout) => layout.id)).toEqual(["classico", "console", "minimo", "painel"]);
+test("all five home layouts are kept, with classic as the default and the chosen one restored after a restart", () => {
+  expect(LAYOUTS.map((layout) => layout.id)).toEqual(["classico", "console", "minimo", "painel", "vertice"]);
   expect(DEFAULT_PERSONALIZATION.layout).toBe("classico");
   // Saved before the second layout existed.
   expect(restorePersonalization({ brand: "fiat", vehicle: "UNO", theme: "preto" }).layout).toBe("classico");
   expect(restorePersonalization({ brand: "fiat", vehicle: "UNO", theme: "preto", layout: "console" }).layout).toBe("console");
   expect(restorePersonalization({ layout: "minimo" }).layout).toBe("minimo");
   expect(restorePersonalization({ layout: "painel" }).layout).toBe("painel");
+  expect(restorePersonalization({ layout: "vertice" }).layout).toBe("vertice");
   expect(restorePersonalization({ layout: "outro" }).layout).toBe("classico");
 });
 
