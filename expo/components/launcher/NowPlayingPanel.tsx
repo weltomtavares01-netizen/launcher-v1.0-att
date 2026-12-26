@@ -44,7 +44,7 @@ export function NowPlayingPanel({ music, onBack }: { music: Music; onBack: () =>
           {track ? (
             <View className="flex-1 justify-between" style={{ paddingHorizontal: s.px(20), paddingBottom: s.px(15), minHeight: 0 }}>
               <View className="flex-1 items-center justify-center" style={{ minHeight: 0, gap: s.px(10) }}>
-                <View className="items-center justify-center bg-secondary border-hairline border-border overflow-hidden" style={{ width: "min(64%, 300px)", aspectRatio: 1, maxHeight: "58%", borderRadius: s.px(24), elevation: 7 }}>
+                <View className="items-center justify-center bg-secondary border-hairline border-border overflow-hidden" style={{ width: "64%", maxWidth: 300, aspectRatio: 1, maxHeight: "58%", borderRadius: s.px(24), elevation: 7 }}>
                   {art ? <Image source={{ uri: art }} contentFit="cover" style={{ width: "100%", height: "100%" }} onError={() => setBrokenCover(art)} /> : (
                     <View className="flex-1 items-center justify-center" style={{ width: "100%", height: "100%", backgroundColor: colors.secondary }}>
                       <Icon name="waveform" size={s.px(76)} color={colors.primary} />
@@ -73,7 +73,7 @@ export function NowPlayingPanel({ music, onBack }: { music: Music; onBack: () =>
             </View>
           ) : (
             <View className="flex-1 items-center justify-center" style={{ paddingHorizontal: s.px(24), gap: s.px(12) }}>
-              <View className="items-center justify-center bg-secondary border-hairline border-border overflow-hidden" style={{ width: "min(58%, 250px)", aspectRatio: 1, maxHeight: "48%", borderRadius: s.px(26) }}>
+              <View className="items-center justify-center bg-secondary border-hairline border-border overflow-hidden" style={{ width: "58%", maxWidth: 250, aspectRatio: 1, maxHeight: "48%", borderRadius: s.px(26) }}>
                 <Icon name="waveform" size={s.px(76)} color={colors.primary} />
                 <View className="flex-row items-end" style={{ height: s.px(24), gap: s.px(4), marginTop: s.px(8) }}>
                   {[9,17,23,14,20,11,18].map((height, index) => <View key={index} style={{ width: s.px(4), height: s.px(height), borderRadius: 3, backgroundColor: colors.primary, opacity: 0.45 + index * 0.07 }} />)}
