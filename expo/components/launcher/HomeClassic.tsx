@@ -30,7 +30,7 @@ export const HomeClassic = memo(function HomeClassic({ hidden, width, time, date
   const cellW = (gridW - cellGap * 2) / 3;
   const cellH = (mainH - cellGap * 2) / 3;
   const labelSize = type(24, 12);
-  const box = Math.max(44, Math.min(cellW, cellH - labelSize * 1.3 - px(12)));
+  const box = Math.max(px(44), Math.min(cellW, cellH - labelSize * 1.3 - px(12)));
   const cover = px(120);
   const cardInset = px(24);
 
@@ -176,7 +176,7 @@ export const HomeClassic = memo(function HomeClassic({ hidden, width, time, date
             {offerDefault ? (
               <Pressable
                 className="justify-center active:opacity-60"
-                style={{ minHeight: 44, minWidth: 44 }}
+                style={{ minHeight: s.tap(44), minWidth: s.tap(44) }}
                 accessibilityRole="button"
                 onPress={onSetDefault}
               >
