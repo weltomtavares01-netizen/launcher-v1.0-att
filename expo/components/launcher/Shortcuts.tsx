@@ -83,7 +83,7 @@ export const ShortcutBar = memo(function ShortcutBar({ slots, apps, onOpen, onHo
           <Pressable
             key={index}
             className="flex-1 items-center justify-center active:opacity-60"
-            style={{ minHeight: 44, gap: s.px(8) }}
+            style={{ minHeight: s.tap(44), gap: s.px(8) }}
             accessibilityRole="button"
             accessibilityLabel={text}
             accessibilityHint={isFixed(index) ? "Atalho fixo" : "Segure para substituir o aplicativo"}
