@@ -45,11 +45,8 @@ export function PersonalizationPanel({
   const photoOn = showsPhoto(value);
   // Said under the photo when the last one chosen could not be kept.
   const [photoFailed, setPhotoFailed] = useState(false);
-  const [gallery, setGallery] = useState<"layout" | "wallpaper" | "photo" | null>(null);
-  useEffect(() => {
-    // Ao entrar em Personalizar tela inicial, abrir diretamente a galeria unificada.
-    if (section === "home") setGallery("layout");
-  }, [section]);
+  // A personalização da tela inicial abre diretamente a galeria, sem exibir a página antiga.
+  const [gallery, setGallery] = useState<"layout" | "wallpaper" | "photo" | null>(section === "home" ? "layout" : null);
   const [galleryIndex, setGalleryIndex] = useState(0);
   // A prévia acompanha o toque imediatamente, sem esperar a persistência do estado da tela principal.
   const [previewThemeId, setPreviewThemeId] = useState<ThemeId>(value.theme);
@@ -117,7 +114,8 @@ export function PersonalizationPanel({
   const label = s.type(20, 12);
 
   return (
-    <Panel title={section === "home" ? "Personalizar tela inicial" : "Personalizar veículo"} onBack={onBack} actions={<BrandMark brand={brand} vehicle={value.vehicle} />}>
+    <Panel title="Personalizar veículo" onBack={onBack} actions={<BrandMark brand={brand} vehicle={value.vehicle} />}>
+      {section === "vehicle" ? (
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: s.px(32) }}>
           {section === "home" ? (
@@ -341,6 +339,7 @@ export function PersonalizationPanel({
           ) : null}
         </ScrollView>
       </KeyboardAvoidingView>
+      ) : null}
       <Modal visible={section === "home" && gallery !== null} animationType="fade" presentationStyle="fullScreen" onRequestClose={() => { /* A personalização só termina pelo botão Concluir. */ }}>
         <View style={{ flex: 1, backgroundColor: colors.background, paddingHorizontal: s.px(10), paddingTop: s.px(5), paddingBottom: s.px(5) }}>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: s.px(5) }}>
@@ -454,7 +453,7 @@ export function PersonalizationPanel({
             </View>
           </View>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "flex-end", paddingTop: s.px(4) }}>
-            <TextButton label="Concluir personalização" primary onPress={() => setGallery(null)} />
+            <TextButton label="Concluir personalização" primary onPress={onBack} />
           </View>
         </View>
       </Modal>
