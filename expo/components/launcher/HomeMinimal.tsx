@@ -114,7 +114,13 @@ export const HomeMinimal = memo(function HomeMinimal({ hidden, time, date, brand
         <View className="flex-1 flex-row items-center justify-end">
           {control("minus", "Diminuir volume", () => music.changeVolume(-1), volume === 0)}
           <View className="flex-row items-center justify-center" style={{ minWidth: s.px(120), gap: s.px(10) }} accessibilityLabel={`Volume ${volume} de ${VOLUME_MAX}`}>
-            <Icon name="speaker.wave.2" size={s.type(28, 16)} color={colors.mutedForeground} />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={volume === 0 ? "Ativar som" : "Silenciar"}
+              onPress={() => { tick(); music.toggleMute(); }}
+            >
+              <Icon name={volume === 0 ? "speaker.wave.2" : "speaker.slash"} android={volume === 0 ? "volume_up" : "volume_off"} size={s.type(28, 16)} color={volume === 0 ? colors.primary : colors.mutedForeground} />
+            </Pressable>
             <Text className="font-semibold text-foreground" style={{ fontSize: s.type(34, 16), lineHeight: s.type(34, 16) * 1.25, fontVariant: ["tabular-nums"] }}>
               {volume}
             </Text>
