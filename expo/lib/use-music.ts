@@ -379,7 +379,9 @@ function start() {
       if (state === "active") followSystemVolume();
     });
   }
-  void restore();
+  // Let the first HOME frame draw before parsing a potentially large saved USB music index.
+  // The welcome screen remains visible during this short idle window; saved music is still restored automatically.
+  setTimeout(() => void restore(), 350);
 }
 
 /** Shows the device's media volume as it is now: it may have been changed with another app in front. */
