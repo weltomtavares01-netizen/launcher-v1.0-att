@@ -363,12 +363,12 @@ export function PersonalizationPanel({
                     onPress={() => changeLayout(currentLayoutIndex - 1)}
                     accessibilityRole="button"
                     accessibilityLabel="Layout anterior"
-                    style={{ width: s.tap(48), height: s.tap(48), borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: colors.primary, opacity: currentLayoutIndex === 0 ? 0.55 : 1, zIndex: 2 }}
+                    style={{ width: s.tap(32), height: s.tap(40), flexShrink: 0, borderRadius: s.px(8), alignItems: "center", justifyContent: "center", backgroundColor: colors.secondary, borderWidth: 1, borderColor: colors.primary, opacity: 1, zIndex: 5 }}
                   >
-                    <Icon name="chevron-left" size={s.px(28)} color={colors.background} />
+                    <Icon name="chevron-left" size={s.px(22)} color={colors.foreground} />
                   </Pressable>
                   <View style={{ flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center" }}>
-                    <LayoutSketch layout={LAYOUTS[currentLayoutIndex].id} width={Math.max(s.px(90), Math.min(s.px(300), galleryColumnWidth > 0 ? galleryColumnWidth - s.px(112) : viewport.width * 0.22))} selected />
+                    <LayoutSketch layout={LAYOUTS[currentLayoutIndex].id} width={Math.max(s.px(64), Math.min(s.px(240), galleryColumnWidth > 0 ? galleryColumnWidth - s.px(92) : viewport.width * 0.18))} selected />
                     <Text className="font-semibold text-foreground" numberOfLines={1} style={{ fontSize: s.type(15, 10), marginTop: s.px(8) }}>{LAYOUTS[currentLayoutIndex].name}</Text>
                     <Text className="text-muted-foreground" numberOfLines={2} style={{ fontSize: s.type(11, 8), textAlign: "center", marginTop: s.px(3) }}>{LAYOUTS[currentLayoutIndex].note}</Text>
                   </View>
@@ -377,9 +377,9 @@ export function PersonalizationPanel({
                     onPress={() => changeLayout(currentLayoutIndex + 1)}
                     accessibilityRole="button"
                     accessibilityLabel="Próximo layout"
-                    style={{ width: s.tap(48), height: s.tap(48), borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: colors.primary, opacity: currentLayoutIndex === LAYOUTS.length - 1 ? 0.55 : 1, zIndex: 2 }}
+                    style={{ width: s.tap(32), height: s.tap(40), flexShrink: 0, borderRadius: s.px(8), alignItems: "center", justifyContent: "center", backgroundColor: colors.secondary, borderWidth: 1, borderColor: colors.primary, opacity: 1, zIndex: 5 }}
                   >
-                    <Icon name="chevron-right" size={s.px(28)} color={colors.background} />
+                    <Icon name="chevron-right" size={s.px(22)} color={colors.foreground} />
                   </Pressable>
                 </View>
               </View>
@@ -395,12 +395,12 @@ export function PersonalizationPanel({
                     onPress={() => changeWallpaper(currentWallpaperIndex - 1)}
                     accessibilityRole="button"
                     accessibilityLabel="Wallpaper anterior"
-                    style={{ width: s.tap(48), height: s.tap(48), borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: colors.primary, opacity: currentWallpaperIndex === 0 ? 0.55 : 1, zIndex: 2 }}
+                    style={{ width: s.tap(32), height: s.tap(40), flexShrink: 0, borderRadius: s.px(8), alignItems: "center", justifyContent: "center", backgroundColor: colors.secondary, borderWidth: 1, borderColor: colors.primary, opacity: 1, zIndex: 5 }}
                   >
-                    <Icon name="chevron-left" size={s.px(24)} color={colors.foreground} />
+                    <Icon name="chevron-left" size={s.px(22)} color={colors.foreground} />
                   </Pressable>
                   <View style={{ flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center" }}>
-                    <View style={{ width: "100%", maxWidth: Math.max(s.px(90), Math.min(s.px(300), galleryColumnWidth > 0 ? galleryColumnWidth - s.px(112) : viewport.width * 0.22)), aspectRatio: 16 / 9, maxHeight: s.px(150), borderRadius: s.px(10), overflow: "hidden", borderWidth: 2, borderColor: !photoOn ? colors.primary : colors.border, backgroundColor: colors.background }}>
+                    <View style={{ width: "100%", maxWidth: Math.max(s.px(64), Math.min(s.px(240), galleryColumnWidth > 0 ? galleryColumnWidth - s.px(92) : viewport.width * 0.18)), aspectRatio: 16 / 9, maxHeight: s.px(150), borderRadius: s.px(10), overflow: "hidden", borderWidth: 2, borderColor: !photoOn ? colors.primary : colors.border, backgroundColor: colors.background }}>
                       {(value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[THEMES[currentWallpaperIndex].id]
                         ? <Image source={(value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[THEMES[currentWallpaperIndex].id]} contentFit="cover" style={{ width: "100%", height: "100%" }} />
                         : null}
@@ -417,9 +417,9 @@ export function PersonalizationPanel({
                     onPress={() => changeWallpaper(currentWallpaperIndex + 1)}
                     accessibilityRole="button"
                     accessibilityLabel="Próximo wallpaper"
-                    style={{ width: s.tap(48), height: s.tap(48), borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: colors.primary, opacity: currentWallpaperIndex === THEMES.length - 1 ? 0.55 : 1, zIndex: 2 }}
+                    style={{ width: s.tap(32), height: s.tap(40), flexShrink: 0, borderRadius: s.px(8), alignItems: "center", justifyContent: "center", backgroundColor: colors.secondary, borderWidth: 1, borderColor: colors.primary, opacity: 1, zIndex: 5 }}
                   >
-                    <Icon name="chevron-right" size={s.px(24)} color={colors.foreground} />
+                    <Icon name="chevron-right" size={s.px(22)} color={colors.foreground} />
                   </Pressable>
                 </View>
                 <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: s.px(8) }}>
