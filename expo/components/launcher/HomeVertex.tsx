@@ -25,12 +25,12 @@ export const HomeVertex = memo(function HomeVertex({ hidden, width, time, date, 
   const inset = s.px(18);
   const key = s.tap(54);
   const availableW = width - s.side * 2;
-  const playerW = Math.max(s.px(238), Math.min(s.px(330), availableW * 0.29));
+  const playerW = Math.max(s.px(260), Math.min(s.px(360), availableW * 0.33));
   const gridW = availableW - playerW - gap;
   const labelSize = s.type(17, 10);
   const cellGap = s.px(12);
   const cellW = (gridW - cellGap * 2) / 3;
-  const box = Math.max(48, Math.min(s.px(104), cellW * 0.72));
+  const box = Math.max(52, Math.min(s.px(116), cellW * 0.76));
   const title = track ? trackTitle(track.name) : "Nenhuma música tocando";
   const control = (name: SFSymbol, label: string, action: () => void, disabled = false) => (
     <Pressable className="items-center justify-center active:opacity-60" style={{ width: key, height: key, opacity: disabled ? 0.35 : 1 }} accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={() => { tick(); action(); }}>
@@ -63,8 +63,8 @@ export const HomeVertex = memo(function HomeVertex({ hidden, width, time, date, 
             <Icon name="waveform" size={s.type(24, 14)} color={colors.primary} />
           </View>
           <Pressable className="flex-1 items-center justify-center active:opacity-70" accessibilityRole="button" accessibilityLabel="Abrir reprodutor" onPress={() => { tick(); onPlayer(); }}>
-            <View className="items-center justify-center overflow-hidden border-hairline border-border bg-secondary" style={{ width: Math.min(playerW * 0.52, s.px(126)), aspectRatio: 1, borderRadius: s.px(18) }}>
-              {art ? <Image source={{ uri: art }} contentFit="cover" style={{ width: "100%", height: "100%" }} accessibilityLabel="Capa da música" onError={() => onBrokenCover(art)} /> : <Icon name="music.note" size={s.type(54, 28)} color={colors.primary} />}
+            <View className="items-center justify-center overflow-hidden border-hairline border-border bg-secondary" style={{ width: Math.min(playerW * 0.60, s.px(148)), aspectRatio: 1, borderRadius: s.px(18) }}>
+              {art ? <Image source={{ uri: art }} contentFit="cover" style={{ width: "100%", height: "100%" }} accessibilityLabel="Capa da música" onError={() => onBrokenCover(art)} /> : <Icon name="music.note" size={s.type(62, 32)} color={colors.primary} />}
             </View>
             <Text className="font-semibold text-foreground" numberOfLines={1} style={{ width: "100%", flexShrink: 1, fontSize: s.type(19, 11), lineHeight: s.type(22, 13), textAlign: "center", marginTop: s.px(10), paddingHorizontal: s.px(4) }}>{title}</Text>
             <Text className="text-muted-foreground" numberOfLines={1} style={{ fontSize: s.type(14, 9), marginTop: s.px(4), width: "100%", textAlign: "center" }}>{track ? track.folderName : music.tracks.length ? "Escolha uma música" : "Abra Música para começar"}</Text>
@@ -72,8 +72,8 @@ export const HomeVertex = memo(function HomeVertex({ hidden, width, time, date, 
           <Progress />
           <View className="flex-row items-center justify-between">
             {control("backward.end.fill", "Faixa anterior", music.back, idle)}
-            <Pressable className="items-center justify-center bg-primary active:opacity-80" style={{ width: s.tap(58), height: s.tap(58), borderRadius: s.tap(58) / 2 }} accessibilityRole="button" accessibilityLabel={player.playing ? "Pausar" : "Tocar"} onPress={onPlay}>
-              <Icon name={player.playing ? "pause.fill" : "play.fill"} size={s.type(30, 18)} color={colors.primaryForeground} />
+            <Pressable className="items-center justify-center bg-primary active:opacity-80" style={{ width: s.tap(64), height: s.tap(64), borderRadius: s.tap(64) / 2 }} accessibilityRole="button" accessibilityLabel={player.playing ? "Pausar" : "Tocar"} onPress={onPlay}>
+              <Icon name={player.playing ? "pause.fill" : "play.fill"} size={s.type(34, 20)} color={colors.primaryForeground} />
             </Pressable>
             {control("forward.end.fill", "Próxima faixa", music.skip, idle)}
           </View>
