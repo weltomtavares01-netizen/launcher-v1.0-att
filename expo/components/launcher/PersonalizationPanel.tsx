@@ -1,5 +1,5 @@
 import { Image } from "expo-image";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from "react-native";
 
 import { startErrand } from "@/lib/away";
@@ -49,6 +49,13 @@ export function PersonalizationPanel({
   const [galleryColumnWidth, setGalleryColumnWidth] = useState(0);
   const currentLayoutIndex = Math.max(0, LAYOUTS.findIndex((item) => item.id === value.layout));
   const currentWallpaperIndex = Math.max(0, THEMES.findIndex((item) => item.id === value.theme));
+  const previewColors = useMemo(() => colorsOf(THEMES[currentWallpaperIndex]!, value.mode), [currentWallpaperIndex, value.mode]);
+  const previewWallpaper = useMemo(
+    () => photoOn && value.photo
+      ? { uri: value.photo }
+      : (value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[value.theme] ?? null,
+    [photoOn, value.photo, value.mode, value.theme],
+  );
   const changeLayout = (nextIndex: number) => {
     const item = LAYOUTS[nextIndex];
     if (item) {
@@ -58,7 +65,6 @@ export function PersonalizationPanel({
   const changeWallpaper = (nextIndex: number) => {
     const item = THEMES[nextIndex];
     if (item) {
-      setGalleryIndex(nextIndex);
       onChange({ ...value, theme: item.id, photoOn: false });
     }
   };
@@ -178,9 +184,9 @@ export function PersonalizationPanel({
               <View style={{ width: "100%", flex: 1, minHeight: 0, alignItems: "center", justifyContent: "center", backgroundColor: colors.background, borderRadius: s.px(10), padding: s.px(8) }}>
                 <StaticHomePreview
                   layout={value.layout}
-                  wallpaper={photoOn && value.photo ? { uri: value.photo } : (value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[value.theme] ?? null}
+                  wallpaper={previewWallpaper}
                   wallpaperFit={photoOn ? "cover" : "fill"}
-                  colors={colorsOf(THEMES[currentWallpaperIndex]!, value.mode)}
+                  colors={previewColors}
                   vehicle={value.vehicle}
                   brandName={brand?.name ?? null}
                 />
@@ -238,7 +244,7 @@ export function PersonalizationPanel({
                   <View style={{ flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center" }}>
                     <View style={{ width: "100%", maxWidth: Math.max(s.px(64), Math.min(s.px(240), galleryColumnWidth > 0 ? galleryColumnWidth - s.px(92) : viewport.width * 0.18)), aspectRatio: 16 / 9, maxHeight: s.px(150), borderRadius: s.px(10), overflow: "hidden", borderWidth: 2, borderColor: !photoOn ? colors.primary : colors.border, backgroundColor: colors.background }}>
                       {(value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[THEMES[currentWallpaperIndex].id]
-                        ? <Image key={THEMES[currentWallpaperIndex].id} source={(value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[THEMES[currentWallpaperIndex].id]} contentFit="cover" transition={90} cachePolicy="memory-disk" recyclingKey={THEMES[currentWallpaperIndex].id} style={{ width: "100%", height: "100%" }} />
+                        ? <Image key={THEMES[currentWallpaperIndex].id} source={(value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[THEMES[currentWallpaperIndex].id]} contentFit="cover" transition={0} cachePolicy="disk" priority="low" recyclingKey={THEMES[currentWallpaperIndex].id} style={{ width: "100%", height: "100%" }} />
                         : null}
                     </View>
                     <Text className="font-semibold text-foreground" numberOfLines={1} style={{ fontSize: s.type(15, 10), marginTop: s.px(7) }}>{THEMES[currentWallpaperIndex].name}</Text>
