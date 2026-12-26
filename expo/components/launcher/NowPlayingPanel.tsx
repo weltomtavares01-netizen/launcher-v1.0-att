@@ -8,6 +8,7 @@ import { type Music, useProgress } from "@/lib/use-music";
 
 import { useScale } from "./scale";
 import { SeekTrack } from "./SeekTrack";
+import { EqualizerPanel } from "./EqualizerPanel";
 import { Empty, Icon, Panel, RoundButton, TextButton } from "./ui";
 
 /** It alone follows each second of the song. */
@@ -24,13 +25,15 @@ export function NowPlayingPanel({ music, onBack, onLibrary }: { music: Music; on
   // A cover that cannot be opened gives way to the note.
   const [brokenCover, setBrokenCover] = useState<string | null>(null);
   const [coverSide, setCoverSide] = useState(0);
+  const [equalizerOpen, setEqualizerOpen] = useState(false);
+  if (equalizerOpen) return <EqualizerPanel onBack={() => setEqualizerOpen(false)} />;
   const art = music.cover && music.cover !== brokenCover ? music.cover : null;
   const repeatLabel = state.repeat === "off" ? "Repetição desligada" : state.repeat === "all" ? "Repetir a fila" : "Repetir a faixa";
   const title = s.type(52, 20);
   const line = s.type(28, 14);
 
   return (
-    <Panel title="Tocando agora" onBack={onBack} actions={<RoundButton icon="music.note.list" android="queue_music" label="Abrir as músicas" onPress={onLibrary} />}>
+    <Panel title="Tocando agora" onBack={onBack} actions={<View className="flex-row items-center" style={{ gap: s.px(12) }}><RoundButton icon="slider.horizontal.3" android="equalizer" label="Equalizador" onPress={() => setEqualizerOpen(true)} /><RoundButton icon="music.note.list" android="queue_music" label="Abrir as músicas" onPress={onLibrary} /></View>}>
       {track ? (
         <View
           className="flex-1 flex-row items-center"
