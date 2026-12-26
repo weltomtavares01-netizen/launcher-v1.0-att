@@ -21,12 +21,12 @@ type Common = {
   onHold: (slot: Slot, index: number) => void;
 };
 
-function Glyph({ slot, icon, size, glyph }: { slot: Slot; icon: string | undefined; size: number; glyph: number }) {
+const Glyph = memo(function Glyph({ slot, icon, size, glyph }: { slot: Slot; icon: string | undefined; size: number; glyph: number }) {
   const colors = useThemeColors();
-  if (icon) return <Image source={{ uri: icon }} contentFit="contain" style={{ width: size, height: size }} />;
+  if (icon) return <Image source={{ uri: icon }} contentFit="contain" cachePolicy="memory-disk" transition={0} recyclingKey={icon} style={{ width: size, height: size }} />;
   if (slot.kind === "builtin") return <Icon name={BUILTINS[slot.id].icon} android={BUILTINS[slot.id].android} size={glyph} color={colors.foreground} />;
   return <Icon name={slot.kind === "app" ? "square.grid.2x2" : "plus"} size={glyph} color={colors.mutedForeground} />;
-}
+});
 
 /** The nine shortcuts of the classic home screen, three by three. */
 export const ShortcutGrid = memo(function ShortcutGrid({ slots, apps, onOpen, onHold, box, gap, labelSize, rectangular = false }: Common & { box: number; gap: number; labelSize: number; rectangular?: boolean }) {
