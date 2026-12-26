@@ -51,6 +51,7 @@ export function PersonalizationPanel({
   }, [section]);
   const [galleryIndex, setGalleryIndex] = useState(0);
   const [previewBox, setPreviewBox] = useState({ width: 0, height: 0 });
+  const [galleryColumnWidth, setGalleryColumnWidth] = useState(0);
   // Scale the source HOME uniformly to fit the measured preview viewport.
   const previewScale = previewBox.width > 0 && previewBox.height > 0
     ? Math.max(0.01, Math.min(
@@ -345,14 +346,14 @@ export function PersonalizationPanel({
                 setPreviewBox((current) => current.width === width && current.height === height ? current : { width, height });
               }} style={{ width: "100%", flex: 1, alignItems: "center", justifyContent: "center", overflow: "hidden", backgroundColor: colors.background, borderRadius: s.px(10), padding: s.px(8) }}>
                 <View style={{ width: homePreviewWidth * previewScale, height: homePreviewHeight * previewScale, alignItems: "center", justifyContent: "center", overflow: "hidden", borderRadius: s.px(8), borderWidth: 1, borderColor: colors.border, backgroundColor: "#080808" }}>
-                  <View style={{ position: "absolute", left: (homePreviewWidth * (1 - previewScale)) / 2, top: (homePreviewHeight * (1 - previewScale)) / 2, width: homePreviewWidth, height: homePreviewHeight, transform: [{ scale: previewScale }] }}>
+                  <View style={{ position: "absolute", left: -(homePreviewWidth * (1 - previewScale)) / 2, top: -(homePreviewHeight * (1 - previewScale)) / 2, width: homePreviewWidth, height: homePreviewHeight, transform: [{ scale: previewScale }] }}>
                     {homePreview(value.layout, value.theme)}
                   </View>
                 </View>
               </View>
             </View>
 
-            <View style={{ flex: 1, minWidth: 0, gap: s.px(8) }}>
+            <View onLayout={(event) => setGalleryColumnWidth(event.nativeEvent.layout.width)} style={{ flex: 1, minWidth: 0, gap: s.px(8) }}>
               <View style={{ flex: 1, minHeight: 0, borderRadius: s.px(12), backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, padding: s.px(10), justifyContent: "space-between" }}>
                 <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
                   <Text className="font-semibold text-foreground" style={{ fontSize: s.type(14, 9), letterSpacing: 0.8 }}>GALERIA DE LAYOUTS</Text>
@@ -369,7 +370,7 @@ export function PersonalizationPanel({
                     <Icon name="chevron-left" size={s.px(24)} color={colors.foreground} />
                   </Pressable>
                   <View style={{ flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center" }}>
-                    <LayoutSketch layout={LAYOUTS[currentLayoutIndex].id} width={Math.max(s.px(120), Math.min(s.px(390), viewport.width * 0.30 - s.px(110)))} selected />
+                    <LayoutSketch layout={LAYOUTS[currentLayoutIndex].id} width={Math.max(s.px(90), Math.min(s.px(300), galleryColumnWidth > 0 ? galleryColumnWidth - s.px(112) : viewport.width * 0.22))} selected />
                     <Text className="font-semibold text-foreground" numberOfLines={1} style={{ fontSize: s.type(15, 10), marginTop: s.px(8) }}>{LAYOUTS[currentLayoutIndex].name}</Text>
                     <Text className="text-muted-foreground" numberOfLines={2} style={{ fontSize: s.type(11, 8), textAlign: "center", marginTop: s.px(3) }}>{LAYOUTS[currentLayoutIndex].note}</Text>
                   </View>
@@ -401,7 +402,7 @@ export function PersonalizationPanel({
                     <Icon name="chevron-left" size={s.px(24)} color={colors.foreground} />
                   </Pressable>
                   <View style={{ flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center" }}>
-                    <View style={{ width: "100%", maxWidth: s.px(390), aspectRatio: 16 / 9, maxHeight: s.px(150), borderRadius: s.px(10), overflow: "hidden", borderWidth: 2, borderColor: !photoOn ? colors.primary : colors.border, backgroundColor: colors.background }}>
+                    <View style={{ width: "100%", maxWidth: Math.max(s.px(90), Math.min(s.px(300), galleryColumnWidth > 0 ? galleryColumnWidth - s.px(112) : viewport.width * 0.22)), aspectRatio: 16 / 9, maxHeight: s.px(150), borderRadius: s.px(10), overflow: "hidden", borderWidth: 2, borderColor: !photoOn ? colors.primary : colors.border, backgroundColor: colors.background }}>
                       {(value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[THEMES[currentWallpaperIndex].id]
                         ? <Image source={(value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[THEMES[currentWallpaperIndex].id]} contentFit="cover" style={{ width: "100%", height: "100%" }} />
                         : null}
