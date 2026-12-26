@@ -60,9 +60,15 @@ export function PersonalizationPanel({
   const [galleryColumnWidth, setGalleryColumnWidth] = useState(0);
   // Scale the source HOME uniformly to fit the measured preview viewport.
   // Fit the complete HOME inside the measured inner viewport, preserving its exact aspect ratio.
+  // Reserve a small safety margin so the complete HOME, including its outermost
+  // controls, stays visible inside the preview frame on every screen ratio.
   const previewScale = previewBox.width > 0 && previewBox.height > 0
-    ? Math.min(1, previewBox.width / homePreviewWidth, previewBox.height / homePreviewHeight)
-    : Math.min(1, (viewport.width * 0.4) / homePreviewWidth, (viewport.height * 0.4) / homePreviewHeight);
+    ? Math.min(0.94, previewBox.width / homePreviewWidth, previewBox.height / homePreviewHeight)
+    : Math.min(0.94, (viewport.width * 0.38) / homePreviewWidth, (viewport.height * 0.38) / homePreviewHeight);
+  const previewFrameWidth = homePreviewWidth * previewScale;
+  const previewFrameHeight = homePreviewHeight * previewScale;
+  const previewOffsetX = (homePreviewWidth - previewFrameWidth) / 2;
+  const previewOffsetY = (homePreviewHeight - previewFrameHeight) / 2;
   const currentLayoutIndex = Math.max(0, LAYOUTS.findIndex((item) => item.id === value.layout));
   const currentWallpaperIndex = Math.max(0, THEMES.findIndex((item) => item.id === previewThemeId));
   const changeLayout = (nextIndex: number) => {
@@ -351,8 +357,10 @@ export function PersonalizationPanel({
                   }}
                   style={{ flex: 1, minWidth: 0, minHeight: 0, alignItems: "center", justifyContent: "center", overflow: "hidden", borderRadius: s.px(8), borderWidth: 1, borderColor: colors.border, backgroundColor: "#080808" }}
                 >
-                  <View style={{ width: homePreviewWidth, height: homePreviewHeight, alignItems: "center", justifyContent: "center", transform: [{ scale: previewScale }] }}>
-                    {homePreview(value.layout, previewThemeId)}
+                  <View style={{ width: previewFrameWidth, height: previewFrameHeight, overflow: "hidden" }}>
+                    <View style={{ position: "absolute", width: homePreviewWidth, height: homePreviewHeight, left: -previewOffsetX, top: -previewOffsetY, transform: [{ scale: previewScale }] }}>
+                      {homePreview(value.layout, previewThemeId)}
+                    </View>
                   </View>
                 </View>
               </View>
