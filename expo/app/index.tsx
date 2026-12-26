@@ -36,7 +36,7 @@ import {
   openSystemScreen,
   requestDefaultLauncher,
 } from "@/lib/launcher";
-import { brandOf, channels, colorsOf, DEFAULT_PERSONALIZATION, otherMode, type Personalization, restorePersonalization, showsPhoto, themeOf, withAlpha } from "@/lib/personalization";
+import { brandOf, channels, colorsOf, DEFAULT_PERSONALIZATION, otherMode, type LayoutId, type Personalization, restorePersonalization, showsPhoto, themeOf, type ThemeId, withAlpha } from "@/lib/personalization";
 import { forgetPhoto } from "@/lib/photo";
 import { addApp, assign, BUILTINS, DEFAULT_SLOTS, isFixed, keepOriginalLooks, matchApps, replaceApp, restoreSlots, type Slot, slotLabel } from "@/lib/shortcuts";
 import { setThemeColors } from "@/lib/theme";
@@ -358,7 +358,43 @@ export default function Painel() {
   }, [u, sideInset, pad.top, pad.bottom]);
   const { px, side } = scale;
   const topPad = px(36);
-  const Home = look.layout === "vertice" ? HomeVertex : look.layout === "console" ? HomeConsole : look.layout === "painel" ? HomeDash : look.layout === "minimo" ? HomeMinimal : HomeClassic;
+  const homeForLayout = (layout: LayoutId) => layout === "vertice" ? HomeVertex : layout === "console" ? HomeConsole : layout === "painel" ? HomeDash : layout === "minimo" ? HomeMinimal : HomeClassic;
+  const Home = homeForLayout(look.layout);
+  const renderHomePreview = (layout: LayoutId, themeId: ThemeId = look.theme) => {
+    const previewTheme = themeOf(themeId);
+    const previewColors = colorsOf(previewTheme, look.mode);
+    const previewPhoto = themeId === look.theme ? photo : null;
+    const previewWallpaper = previewPhoto ? { uri: previewPhoto } : (light ? WALLPAPERS_LIGHT : WALLPAPERS)[themeId];
+    const PreviewHome = homeForLayout(layout);
+    return (
+      <View style={{ width: W, height: H, overflow: "hidden" }} pointerEvents="none">
+        {previewWallpaper ? <Image source={previewWallpaper} contentFit={previewPhoto ? "cover" : "fill"} style={StyleSheet.absoluteFill} accessible={false} /> : undefined}
+        {previewWallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: previewPhoto ? withAlpha(previewColors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(previewColors.background, 0.2) }]} /> : undefined}
+        <PreviewHome
+          hidden={false}
+          width={W}
+          time={`${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`}
+          date={`${WEEKDAYS[now.getDay()]}, ${now.getDate()} de ${MONTHS[now.getMonth()]}`}
+          brand={brandOf(look.brand)}
+          vehicle={look.vehicle}
+          music={music}
+          art={art}
+          onBrokenCover={() => {}}
+          slots={slots}
+          apps={appsByPackage}
+          cardStyle={previewWallpaper ? { backgroundColor: withAlpha(previewColors.card, light ? 0.92 : 0.78) } : undefined}
+          light={light}
+          onToggleMode={() => {}}
+          offerDefault={false}
+          onSetDefault={() => {}}
+          onPlay={() => {}}
+          onPlayer={() => {}}
+          onOpenSlot={() => {}}
+          onHoldSlot={() => {}}
+        />
+      </View>
+    );
+  };
 
   // A cover that cannot be opened gives way to the note.
   const [brokenCover, setBrokenCover] = useState<string | null>(null);
@@ -517,48 +553,9 @@ export default function Painel() {
             value={look}
             onChange={saveLook}
             onBack={() => setPanel(panel.from)}
-            homePreview={
-              <View style={{ width: W, height: H, overflow: "hidden" }} pointerEvents="none">
-                {wallpaper ? (
-                  <Image
-                    source={wallpaper}
-                    contentFit={photo ? "cover" : "fill"}
-                    style={StyleSheet.absoluteFill}
-                    accessible={false}
-                  />
-                ) : undefined}
-                {wallpaper ? (
-                  <View
-                    style={[
-                      StyleSheet.absoluteFill,
-                      { backgroundColor: photo ? withAlpha(colors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(colors.background, 0.2) },
-                  ]}
-                  />
-                ) : undefined}
-                <Home
-                  hidden={false}
-                  width={W}
-                  time={`${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`}
-                  date={`${WEEKDAYS[now.getDay()]}, ${now.getDate()} de ${MONTHS[now.getMonth()]}`}
-                  brand={brandOf(look.brand)}
-                  vehicle={look.vehicle}
-                  music={music}
-                  art={art}
-                  onBrokenCover={() => {}}
-                  slots={slots}
-                  apps={appsByPackage}
-                  cardStyle={cardStyle}
-                  light={light}
-                  onToggleMode={() => {}}
-                  offerDefault={false}
-                  onSetDefault={() => {}}
-                  onPlay={() => {}}
-                  onPlayer={() => {}}
-                  onOpenSlot={() => {}}
-                  onHoldSlot={() => {}}
-                />
-              </View>
-            }
+            homePreview={renderHomePreview}
+            homePreviewWidth={W}
+            homePreviewHeight={H}
           />
         ) : undefined}
         {opening ? (
