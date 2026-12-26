@@ -361,23 +361,11 @@ export default function Painel() {
   const [brokenCover, setBrokenCover] = useState<string | null>(null);
   const art = music.cover && music.cover !== brokenCover ? music.cover : null;
 
-  // Imagens recortadas dos modelos escolhidos. O cache em disco da Expo Image mantém
-  // o carro disponível depois do primeiro carregamento, inclusive sem conexão.
-  const vehicleArtwork = (() => {
-    const model = look.vehicleModel;
-    const generation = look.vehicleGeneration;
-    if (model === "Logan") return "https://img1.gratispng.com/20190419/afp/kisspng-renault-modus-car-kia-dacia-logan-renault-1713897208869.webp";
-    if (model === "Gol") {
-      if (generation === "Quadrado") return "https://fiamon.com.br/img/produtos/thm-844-1385-6077_gol_quadrado-removebg-preview.png";
-      if (generation === "G2 (Bolinha)") return "https://acdn-us.mitiendanube.com/stores/001/756/137/products/screenshot_2-18d4072e3e522d2edd17531084330173-1024-1024.webp";
-      if (generation === "G3") return "https://images.tcdn.com.br/img/img_prod/1039962/noticia_109159259068d3371e20e5c.png";
-      if (generation === "G4") return "https://acdn-us.mitiendanube.com/stores/001/440/707/products/gol-99-05-603b79a0a2f315effa17272961130353-1024-1024.png";
-      return "https://e7.pngegg.com/pngimages/59/123/png-clipart-volkswagen-gol-car-volkswagen-fox-vw-saveiro-polo-compact-car-sedan.png";
-    }
-    if (model === "Uno") return "https://e7.pngegg.com/pngimages/271/174/png-clipart-fiat-uno-fiat-automobiles-model-car-fiat-compact-car-truck.png";
-    if (model === "Corsa") return "https://www.hongliyangzhi.com/manufacturers/chevrolet/chevrolet-corsa/chevrolet-corsa-wind-2004/chevrolet-corsa-wind-2004-1.jpg";
-    return null;
-  })();
+  // Arte local incluída no APK. O Logan é o primeiro veículo do catálogo offline.
+  // Os demais modelos só serão exibidos quando tiverem seus próprios PNGs incorporados.
+  const vehicleArtwork = look.vehicleModel === "Logan"
+    ? require("../assets/vehicles/logan-2011.png")
+    : null;
 
   const held = menu !== null ? slots[menu]! : null;
   const heldTarget = held?.kind === "builtin" ? held.target : undefined;
@@ -418,19 +406,18 @@ export default function Painel() {
         {wallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: photo ? withAlpha(colors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(colors.background, 0.2) }]} /> : undefined}
         {vehicleArtwork && !panel ? (
           <Image
-            source={{ uri: vehicleArtwork }}
+            source={vehicleArtwork}
             contentFit="contain"
-            cachePolicy="memory-disk"
-            transition={250}
+            transition={180}
             accessible={false}
             pointerEvents="none"
             style={{
               position: "absolute",
-              width: W * 0.46,
-              height: H * 0.36,
-              left: W * 0.28,
-              bottom: px(58),
-              opacity: 0.96,
+              width: W * 0.34,
+              height: H * 0.27,
+              left: px(18),
+              bottom: px(24),
+              opacity: look.mode === "claro" ? 0.68 : 0.78,
             }}
           />
         ) : undefined}
