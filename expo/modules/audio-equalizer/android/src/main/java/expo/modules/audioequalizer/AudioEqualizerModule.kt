@@ -17,10 +17,10 @@ class AudioEqualizerModule : Module() {
         val bb = bassBoost ?: BassBoost(0, 0).also { bassBoost = it }
         val count = eq.numberOfBands.toInt()
         val range = eq.bandLevelRange
-        val targets = intArrayOf(60, 230, 910, 3600, 14000)
+        val targets = intArrayOf(32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000)
         for (band in 0 until count) {
           val center = eq.getCenterFreq(band.toShort()).toInt()
-          val nearest = targets.indices.minByOrNull { kotlin.math.abs(targets[it] - center / 1000) } ?: 0
+          val frequencyHz = center / 1000.0\n          val nearest = targets.indices.minByOrNull { kotlin.math.abs(kotlin.math.ln(targets[it] / frequencyHz)) } ?: 0
           val value = ((levels.getOrNull(nearest) ?: 0) * 100).coerceIn(range[0].toInt(), range[1].toInt())
           eq.setBandLevel(band.toShort(), value.toShort())
         }
