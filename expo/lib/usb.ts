@@ -52,10 +52,16 @@ export type ScanResult = { tracks: Track[]; truncated: boolean; unreadable: stri
 export async function scanTracks(roots: MediaEntry[], onProgress: (found: number) => void): Promise<ScanResult> {
   const tracks: Track[] = [];
   const unreadable: string[] = [];
-  const pending = roots.map((root) => ({ entry: root, depth: 0 }));
+  // Use a stack instead of shift/unshift: both operations copy/reindex arrays and
+  // become increasingly expensive when a USB drive contains many nested folders.
+  // Reverse insertion preserves the previous depth-first folder ordering.
+  const pending = roots
+    .slice()
+    .reverse()
+    .map((root) => ({ entry: root, depth: 0 }));
   let truncated = false;
   while (pending.length > 0 && !truncated) {
-    const { entry, depth } = pending.shift()!;
+    const { entry, depth } = pending.pop()!;
     let entries: MediaEntry[];
     try {
       entries = listFolder(entry.uri, isAudioName);
@@ -72,7 +78,10 @@ export async function scanTracks(roots: MediaEntry[], onProgress: (found: number
       tracks.push({ uri: item.uri, name: item.name, folderUri: entry.uri, folderName: entry.name });
     }
     if (depth < DEPTH_LIMIT) {
-      pending.unshift(...entries.filter((item) => item.folder).map((item) => ({ entry: item, depth: depth + 1 })));
+      for (let index = entries.length - 1; index >= 0; index -= 1) {
+        const item = entries[index]!;
+        if (item.folder) pending.push({ entry: item, depth: depth + 1 });
+      }
     }
     onProgress(tracks.length);
     await new Promise<void>((resolve) => setTimeout(() => resolve(), 0));
