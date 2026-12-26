@@ -42,8 +42,8 @@ export function SettingsPanel({
         <SectionTitle>Aparência</SectionTitle>
         <Row
           icon="paintpalette"
-          title="Personalização"
-          subtitle="Layout da tela inicial, montadora, nome do veículo, tema e wallpaper"
+          title="Personalizar tela inicial"
+          subtitle="Escolha o layout e o papel de parede da tela inicial"
           trailing={<Icon name="chevron.right" size={s.type(28, 16)} color={colors.mutedForeground} />}
           onPress={onPersonalize}
         />
