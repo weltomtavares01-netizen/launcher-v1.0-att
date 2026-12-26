@@ -34,7 +34,7 @@ export async function stepSystemVolume(delta: number): Promise<number | null> {
     // A device with fewer levels than the steps shown needs more than one step to reach its next level.
     for (let tries = 0; tries < 4; tries += 1) {
       step = stepVolume(step, delta);
-      await Manager.setVolume(volumeFraction(step), { type: "music", showUI: true, playSound: false });
+      await Manager.setVolume(volumeFraction(step), { type: "music", showUI: false, playSound: false });
       now = (await Manager.getVolume()).volume;
       if (now !== before || step === 0 || step === VOLUME_MAX) break;
     }
