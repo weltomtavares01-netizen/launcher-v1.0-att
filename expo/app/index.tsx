@@ -19,7 +19,7 @@ import { type Scale, ScaleContext } from "@/components/launcher/scale";
 import { SettingsPanel } from "@/components/launcher/SettingsPanel";
 import { SlotMenu } from "@/components/launcher/SlotMenu";
 import { StartScreen } from "@/components/launcher/StartScreen";
-import { WALLPAPERS, WALLPAPERS_LIGHT } from "@/components/launcher/wallpapers";
+import { WALLPAPERS, WALLPAPERS_LIGHT, WALLPAPER_THUMBS, WALLPAPER_THUMBS_LIGHT } from "@/components/launcher/wallpapers";
 import { useNow } from "@/components/native/useNow";
 import { useToast } from "@/components/ui/Toast";
 import { appsSignature, restoreApps } from "@/lib/apps-cache";
@@ -364,11 +364,12 @@ export default function Painel() {
     const previewTheme = themeOf(themeId);
     const previewColors = colorsOf(previewTheme, look.mode);
     const previewPhoto = themeId === look.theme ? photo : null;
-    const previewWallpaper = previewPhoto ? { uri: previewPhoto } : (light ? WALLPAPERS_LIGHT : WALLPAPERS)[themeId];
+    // A prévia usa os mesmos arquivos leves já exibidos na galeria; a HOME real continua usando os arquivos completos.
+    const previewWallpaper = previewPhoto ? { uri: previewPhoto } : (light ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[themeId];
     const PreviewHome = homeForLayout(layout);
     return (
       <View style={{ width: W, height: H, overflow: "hidden" }} pointerEvents="none">
-        {previewWallpaper ? <Image source={previewWallpaper} contentFit={previewPhoto ? "cover" : "fill"} style={StyleSheet.absoluteFill} accessible={false} /> : undefined}
+        {previewWallpaper ? <Image key={`home-preview-${themeId}-${light ? "light" : "dark"}`} source={previewWallpaper} contentFit={previewPhoto ? "cover" : "fill"} cachePolicy="memory-disk" transition={0} priority="high" style={StyleSheet.absoluteFill} accessible={false} /> : undefined}
         {previewWallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: previewPhoto ? withAlpha(previewColors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(previewColors.background, 0.2) }]} /> : undefined}
         <PreviewHome
           hidden={false}
