@@ -1,6 +1,6 @@
 import type { SFSymbol } from "expo-symbols";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { BackHandler, FlatList, Pressable, Text, View } from "react-native";
+import { BackHandler, FlatList, Pressable, ScrollView, Text, View } from "react-native";
 
 import { groupAlbums, type MediaEntry, type Track, trackTitle } from "@/lib/media-files";
 import type { Music } from "@/lib/use-music";
@@ -179,15 +179,22 @@ export function MusicPanel({
 
   if (embedded) {
     return (
-      <View className="flex-1 bg-card border-hairline border-border" style={{ borderRadius: s.px(28), padding: s.px(18), minWidth: 0 }}>
-        <View className="flex-row items-center justify-between" style={{ gap: s.px(12), marginBottom: s.px(12) }}>
-          <Text className="font-semibold text-foreground" numberOfLines={1} style={{ fontSize: s.type(30, 16) }}>
-            {folder?.name ?? album?.name ?? "Biblioteca"}
-          </Text>
-          {path.length > 0 ? <RoundButton size={52} icon="chevron.left" label="Voltar à pasta anterior" onPress={() => setPath((current) => current.slice(0, -1))} /> : null}
+      <View className="flex-1 bg-card border-hairline border-border" style={{ borderRadius: s.px(26), padding: s.px(16), minWidth: 0 }}>
+        <View className="flex-row items-center justify-between" style={{ gap: s.px(8), marginBottom: s.px(4) }}>
+          <View className="flex-1" style={{ gap: 2, minWidth: 0 }}>
+            <Text className="font-bold text-foreground" numberOfLines={1} style={{ fontSize: s.type(25, 14) }}>BIBLIOTECA</Text>
+            <Text className="text-muted-foreground" numberOfLines={1} style={{ fontSize: s.type(15, 10) }}>
+              {folder?.name ?? album?.name ?? "Explore suas músicas"}
+            </Text>
+          </View>
+          {path.length > 0 ? <RoundButton size={48} icon="chevron.left" label="Voltar à pasta anterior" onPress={() => setPath((current) => current.slice(0, -1))} /> : null}
         </View>
-        <View className="flex-row" style={{ gap: s.px(8), marginBottom: s.px(12) }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: s.px(7), alignItems: "center", paddingVertical: s.px(8) }}>
           {TABS.map((item) => <Pill key={item.id} label={item.label} selected={tab === item.id} onPress={() => setTab(item.id)} />)}
+        </ScrollView>
+        <View className="flex-row items-center justify-between" style={{ paddingHorizontal: s.px(4), paddingBottom: s.px(6) }}>
+          <Text className="text-muted-foreground" style={{ fontSize: s.type(14, 9) }}>{items.length} {items.length === 1 ? "item" : "itens"}</Text>
+          <Text className="text-muted-foreground" style={{ fontSize: s.type(14, 9) }}>{tab.toUpperCase()}</Text>
         </View>
         <FlatList
           style={{ flex: 1 }}
