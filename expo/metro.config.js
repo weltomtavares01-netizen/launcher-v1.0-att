@@ -61,5 +61,15 @@ if (process.env.METRO_CACHE_ROOT) {
   }
 }
 
+// Drop non-essential console output from production bundles. Keep warnings and errors
+// available for release diagnostics, while removing log/info/debug overhead.
+config.transformer.minifierConfig = {
+  ...config.transformer.minifierConfig,
+  compress: {
+    ...config.transformer.minifierConfig?.compress,
+    drop_console: ["log", "info", "debug"],
+  },
+};
+
 // inlineRem 16 keeps Tailwind on the 4 pt grid on device (NativeWind defaults to 14, so p-4 would be 14 pt) and matches web.
 module.exports = withNativeWind(config, { input: "./global.css", inlineRem: 16 });
