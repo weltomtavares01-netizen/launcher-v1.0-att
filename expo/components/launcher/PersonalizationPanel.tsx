@@ -73,7 +73,6 @@ export function PersonalizationPanel({
   const changeWallpaper = (nextIndex: number) => {
     const item = THEMES[nextIndex];
     if (item) {
-      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
       setGalleryIndex(nextIndex);
       onChange({ ...value, theme: item.id, photoOn: false });
     }
