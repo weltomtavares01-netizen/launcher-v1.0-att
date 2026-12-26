@@ -1,13 +1,12 @@
 import { Image } from "expo-image";
 import { memo } from "react";
-import type { ImageSourcePropType } from "react-native";
 import { Text, View } from "react-native";
 
 import type { LayoutId, ThemeColors } from "@/lib/personalization";
 
 type Props = {
   layout: LayoutId;
-  wallpaper: ImageSourcePropType | null;
+  wallpaper: number | { uri: string } | null;
   wallpaperFit: "cover" | "fill";
   colors: ThemeColors;
   vehicle: string;
