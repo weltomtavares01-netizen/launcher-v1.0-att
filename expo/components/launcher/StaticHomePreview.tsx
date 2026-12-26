@@ -1,4 +1,4 @@
-import { Image } from "expo-image";
+import { Image, type ImageSource } from "expo-image";
 import { memo, useState } from "react";
 import { View, type LayoutChangeEvent, type ViewStyle } from "react-native";
 
@@ -24,7 +24,7 @@ export type HomePreviewFrame = {
 
 type Props = {
   layout: LayoutId;
-  wallpaper: number | { uri: string } | null;
+  wallpaper: ImageSource | null | undefined;
   wallpaperFit: "cover" | "fill";
   overlayColor?: string;
   frame: HomePreviewFrame;
