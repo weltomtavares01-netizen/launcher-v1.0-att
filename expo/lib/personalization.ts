@@ -169,9 +169,9 @@ export function otherMode(mode: Mode): Mode {
  * `brand` is null when the owner wants no mark beside the name. `photo` is the owner's own picture, kept on the
  * device; while `photoOn` it takes the place of the theme's wallpaper, and the theme still gives the colors.
  */
-export type Personalization = { brand: string | null; vehicle: string; theme: ThemeId; mode: Mode; layout: LayoutId; photo: string | null; photoOn: boolean };
+export type Personalization = { brand: string | null; vehicle: string; vehicleModel: string; vehicleGeneration: string; theme: ThemeId; mode: Mode; layout: LayoutId; photo: string | null; photoOn: boolean };
 
-export const DEFAULT_PERSONALIZATION: Personalization = { brand: "renault", vehicle: "LOGAN", theme: "colmeia", mode: "escuro", layout: "classico", photo: null, photoOn: false };
+export const DEFAULT_PERSONALIZATION: Personalization = { brand: "renault", vehicle: "LOGAN", vehicleModel: "Logan", vehicleGeneration: "2011–2013", theme: "colmeia", mode: "escuro", layout: "classico", photo: null, photoOn: false };
 
 /** The owner's picture is the background only while there is one and it is switched on. */
 export function showsPhoto(look: Pick<Personalization, "photo" | "photoOn">): boolean {
@@ -201,6 +201,8 @@ export function restorePersonalization(raw: unknown): Personalization {
   return {
     brand: saved.brand === null ? null : typeof saved.brand === "string" && brandOf(saved.brand) ? saved.brand : DEFAULT_PERSONALIZATION.brand,
     vehicle: typeof saved.vehicle === "string" ? cleanVehicle(saved.vehicle) : DEFAULT_PERSONALIZATION.vehicle,
+    vehicleModel: typeof saved.vehicleModel === "string" ? saved.vehicleModel : DEFAULT_PERSONALIZATION.vehicleModel,
+    vehicleGeneration: typeof saved.vehicleGeneration === "string" ? saved.vehicleGeneration : DEFAULT_PERSONALIZATION.vehicleGeneration,
     theme: THEMES.some((theme) => theme.id === saved.theme) ? (saved.theme as ThemeId) : DEFAULT_PERSONALIZATION.theme,
     mode: saved.mode === "claro" ? "claro" : "escuro",
     layout: LAYOUTS.some((layout) => layout.id === saved.layout) ? (saved.layout as LayoutId) : DEFAULT_PERSONALIZATION.layout,
