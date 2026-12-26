@@ -44,6 +44,18 @@ export async function stepSystemVolume(delta: number): Promise<number | null> {
   }
 }
 
+/** Sets the device media volume directly, including instant mute and restore. */
+export async function setSystemVolume(step: number): Promise<number | null> {
+  if (!Manager) return null;
+  try {
+    const target = Math.min(VOLUME_MAX, Math.max(0, Math.round(step)));
+    await Manager.setVolume(volumeFraction(target), { type: "music", showUI: true, playSound: false });
+    return volumeStep((await Manager.getVolume()).volume);
+  } catch {
+    return null;
+  }
+}
+
 /** Calls back with the step when the volume is changed outside the launcher: the keys, the knob, another app. */
 export function onSystemVolume(changed: (step: number) => void): () => void {
   if (!Manager) return () => {};
