@@ -163,7 +163,7 @@ export default function Painel() {
   const wallpaper = useMemo(() => (photo ? { uri: photo } : (light ? WALLPAPERS_LIGHT : WALLPAPERS)[theme.id]), [photo, theme.id, light]);
   // Over a wallpaper the player card lets it show through. The same object while the theme stays, so the home
   // screen is not drawn again for it.
-  const cardStyle = useMemo(() => (wallpaper ? { backgroundColor: withAlpha(colors.card, light ? 0.92 : 0.78) } : undefined), [wallpaper, colors, light]);
+  const cardStyle = useMemo(() => (wallpaper ? { backgroundColor: withAlpha(colors.card, light ? 0.92 : 0.78) } : undefined), [Boolean(wallpaper), colors, light]);
 
   const saveSlots = (next: Slot[]) => {
     setSlots(next);
@@ -556,7 +556,6 @@ export default function Painel() {
             onChange={saveLook}
             onBack={() => setPanel(panel.from)}
             previewFrame={previewFrame}
-            previewWallpaper={wallpaper}
             previewOverlayColor={wallpaper ? (photo ? withAlpha(colors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(colors.background, 0.2)) : undefined}
             slots={slots}
             apps={appsByPackage}
