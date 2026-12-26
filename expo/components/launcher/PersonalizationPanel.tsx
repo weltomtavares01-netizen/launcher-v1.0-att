@@ -1,10 +1,10 @@
 import { Image } from "expo-image";
 import { useState, type ReactNode } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from "react-native";
 
 import { startErrand } from "@/lib/away";
 import { BRANDS } from "@/lib/brands";
-import { brandOf, cleanVehicle, colorsOf, DEFAULT_PERSONALIZATION, type LayoutId, LAYOUTS, type Personalization, showsPhoto, THEMES, VEHICLE_MAX } from "@/lib/personalization";
+import { brandOf, cleanVehicle, colorsOf, DEFAULT_PERSONALIZATION, type LayoutId, LAYOUTS, type Personalization, showsPhoto, THEMES, type ThemeId, VEHICLE_MAX } from "@/lib/personalization";
 import { photoAvailable, pickPhoto } from "@/lib/photo";
 import { useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -20,14 +20,19 @@ export function PersonalizationPanel({
   onChange,
   onBack,
   homePreview,
+  homePreviewWidth,
+  homePreviewHeight,
 }: {
   value: Personalization;
   onChange: (next: Personalization) => void;
   onBack: () => void;
-  homePreview: ReactNode;
+  homePreview: (layout: LayoutId, theme?: ThemeId) => ReactNode;
+  homePreviewWidth: number;
+  homePreviewHeight: number;
 }) {
   const s = useScale();
   const colors = useThemeColors();
+  const viewport = useWindowDimensions();
   // What is being typed keeps its spaces; what is saved is the cleaned name.
   const [text, setText] = useState(value.vehicle);
   const brand = brandOf(value.brand);
@@ -37,13 +42,20 @@ export function PersonalizationPanel({
   const photoOn = showsPhoto(value);
   // Said under the photo when the last one chosen could not be kept.
   const [photoFailed, setPhotoFailed] = useState(false);
+  const [gallery, setGallery] = useState<"layout" | "wallpaper" | "photo" | null>(null);
+  const [galleryIndex, setGalleryIndex] = useState(0);
+  const previewScale = Math.min((viewport.width * 0.92) / homePreviewWidth, (viewport.height * 0.66) / homePreviewHeight);
 
   const choosePhoto = async () => {
     // The picker is one of the system's own screens: the launcher comes back here, not to the start.
     startErrand();
     const picked = await pickPhoto();
     setPhotoFailed(picked === "failed");
-    if (picked && picked !== "failed") onChange({ ...value, photo: picked.uri, photoOn: true });
+    if (picked && picked !== "failed") {
+      onChange({ ...value, photo: picked.uri, photoOn: true });
+      setGalleryIndex(0);
+      setGallery("photo");
+    }
   };
 
   const rename = (typed: string) => {
@@ -72,7 +84,10 @@ export function PersonalizationPanel({
                   accessibilityRole="button"
                   accessibilityLabel={`Layout ${layout.name}`}
                   accessibilityState={{ selected }}
-                  onPress={() => onChange({ ...value, layout: layout.id })}
+                  onPress={() => {
+                    setGalleryIndex(Math.max(0, LAYOUTS.findIndex((item) => item.id === value.layout)));
+                    setGallery("layout");
+                  }}
                 >
                   <LayoutSketch layout={layout.id} width={themeW} selected={selected} />
                   <Text className={cn("font-medium", selected ? "text-primary" : "text-foreground")} numberOfLines={1} style={{ fontSize: label, lineHeight: label * 1.3 }}>
@@ -149,9 +164,6 @@ export function PersonalizationPanel({
           </View>
 
           <SectionTitle>Tema e wallpaper</SectionTitle>
-          <View style={{ width: "100%", aspectRatio: 16 / 9, marginTop: s.px(12), borderRadius: s.px(16), overflow: "hidden", borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.background }}>
-            {homePreview}
-          </View>
           <View className="flex-row flex-wrap" style={{ gap: s.px(20), marginTop: s.px(12) }}>
             {THEMES.map((theme) => {
               const selected = theme.id === value.theme;
@@ -165,7 +177,10 @@ export function PersonalizationPanel({
                   accessibilityRole="button"
                   accessibilityLabel={`Tema ${theme.name}`}
                   accessibilityState={{ selected }}
-                  onPress={() => onChange({ ...value, theme: theme.id })}
+                  onPress={() => {
+                    setGalleryIndex(Math.max(0, THEMES.findIndex((item) => item.id === value.theme)));
+                    setGallery("wallpaper");
+                  }}
                 >
                   <View
                     className="overflow-hidden"
@@ -209,7 +224,15 @@ export function PersonalizationPanel({
               accessibilityLabel={value.photo ? "Usar minha foto como fundo" : "Escolher foto"}
               accessibilityState={{ selected: photoOn, disabled: !photoAvailable && !value.photo }}
               disabled={!photoAvailable && !value.photo}
-              onPress={() => (value.photo ? onChange({ ...value, photoOn: true }) : choosePhoto())}
+              onPress={() => {
+                if (value.photo) {
+                  onChange({ ...value, photoOn: true });
+                  setGalleryIndex(0);
+                  setGallery("photo");
+                } else {
+                  void choosePhoto();
+                }
+              }}
             >
               {value.photo ? (
                 <Image source={{ uri: value.photo }} contentFit="cover" style={{ width: "100%", height: "100%" }} />
