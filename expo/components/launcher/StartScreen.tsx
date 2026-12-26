@@ -11,8 +11,8 @@ import { BrandLogo } from "./BrandMark";
 import { useScale } from "./scale";
 
 /** Brief brand welcome; prioritize showing HOME quickly on low-memory head units. */
-const HOLD = 260;
-const LIFT = 150;
+const HOLD = 80;
+const LIFT = 100;
 
 /**
  * What shows when the launcher starts and each time HOME brings it back, as the car is turned on: the chosen maker's mark lights up over the theme's
@@ -54,9 +54,9 @@ export function StartScreen({
     if (nothing) {
       lift(0, 200);
     } else {
-      mark.value = withSpring(1, { dampingRatio: 0.9, duration: 420 });
-      line.value = withDelay(150, withTiming(1, { duration: 280, easing: Easing.out(Easing.cubic) }));
-      name.value = withDelay(250, withSpring(1, { dampingRatio: 1, duration: 280 }));
+      mark.value = withSpring(1, { dampingRatio: 0.9, duration: 220 });
+      line.value = withDelay(70, withTiming(1, { duration: 150, easing: Easing.out(Easing.cubic) }));
+      name.value = withDelay(110, withSpring(1, { dampingRatio: 1, duration: 160 }));
       lift(HOLD, LIFT);
     }
     // Started once, when the saved choices arrive.
@@ -77,7 +77,7 @@ export function StartScreen({
   const nameStyle = useAnimatedStyle(() => ({ opacity: name.value, transform: [{ translateY: (1 - name.value) * 10 }] }));
 
   const logo = s.px(230);
-  const glow = s.px(640);
+  const glow = s.px(440);
   const size = s.type(34, 16);
   const spacing = size * 0.42;
 
