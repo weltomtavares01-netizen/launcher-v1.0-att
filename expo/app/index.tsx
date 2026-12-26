@@ -11,6 +11,7 @@ import { HomeClassic } from "@/components/launcher/HomeClassic";
 import { HomeDash } from "@/components/launcher/HomeDash";
 import { HomeConsole } from "@/components/launcher/HomeConsole";
 import { HomeMinimal } from "@/components/launcher/HomeMinimal";
+import { HomeVertex } from "@/components/launcher/HomeVertex";
 import { MusicPanel, type MusicTab } from "@/components/launcher/MusicPanel";
 import { NowPlayingPanel } from "@/components/launcher/NowPlayingPanel";
 import { PersonalizationPanel } from "@/components/launcher/PersonalizationPanel";
@@ -355,7 +356,7 @@ export default function Painel() {
   }, [u, sideInset, pad.top, pad.bottom]);
   const { px, side } = scale;
   const topPad = px(36);
-  const Home = look.layout === "console" ? HomeConsole : look.layout === "painel" ? HomeDash : look.layout === "minimo" ? HomeMinimal : HomeClassic;
+  const Home = look.layout === "vertice" ? HomeVertex : look.layout === "console" ? HomeConsole : look.layout === "painel" ? HomeDash : look.layout === "minimo" ? HomeMinimal : HomeClassic;
 
   // A cover that cannot be opened gives way to the note.
   const [brokenCover, setBrokenCover] = useState<string | null>(null);
