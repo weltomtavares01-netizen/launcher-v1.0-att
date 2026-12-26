@@ -31,7 +31,7 @@ export const HomeConsole = memo(function HomeConsole({ hidden, time, date, brand
   const radius = s.px(32);
   // The cover is as tall as the card allows, so it is measured.
   const [cardH, setCardH] = useState(0);
-  const cover = Math.max(44, (cardH || s.px(390)) - inset * 2);
+  const cover = Math.max(s.px(44), (cardH || s.px(390)) - inset * 2);
   const key = s.tap(88);
 
   const command = (run: () => void) => () => {
@@ -75,7 +75,7 @@ export const HomeConsole = memo(function HomeConsole({ hidden, time, date, brand
           </Text>
         </View>
         {offerDefault ? (
-          <Pressable className="justify-center active:opacity-60" style={{ minHeight: 44, minWidth: 44 }} accessibilityRole="button" onPress={onSetDefault}>
+          <Pressable className="justify-center active:opacity-60" style={{ minHeight: s.tap(44), minWidth: s.tap(44) }} accessibilityRole="button" onPress={onSetDefault}>
             <Text className="font-medium text-primary" numberOfLines={1} style={{ fontSize: s.type(22, 12) }}>
               Definir como tela inicial
             </Text>
