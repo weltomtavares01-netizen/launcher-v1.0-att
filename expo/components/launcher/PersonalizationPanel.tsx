@@ -22,10 +22,6 @@ export function PersonalizationPanel({
   value,
   onChange,
   onBack,
-  section,
-  value,
-  onChange,
-  onBack,
 }: {
   section: "home" | "vehicle";
   value: Personalization;
