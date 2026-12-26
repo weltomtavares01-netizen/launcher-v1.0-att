@@ -67,10 +67,29 @@ const subscribe = (listener: () => void) => {
 const getSnap = () => snap;
 
 function set(patch: Partial<Snapshot>) {
+  const keys = Object.keys(patch) as (keyof Snapshot)[];
+  let changed = false;
+  let trackChanged = false;
+  let persistentChanged = false;
+
+  for (const key of keys) {
+    if (Object.is(snap[key], patch[key])) continue;
+    changed = true;
+    if (key === "queue" || key === "state") trackChanged = true;
+    if (key === "ready" || key === "roots" || key === "tracks" || key === "queue" || key === "state" || key === "volume") {
+      persistentChanged = true;
+    }
+  }
+
+  // Ignore duplicate native status/progress notifications. The USB scan count and
+  // album-cover changes are UI-only and must not serialize the music settings.
+  if (!changed) return;
+
   snap = { ...snap, ...patch };
   for (const listener of listeners) listener();
-  followCover();
-  scheduleSave();
+
+  if (trackChanged) followCover();
+  if (persistentChanged) scheduleSave();
 }
 
 /** Seconds played and length of the current track, apart from the rest so only the progress bar follows each second. */
@@ -147,17 +166,55 @@ function scheduleSave() {
 }
 
 // ---- Sound
+function ensurePlayer(): AudioPlayer | null {
+  if (player || !Audio) return player;
+
+  try {
+    // Audio playback is initialized on the first actual playback command, not on launcher startup.
+    // This keeps the home screen lighter when the owner uses another music app.
+    const held = globalThis as { __rotaLauncherPlayer?: AudioPlayer };
+    try {
+      held.__rotaLauncherPlayer?.remove();
+    } catch {
+      // A player left by a previous fast refresh may already be gone.
+    }
+
+    void Audio.setAudioModeAsync({
+      shouldPlayInBackground: true,
+      playsInSilentMode: true,
+      interruptionMode: "doNotMix",
+    }).catch(() => {});
+
+    const created = Audio.createAudioPlayer(null, { updateInterval: 1000 });
+    player = created;
+    held.__rotaLauncherPlayer = created;
+    created.volume = systemVolumeAvailable ? 1 : snap.volume / VOLUME_MAX;
+    created.addListener("playbackStatusUpdate", onStatus);
+    AppState.addEventListener("change", (state) => {
+      if (state === "active") syncFromSound();
+    });
+    return created;
+  } catch {
+    player = null;
+    say("Não foi possível iniciar o reprodutor de áudio");
+    return null;
+  }
+}
+
 function load(track: Track | undefined, autoplay: boolean) {
-  if (!player || !track) return;
+  if (!track) return;
+  const activePlayer = ensurePlayer();
+  if (!activePlayer) return;
+
   try {
     // Only one song at a time: the one before stops before the next is opened in the same player.
-    player.pause();
-    player.replace({ uri: track.uri });
+    activePlayer.pause();
+    activePlayer.replace({ uri: track.uri });
     loadedUri = track.uri;
     setProgress(0, 0);
     if (autoplay) {
       commandAt = Date.now();
-      player.play();
+      activePlayer.play();
     }
   } catch {
     say(`Não foi possível abrir ${trackTitle(track.name)}`);
@@ -165,7 +222,7 @@ function load(track: Track | undefined, autoplay: boolean) {
   }
   try {
     // Keeps the music going, with controls in the notification, while another app is on screen.
-    player.setActiveForLockScreen(true, { title: trackTitle(track.name), artist: track.folderName });
+    activePlayer.setActiveForLockScreen(true, { title: trackTitle(track.name), artist: track.folderName });
   } catch {
     // Sound still plays without the notification.
   }
@@ -260,23 +317,7 @@ let started = false;
 function start() {
   if (started) return;
   started = true;
-  if (Audio) {
-    // One player for the whole app, kept while it runs; a player left by an earlier load of this file is closed first.
-    const held = globalThis as { __rotaLauncherPlayer?: AudioPlayer };
-    try {
-      held.__rotaLauncherPlayer?.remove();
-    } catch {
-      // It was already gone.
-    }
-    Audio.setAudioModeAsync({ shouldPlayInBackground: true, playsInSilentMode: true, interruptionMode: "doNotMix" }).catch(() => {});
-    player = Audio.createAudioPlayer(null, { updateInterval: 1000 });
-    held.__rotaLauncherPlayer = player;
-    player.volume = systemVolumeAvailable ? 1 : snap.volume / VOLUME_MAX;
-    player.addListener("playbackStatusUpdate", onStatus);
-    AppState.addEventListener("change", (state) => {
-      if (state === "active") syncFromSound();
-    });
-  }
+  // The native audio player is created lazily by ensurePlayer() on the first play command.
   if (systemVolumeAvailable) {
     followSystemVolume();
     onSystemVolume((volume) => {
@@ -349,8 +390,17 @@ async function rescan(list: MediaEntry[] = snap.roots) {
   const turn = ++scanTurn;
   set({ scanning: 0 });
   try {
+    let lastProgressCount = -1;
+    let lastProgressAt = 0;
     const found = await scanTracks(list, (count) => {
-      if (scanTurn === turn) set({ scanning: count });
+      if (scanTurn !== turn) return;
+      const now = Date.now();
+      // Keep feedback responsive without forcing the entire app to render for every folder.
+      if (lastProgressCount < 0 || count - lastProgressCount >= 24 || now - lastProgressAt >= 180) {
+        lastProgressCount = count;
+        lastProgressAt = now;
+        set({ scanning: count });
+      }
     });
     if (scanTurn !== turn) return;
     covers.clear();
