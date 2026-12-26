@@ -345,7 +345,7 @@ export function PersonalizationPanel({
                 setPreviewBox((current) => current.width === width && current.height === height ? current : { width, height });
               }} style={{ width: "100%", flex: 1, alignItems: "center", justifyContent: "center", overflow: "hidden", backgroundColor: colors.background, borderRadius: s.px(10), padding: s.px(8) }}>
                 <View style={{ width: homePreviewWidth * previewScale, height: homePreviewHeight * previewScale, alignItems: "center", justifyContent: "center", overflow: "hidden", borderRadius: s.px(8), borderWidth: 1, borderColor: colors.border, backgroundColor: "#080808" }}>
-                  <View style={{ position: "absolute", left: -(homePreviewWidth * (1 - previewScale)) / 2, top: -(homePreviewHeight * (1 - previewScale)) / 2, width: homePreviewWidth, height: homePreviewHeight, transform: [{ scale: previewScale }] }}>
+                  <View style={{ position: "absolute", left: (homePreviewWidth * (1 - previewScale)) / 2, top: (homePreviewHeight * (1 - previewScale)) / 2, width: homePreviewWidth, height: homePreviewHeight, transform: [{ scale: previewScale }] }}>
                     {homePreview(value.layout, value.theme)}
                   </View>
                 </View>
