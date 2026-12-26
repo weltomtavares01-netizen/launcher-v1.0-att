@@ -18,7 +18,7 @@ import { Icon, ModeButton } from "./ui";
  * The first home screen: the clock and the player on the left, the nine shortcuts three by three on the right,
  * the maker's mark and the volume along the foot. Drawn again only when what it shows changes.
  */
-export const HomeClassic = memo(function HomeClassic({ hidden, width, time, date, brand, vehicle, music, art, onBrokenCover, slots, apps, cardStyle, light, onToggleMode, offerDefault, onSetDefault, onPlay, onPlayer, onOpenSlot, onHoldSlot }: HomeProps) {
+export const HomeClassic = memo(function HomeClassic({ hidden, staticPreview = false, width, time, date, brand, vehicle, music, art, onBrokenCover, slots, apps, cardStyle, light, onToggleMode, offerDefault, onSetDefault, onPlay, onPlayer, onOpenSlot, onHoldSlot }: HomeProps) {
   const s = useScale();
   const colors = useThemeColors();
   const { px, type, tap, side } = s;
@@ -102,7 +102,7 @@ export const HomeClassic = memo(function HomeClassic({ hidden, width, time, date
               </View>
 
               <View className="flex-1" />
-              <Progress />
+              <Progress frozen={staticPreview} />
               <View className="flex-1" />
               </Pressable>
 
