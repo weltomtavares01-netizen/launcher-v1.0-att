@@ -210,13 +210,13 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
             </View>
 
           </View>
-          <View style={{ flex: 1, minHeight: 0, flexDirection: "row", gap: s.px(10) }}>
-            <View style={{ flex: 2.25, minWidth: 0, borderRadius: s.px(14), backgroundColor: colors.card, padding: s.px(8), borderWidth: 1, borderColor: colors.border }}>
+          <View style={{ flex: 1, minHeight: 0, flexDirection: "row", gap: s.px(10), overflow: "hidden" }}>
+            <View style={{ flex: 2.25, minWidth: 0, minHeight: 0, borderRadius: s.px(14), backgroundColor: colors.card, padding: s.px(8), borderWidth: 1, borderColor: colors.border, overflow: "hidden", zIndex: 0, elevation: 0 }}>
               <View style={{ width: "100%", flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: s.px(6) }}>
                 <Text className="font-semibold text-foreground" style={{ fontSize: s.type(16, 10), letterSpacing: 0.8 }}>PRÉVIA DA HOME</Text>
                 <Text className="text-muted-foreground" style={{ fontSize: s.type(13, 8) }}>{LAYOUTS.find((item) => item.id === value.layout)?.name} · {photoOn ? "Minha foto" : THEMES.find((item) => item.id === value.theme)?.name}</Text>
               </View>
-              <View style={{ width: "100%", flex: 1, minHeight: 0, alignItems: "center", justifyContent: "center", backgroundColor: colors.background, borderRadius: s.px(10), padding: s.px(8) }}>
+              <View style={{ width: "100%", flex: 1, minWidth: 0, minHeight: 0, alignItems: "center", justifyContent: "center", backgroundColor: colors.background, borderRadius: s.px(10), padding: s.px(8), overflow: "hidden" }}>
                 <StaticHomePreview
                   layout={value.layout}
                   wallpaper={previewWallpaper}
