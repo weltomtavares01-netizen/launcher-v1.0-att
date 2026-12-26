@@ -114,7 +114,7 @@ export function PersonalizationPanel({
   const label = s.type(20, 12);
 
   return (
-    <Panel title="Personalizar veículo" onBack={onBack} actions={<BrandMark brand={brand} vehicle={value.vehicle} />}>
+    <Panel title={section === "home" ? "Personalizar tela inicial" : "Personalizar veículo"} onBack={onBack} actions={<BrandMark brand={brand} vehicle={value.vehicle} />}>
       {section === "vehicle" ? (
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: s.px(32) }}>
