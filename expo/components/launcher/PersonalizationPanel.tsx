@@ -51,9 +51,29 @@ export function PersonalizationPanel({
   }, [section]);
   const [galleryIndex, setGalleryIndex] = useState(0);
   const [previewBox, setPreviewBox] = useState({ width: 0, height: 0 });
+  // Scale the source HOME uniformly to fit the measured preview viewport.
   const previewScale = previewBox.width > 0 && previewBox.height > 0
-    ? Math.min((previewBox.width - s.px(24)) / homePreviewWidth, (previewBox.height - s.px(24)) / homePreviewHeight)
-    : Math.min((viewport.width * 0.52) / homePreviewWidth, (viewport.height * 0.62) / homePreviewHeight);
+    ? Math.max(0.01, Math.min(
+        (previewBox.width - s.px(20)) / homePreviewWidth,
+        (previewBox.height - s.px(20)) / homePreviewHeight,
+      ))
+    : Math.min((viewport.width * 0.45) / homePreviewWidth, (viewport.height * 0.48) / homePreviewHeight);
+  const currentLayoutIndex = Math.max(0, LAYOUTS.findIndex((item) => item.id === value.layout));
+  const currentWallpaperIndex = Math.max(0, THEMES.findIndex((item) => item.id === value.theme));
+  const changeLayout = (nextIndex: number) => {
+    const item = LAYOUTS[nextIndex];
+    if (item) {
+      setGalleryIndex(nextIndex);
+      onChange({ ...value, layout: item.id });
+    }
+  };
+  const changeWallpaper = (nextIndex: number) => {
+    const item = THEMES[nextIndex];
+    if (item) {
+      setGalleryIndex(nextIndex);
+      onChange({ ...value, theme: item.id, photoOn: false });
+    }
+  };
 
   const choosePhoto = async () => {
     // The picker is one of the system's own screens: the launcher comes back here, not to the start.
@@ -322,8 +342,8 @@ export function PersonalizationPanel({
               <View onLayout={(event) => {
                 const { width, height } = event.nativeEvent.layout;
                 setPreviewBox((current) => current.width === width && current.height === height ? current : { width, height });
-              }} style={{ width: "100%", flex: 1, alignItems: "center", justifyContent: "center", overflow: "hidden", backgroundColor: colors.background, borderRadius: s.px(10), padding: s.px(4) }}>
-                <View style={{ width: homePreviewWidth * previewScale, height: homePreviewHeight * previewScale, overflow: "hidden", borderRadius: s.px(8), borderWidth: 1, borderColor: colors.border, backgroundColor: "#080808" }}>
+              }} style={{ width: "100%", flex: 1, alignItems: "center", justifyContent: "center", overflow: "hidden", backgroundColor: colors.background, borderRadius: s.px(10), padding: s.px(8) }}>
+                <View style={{ width: homePreviewWidth * previewScale, height: homePreviewHeight * previewScale, alignItems: "center", justifyContent: "center", overflow: "hidden", borderRadius: s.px(8), borderWidth: 1, borderColor: colors.border, backgroundColor: "#080808" }}>
                   <View style={{ position: "absolute", left: -(homePreviewWidth * (1 - previewScale)) / 2, top: -(homePreviewHeight * (1 - previewScale)) / 2, width: homePreviewWidth, height: homePreviewHeight, transform: [{ scale: previewScale }] }}>
                     {homePreview(value.layout, value.theme)}
                   </View>
@@ -332,46 +352,82 @@ export function PersonalizationPanel({
             </View>
 
             <View style={{ flex: 1, minWidth: 0, gap: s.px(8) }}>
-              <View style={{ flex: 1, minHeight: 0, borderRadius: s.px(12), backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, padding: s.px(8) }}>
-                <Text className="font-semibold text-foreground" style={{ fontSize: s.type(14, 9), letterSpacing: 0.8, marginBottom: s.px(6) }}>GALERIA DE LAYOUTS</Text>
-                <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexDirection: "row", flexWrap: "wrap", gap: s.px(7), paddingBottom: s.px(4) }}>
-                  {LAYOUTS.map((item) => {
-                    const selected = item.id === value.layout;
-                    return (
-                      <Pressable key={item.id} onPress={() => onChange({ ...value, layout: item.id })} accessibilityRole="button" accessibilityState={{ selected }} style={{ width: "48%", flexGrow: 1, borderRadius: s.px(8), padding: s.px(5), borderWidth: selected ? 2 : 1, borderColor: selected ? colors.primary : colors.border, backgroundColor: colors.background }}>
-                        <LayoutSketch layout={item.id} width={s.px(120)} selected={selected} />
-                        <Text className={selected ? "font-semibold text-primary" : "text-foreground"} numberOfLines={1} style={{ fontSize: s.type(12, 8), marginTop: s.px(4), textAlign: "center" }}>{item.name}</Text>
-                      </Pressable>
-                    );
-                  })}
-                </ScrollView>
+              <View style={{ flex: 1, minHeight: 0, borderRadius: s.px(12), backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, padding: s.px(10), justifyContent: "space-between" }}>
+                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                  <Text className="font-semibold text-foreground" style={{ fontSize: s.type(14, 9), letterSpacing: 0.8 }}>GALERIA DE LAYOUTS</Text>
+                  <Text className="text-muted-foreground" style={{ fontSize: s.type(11, 8) }}>{currentLayoutIndex + 1}/{LAYOUTS.length}</Text>
+                </View>
+                <View style={{ flex: 1, minHeight: 0, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: s.px(8) }}>
+                  <Pressable
+                    disabled={currentLayoutIndex === 0}
+                    onPress={() => changeLayout(currentLayoutIndex - 1)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Layout anterior"
+                    style={{ width: s.tap(42), height: s.tap(42), borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: colors.secondary, opacity: currentLayoutIndex === 0 ? 0.35 : 1 }}
+                  >
+                    <Icon name="chevron-left" size={s.px(24)} color={colors.foreground} />
+                  </Pressable>
+                  <View style={{ flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center" }}>
+                    <LayoutSketch layout={LAYOUTS[currentLayoutIndex].id} width={Math.max(s.px(150), Math.min(s.px(390), viewport.width * 0.28))} selected />
+                    <Text className="font-semibold text-foreground" numberOfLines={1} style={{ fontSize: s.type(15, 10), marginTop: s.px(8) }}>{LAYOUTS[currentLayoutIndex].name}</Text>
+                    <Text className="text-muted-foreground" numberOfLines={2} style={{ fontSize: s.type(11, 8), textAlign: "center", marginTop: s.px(3) }}>{LAYOUTS[currentLayoutIndex].note}</Text>
+                  </View>
+                  <Pressable
+                    disabled={currentLayoutIndex === LAYOUTS.length - 1}
+                    onPress={() => changeLayout(currentLayoutIndex + 1)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Próximo layout"
+                    style={{ width: s.tap(42), height: s.tap(42), borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: colors.secondary, opacity: currentLayoutIndex === LAYOUTS.length - 1 ? 0.35 : 1 }}
+                  >
+                    <Icon name="chevron-right" size={s.px(24)} color={colors.foreground} />
+                  </Pressable>
+                </View>
               </View>
 
-              <View style={{ flex: 1, minHeight: 0, borderRadius: s.px(12), backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, padding: s.px(8) }}>
-                <Text className="font-semibold text-foreground" style={{ fontSize: s.type(14, 9), letterSpacing: 0.8, marginBottom: s.px(6) }}>GALERIA DE PAPÉIS DE PAREDE</Text>
-                <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexDirection: "row", flexWrap: "wrap", gap: s.px(7), paddingBottom: s.px(4) }}>
-                  {THEMES.map((item) => {
-                    const thumb = (value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[item.id];
-                    const selected = item.id === value.theme && !photoOn;
-                    return (
-                      <Pressable key={item.id} onPress={() => onChange({ ...value, theme: item.id, photoOn: false })} accessibilityRole="button" accessibilityState={{ selected }} style={{ width: "48%", flexGrow: 1, borderRadius: s.px(8), overflow: "hidden", borderWidth: selected ? 2 : 1, borderColor: selected ? colors.primary : colors.border, backgroundColor: colors.background }}>
-                        <View style={{ height: s.px(62), overflow: "hidden" }}>
-                          {thumb ? <Image source={thumb} contentFit="cover" style={{ width: "100%", height: "100%" }} /> : null}
-                        </View>
-                        <Text className={selected ? "font-semibold text-primary" : "text-foreground"} numberOfLines={1} style={{ fontSize: s.type(12, 8), paddingHorizontal: s.px(5), paddingVertical: s.px(4), textAlign: "center" }}>{item.name}</Text>
-                      </Pressable>
-                    );
-                  })}
-                  {value.photo ? (
-                    <Pressable onPress={() => onChange({ ...value, photoOn: true })} style={{ width: "48%", flexGrow: 1, minHeight: s.px(58), justifyContent: "center", alignItems: "center", borderRadius: s.px(8), borderWidth: photoOn ? 2 : 1, borderColor: photoOn ? colors.primary : colors.border, backgroundColor: colors.background }}>
-                      <Text className={photoOn ? "font-semibold text-primary" : "text-foreground"} style={{ fontSize: s.type(12, 8) }}>Minha foto</Text>
-                    </Pressable>
-                  ) : null}
-                  <Pressable onPress={() => { setGallery(null); void choosePhoto(); }} style={{ width: "48%", flexGrow: 1, minHeight: s.px(58), justifyContent: "center", alignItems: "center", borderRadius: s.px(8), backgroundColor: colors.secondary }}>
-                    <Icon name="plus" size={s.px(18)} color={colors.foreground} />
-                    <Text className="text-foreground" style={{ fontSize: s.type(11, 7), marginTop: 2 }}>Adicionar foto</Text>
+              <View style={{ flex: 1, minHeight: 0, borderRadius: s.px(12), backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, padding: s.px(10), justifyContent: "space-between" }}>
+                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                  <Text className="font-semibold text-foreground" style={{ fontSize: s.type(14, 9), letterSpacing: 0.8 }}>GALERIA DE PAPÉIS DE PAREDE</Text>
+                  <Text className="text-muted-foreground" style={{ fontSize: s.type(11, 8) }}>{currentWallpaperIndex + 1}/{THEMES.length}</Text>
+                </View>
+                <View style={{ flex: 1, minHeight: 0, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: s.px(8) }}>
+                  <Pressable
+                    disabled={currentWallpaperIndex === 0}
+                    onPress={() => changeWallpaper(currentWallpaperIndex - 1)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Wallpaper anterior"
+                    style={{ width: s.tap(42), height: s.tap(42), borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: colors.secondary, opacity: currentWallpaperIndex === 0 ? 0.35 : 1 }}
+                  >
+                    <Icon name="chevron-left" size={s.px(24)} color={colors.foreground} />
                   </Pressable>
-                </ScrollView>
+                  <View style={{ flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center" }}>
+                    <View style={{ width: "100%", maxWidth: s.px(390), aspectRatio: 16 / 9, maxHeight: s.px(150), borderRadius: s.px(10), overflow: "hidden", borderWidth: 2, borderColor: !photoOn ? colors.primary : colors.border, backgroundColor: colors.background }}>
+                      {(value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[THEMES[currentWallpaperIndex].id]
+                        ? <Image source={(value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[THEMES[currentWallpaperIndex].id]} contentFit="cover" style={{ width: "100%", height: "100%" }} />
+                        : null}
+                    </View>
+                    <Text className="font-semibold text-foreground" numberOfLines={1} style={{ fontSize: s.type(15, 10), marginTop: s.px(7) }}>{THEMES[currentWallpaperIndex].name}</Text>
+                    {value.photo ? (
+                      <Pressable onPress={() => onChange({ ...value, photoOn: true })} style={{ marginTop: s.px(4), paddingHorizontal: s.px(8), paddingVertical: s.px(3), borderRadius: s.px(8), backgroundColor: photoOn ? colors.primary : colors.secondary }}>
+                        <Text style={{ fontSize: s.type(10, 8), color: photoOn ? colors.background : colors.foreground }}>Usar minha foto</Text>
+                      </Pressable>
+                    ) : null}
+                  </View>
+                  <Pressable
+                    disabled={currentWallpaperIndex === THEMES.length - 1}
+                    onPress={() => changeWallpaper(currentWallpaperIndex + 1)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Próximo wallpaper"
+                    style={{ width: s.tap(42), height: s.tap(42), borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: colors.secondary, opacity: currentWallpaperIndex === THEMES.length - 1 ? 0.35 : 1 }}
+                  >
+                    <Icon name="chevron-right" size={s.px(24)} color={colors.foreground} />
+                  </Pressable>
+                </View>
+                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: s.px(8) }}>
+                  <Pressable onPress={() => { setGallery(null); void choosePhoto(); }} style={{ flexDirection: "row", alignItems: "center", gap: s.px(5), paddingHorizontal: s.px(10), paddingVertical: s.px(5), borderRadius: s.px(8), backgroundColor: colors.secondary }}>
+                    <Icon name="plus" size={s.px(15)} color={colors.foreground} />
+                    <Text className="text-foreground" style={{ fontSize: s.type(11, 8) }}>Adicionar foto</Text>
+                  </Pressable>
+                </View>
               </View>
             </View>
           </View>
