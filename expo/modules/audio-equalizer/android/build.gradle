@@ -1,7 +1,15 @@
 apply plugin: 'com.android.library'
 apply plugin: 'expo-module-gradle-plugin'
 
+group = 'expo.modules.audioequalizer'
+// The Expo module plugin refuses to configure a module without a version.
+version = '1.0.0'
+
 android {
   namespace "expo.modules.audioequalizer"
-  defaultConfig { minSdkVersion 23 }
+  defaultConfig {
+    minSdkVersion 23
+    versionCode 1
+    versionName '1.0.0'
+  }
 }
