@@ -57,7 +57,7 @@ type PanelState =
   | { kind: "apps" }
   | { kind: "pick"; slot: number }
   | { kind: "settings"; from: PanelState | null }
-  | { kind: "personalize"; from: PanelState };
+  | { kind: "personalize"; from: PanelState; section: "home" | "vehicle" };
 
 export default function Painel() {
   const window = useWindowDimensions();
@@ -540,7 +540,8 @@ export default function Painel() {
             onBack={() => setPanel(panel.from)}
             onSetDefault={() => void setDefault()}
             onSystem={(action) => void system(action)}
-            onPersonalize={() => setPanel({ kind: "personalize", from: panel })}
+            onPersonalizeHome={() => setPanel({ kind: "personalize", from: panel, section: "home" })}
+            onPersonalizeVehicle={() => setPanel({ kind: "personalize", from: panel, section: "vehicle" })}
             onResetShortcuts={() => {
               const before = slots;
               saveSlots(DEFAULT_SLOTS);
@@ -550,6 +551,7 @@ export default function Painel() {
         ) : undefined}
         {panel?.kind === "personalize" ? (
           <PersonalizationPanel
+            section={panel.section}
             value={look}
             onChange={saveLook}
             onBack={() => setPanel(panel.from)}
