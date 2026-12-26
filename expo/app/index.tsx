@@ -202,8 +202,13 @@ export default function Painel() {
   }, []);
   useEffect(() => {
     if (!started) return;
-    refreshApps(0);
-    return onAppsChanged(() => refreshApps(0));
+    // Let HOME complete its first draw before asking Android to enumerate installed app icons.
+    const refreshTimer = setTimeout(() => refreshApps(0), 650);
+    const stopListening = onAppsChanged(() => refreshApps(0));
+    return () => {
+      clearTimeout(refreshTimer);
+      stopListening();
+    };
   }, [started]);
   useEffect(() => {
     isDefaultLauncher().then(setIsDefault);
