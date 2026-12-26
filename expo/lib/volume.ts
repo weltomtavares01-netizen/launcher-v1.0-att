@@ -49,7 +49,7 @@ export async function setSystemVolume(step: number): Promise<number | null> {
   if (!Manager) return null;
   try {
     const target = Math.min(VOLUME_MAX, Math.max(0, Math.round(step)));
-    await Manager.setVolume(volumeFraction(target), { type: "music", showUI: true, playSound: false });
+    await Manager.setVolume(volumeFraction(target), { type: "music", showUI: false, playSound: false });
     return volumeStep((await Manager.getVolume()).volume);
   } catch {
     return null;
