@@ -19,7 +19,7 @@ import { type Scale, ScaleContext } from "@/components/launcher/scale";
 import { SettingsPanel } from "@/components/launcher/SettingsPanel";
 import { SlotMenu } from "@/components/launcher/SlotMenu";
 import { StartScreen } from "@/components/launcher/StartScreen";
-import { WALLPAPERS, WALLPAPERS_LIGHT, WALLPAPER_THUMBS, WALLPAPER_THUMBS_LIGHT } from "@/components/launcher/wallpapers";
+import { WALLPAPERS, WALLPAPERS_LIGHT } from "@/components/launcher/wallpapers";
 import { useNow } from "@/components/native/useNow";
 import { useToast } from "@/components/ui/Toast";
 import { appsSignature, restoreApps } from "@/lib/apps-cache";
@@ -36,7 +36,7 @@ import {
   openSystemScreen,
   requestDefaultLauncher,
 } from "@/lib/launcher";
-import { brandOf, channels, colorsOf, DEFAULT_PERSONALIZATION, otherMode, type LayoutId, type Personalization, restorePersonalization, showsPhoto, themeOf, type ThemeId, withAlpha } from "@/lib/personalization";
+import { brandOf, channels, colorsOf, DEFAULT_PERSONALIZATION, otherMode, type LayoutId, type Personalization, restorePersonalization, showsPhoto, themeOf, withAlpha } from "@/lib/personalization";
 import { forgetPhoto } from "@/lib/photo";
 import { addApp, assign, BUILTINS, DEFAULT_SLOTS, isFixed, keepOriginalLooks, matchApps, replaceApp, restoreSlots, type Slot, slotLabel } from "@/lib/shortcuts";
 import { setThemeColors } from "@/lib/theme";
@@ -101,6 +101,8 @@ export default function Painel() {
   // It plays when the launcher starts and each time it comes back to the front, HOME above all: `awake` is false
   // while the launcher is behind another app, so the dark ground is already there when it returns.
   const [opening, setOpening] = useState<{ run: number; awake: boolean } | null>({ run: 0, awake: true });
+  // Do not keep the home view tree and its images resident while another app is in front.
+  const [isForeground, setIsForeground] = useState(AppState.currentState !== "background");
   // The first opening has lifted: what waited for it (reading the installed apps) can start.
   const [started, setStarted] = useState(false);
 
@@ -202,9 +204,9 @@ export default function Painel() {
   useEffect(() => {
     isDefaultLauncher().then(setIsDefault);
     const subscription = AppState.addEventListener("change", (state) => {
+      if (state !== "active") setIsForeground(false);
       if (state === "background" && Platform.OS !== "web") {
-        // Sent to one of Android's own screens, the launcher comes back where it was. Any other return, the HOME
-        // button above all, finds the start of the home screen under the opening.
+        // System pickers keep their panel state; opening another app closes panels and releases their views.
         if (leavingOnErrand()) return;
         setMenu(null);
         setPanel(null);
@@ -212,6 +214,7 @@ export default function Painel() {
         return;
       }
       if (state !== "active") return;
+      setIsForeground(true);
       setOpening((current) => (current ? { ...current, awake: true } : current));
       // Full screen again: Android can bring its top bar back while another app is in front.
       setStatusBarHidden(true, "none");
@@ -366,45 +369,8 @@ export default function Painel() {
   const topPad = px(36);
   const homeForLayout = (layout: LayoutId) => layout === "vertice" ? HomeVertex : layout === "console" ? HomeConsole : layout === "painel" ? HomeDash : layout === "minimo" ? HomeMinimal : HomeClassic;
   const Home = homeForLayout(look.layout);
-  const renderHomePreview = (layout: LayoutId, themeId: ThemeId = look.theme, previewWidth: number = W, previewHeight: number = H, contentWidth: number = previewWidth, contentHeight: number = previewHeight) => {
-    const previewTheme = themeOf(themeId);
-    const previewColors = colorsOf(previewTheme, look.mode);
-    const previewPhoto = themeId === look.theme ? photo : null;
-    // A prévia usa os mesmos arquivos leves já exibidos na galeria; a HOME real continua usando os arquivos completos.
-    const previewWallpaper = previewPhoto ? { uri: previewPhoto } : (light ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[themeId];
-    const PreviewHome = homeForLayout(layout);
-    return (
-      <View style={{ width: previewWidth, height: previewHeight, overflow: "hidden", backgroundColor: previewColors.background }} pointerEvents="none">
-        {previewWallpaper ? <Image key={`home-preview-${themeId}-${light ? "light" : "dark"}`} source={previewWallpaper} contentFit={previewPhoto ? "cover" : "fill"} cachePolicy="memory-disk" transition={0} priority="high" style={StyleSheet.absoluteFill} accessible={false} /> : undefined}
-        {previewWallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: previewPhoto ? withAlpha(previewColors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(previewColors.background, 0.2) }]} /> : undefined}
-        <View style={{ position: "absolute", width: contentWidth, height: contentHeight, left: (previewWidth - contentWidth) / 2, top: (previewHeight - contentHeight) / 2 }}>
-        <PreviewHome
-          hidden={false}
-          width={contentWidth}
-          time={`${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`}
-          date={`${WEEKDAYS[now.getDay()]}, ${now.getDate()} de ${MONTHS[now.getMonth()]}`}
-          brand={brandOf(look.brand)}
-          vehicle={look.vehicle}
-          music={homeMusic}
-          art={art}
-          onBrokenCover={() => {}}
-          slots={slots}
-          apps={appsByPackage}
-          cardStyle={{ backgroundColor: withAlpha(previewColors.card, previewWallpaper ? (light ? 0.92 : 0.78) : 1) }}
-          light={light}
-          onToggleMode={() => {}}
-          offerDefault={false}
-          onSetDefault={() => {}}
-          onPlay={() => {}}
-          onPlayer={() => {}}
-          onOpenSlot={() => {}}
-          onHoldSlot={() => {}}
-        />
-        </View>
-      </View>
-    );
-  };
-
+  // HOME, its wallpaper and widgets are mounted only while the launcher is actually visible.
+  const homeVisible = isForeground && !panel && !opening;
   // A cover that cannot be opened gives way to the note.
   const [brokenCover, setBrokenCover] = useState<string | null>(null);
   const art = music.cover && music.cover !== brokenCover ? music.cover : null;
@@ -437,36 +403,38 @@ export default function Painel() {
       >
         {/* Stretched to the panel, never cropped: the whole wallpaper shows on the 16:9 head unit and on wider phones alike.
             A photo comes in any shape, so it fills the panel and loses its edges instead of being distorted. */}
-        {photo ? <Image source={wallpaper} contentFit="cover" style={StyleSheet.absoluteFill} accessible={false} /> : undefined}
+        {homeVisible && photo ? <Image source={wallpaper} contentFit="cover" cachePolicy="disk" transition={0} style={StyleSheet.absoluteFill} accessible={false} /> : undefined}
         {/* Decode only the active wallpaper. The alternate day/night version is loaded when selected,
             avoiding a second full-screen decoded image sitting in memory and being composited underneath. */}
-        {!photo && wallpaper ? (
-          <Image source={wallpaper} contentFit="fill" style={StyleSheet.absoluteFill} cachePolicy="memory-disk" transition={0} accessible={false} />
+        {homeVisible && !photo && wallpaper ? (
+          <Image source={wallpaper} contentFit="fill" style={StyleSheet.absoluteFill} cachePolicy="disk" transition={0} accessible={false} />
         ) : undefined}
         {/* Dims the wallpaper so the clock, the date and the labels stay readable at a glance; a photo can be bright, so it is dimmed more. */}
-        {wallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: photo ? withAlpha(colors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(colors.background, 0.2) }]} /> : undefined}
-        <Home
-          hidden={!!panel}
-          width={W}
-          time={`${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`}
-          date={`${WEEKDAYS[now.getDay()]}, ${now.getDate()} de ${MONTHS[now.getMonth()]}`}
-          brand={brandOf(look.brand)}
-          vehicle={look.vehicle}
-          music={music}
-          art={art}
-          onBrokenCover={setBrokenCover}
-          slots={slots}
-          apps={appsByPackage}
-          cardStyle={cardStyle}
-          light={light}
-          onToggleMode={onToggleMode}
-          offerDefault={launcherAvailable && !isDefault}
-          onSetDefault={onSetDefault}
-          onPlay={onPlay}
-          onPlayer={onPlayer}
-          onOpenSlot={onOpenSlot}
-          onHoldSlot={onHoldSlot}
-        />
+        {homeVisible && wallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: photo ? withAlpha(colors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(colors.background, 0.2) }]} /> : undefined}
+        {homeVisible ? (
+          <Home
+            hidden={false}
+            width={W}
+            time={`${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`}
+            date={`${WEEKDAYS[now.getDay()]}, ${now.getDate()} de ${MONTHS[now.getMonth()]}`}
+            brand={brandOf(look.brand)}
+            vehicle={look.vehicle}
+            music={homeMusic}
+            art={art}
+            onBrokenCover={setBrokenCover}
+            slots={slots}
+            apps={appsByPackage}
+            cardStyle={cardStyle}
+            light={light}
+            onToggleMode={onToggleMode}
+            offerDefault={launcherAvailable && !isDefault}
+            onSetDefault={onSetDefault}
+            onPlay={onPlay}
+            onPlayer={onPlayer}
+            onOpenSlot={onOpenSlot}
+            onHoldSlot={onHoldSlot}
+          />
+        ) : null}
 
         {menu !== null && held && !panel ? (
           <SlotMenu
@@ -561,9 +529,6 @@ export default function Painel() {
             value={look}
             onChange={saveLook}
             onBack={() => setPanel(panel.from)}
-            homePreview={renderHomePreview}
-            homePreviewWidth={W}
-            homePreviewHeight={H}
           />
         ) : undefined}
         {opening ? (
