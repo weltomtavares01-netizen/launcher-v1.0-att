@@ -113,6 +113,7 @@ export function useProgress(): Progress {
 }
 
 let player: AudioPlayer | null = null;
+let audioModeReady: Promise<void> = Promise.resolve();
 let loadedUri: string | null = null;
 let failedUri: string | null = null;
 let finishedAt = 0;
@@ -181,7 +182,7 @@ function ensurePlayer(): AudioPlayer | null {
       // A player left by a previous fast refresh may already be gone.
     }
 
-    void Audio.setAudioModeAsync({
+    audioModeReady = Audio.setAudioModeAsync({
       shouldPlayInBackground: true,
       playsInSilentMode: true,
       interruptionMode: "doNotMix",
@@ -216,7 +217,10 @@ function load(track: Track | undefined, autoplay: boolean) {
     setProgress(0, 0);
     if (autoplay) {
       commandAt = Date.now();
-      activePlayer.play();
+      // On first use, wait until Android has applied the audio-focus/background mode.
+      void audioModeReady.then(() => {
+        if (player === activePlayer && loadedUri === track.uri) activePlayer.play();
+      });
     }
   } catch {
     say(`Não foi possível abrir ${trackTitle(track.name)}`);
