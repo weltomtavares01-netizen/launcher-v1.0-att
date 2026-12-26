@@ -282,77 +282,73 @@ export function PersonalizationPanel({
         </ScrollView>
       </KeyboardAvoidingView>
       <Modal visible={gallery !== null} animationType="fade" presentationStyle="fullScreen" onRequestClose={() => setGallery(null)}>
-        <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: s.px(18), paddingBottom: s.px(16) }}>
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: s.px(28), paddingBottom: s.px(12) }}>
-            <View style={{ flex: 1 }}>
-              <Text className="font-semibold text-foreground" style={{ fontSize: s.type(28, 16) }}>
-                {gallery === "layout" ? "Prévia dos layouts" : "Prévia da tela inicial"}
-              </Text>
-              <Text className="text-muted-foreground" style={{ fontSize: s.type(16, 10), marginTop: 3 }}>
-                {gallery === "layout" ? "Deslize para os lados e compare cada tela HOME." : "Veja como o papel de parede ficará na sua tela HOME."}
-              </Text>
+        <View style={{ flex: 1, backgroundColor: colors.background, paddingHorizontal: s.px(18), paddingTop: s.px(12), paddingBottom: s.px(10) }}>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: s.px(10) }}>
+            <View>
+              <Text className="font-semibold text-foreground" style={{ fontSize: s.type(26, 15) }}>Personalizar tela inicial</Text>
+              <Text className="text-muted-foreground" style={{ fontSize: s.type(14, 9), marginTop: 2 }}>Escolha o wallpaper e o layout. A prévia atualiza na hora.</Text>
             </View>
-            <Pressable onPress={() => setGallery(null)} accessibilityRole="button" accessibilityLabel="Fechar galeria" style={{ width: s.tap(52), height: s.tap(52), borderRadius: 30, alignItems: "center", justifyContent: "center", backgroundColor: colors.secondary }}>
-              <Icon name="x" size={s.px(24)} color={colors.foreground} />
+            <Pressable onPress={() => setGallery(null)} accessibilityRole="button" accessibilityLabel="Fechar galeria" style={{ width: s.tap(46), height: s.tap(46), borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: colors.secondary }}>
+              <Icon name="x" size={s.px(22)} color={colors.foreground} />
             </Pressable>
           </View>
-          <ScrollView
-            horizontal
-            pagingEnabled
-            showsHorizontalScrollIndicator={false}
-            contentOffset={{ x: galleryIndex * viewport.width, y: 0 }}
-            onMomentumScrollEnd={(event) => setGalleryIndex(Math.max(0, Math.round(event.nativeEvent.contentOffset.x / Math.max(1, viewport.width))))}
-            style={{ flex: 1 }}
-          >
-            {gallery === "layout" ? LAYOUTS.map((item) => (
-              <View key={item.id} style={{ width: viewport.width, flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: s.px(18), gap: s.px(12) }}>
-                <View style={{ width: homePreviewWidth * previewScale, height: homePreviewHeight * previewScale, overflow: "hidden", borderRadius: s.px(12), borderWidth: 2, borderColor: item.id === LAYOUTS[galleryIndex]?.id ? colors.primary : colors.border }}>
-                  <View style={{ position: "absolute", left: -(homePreviewWidth * (1 - previewScale)) / 2, top: -(homePreviewHeight * (1 - previewScale)) / 2, width: homePreviewWidth, height: homePreviewHeight, transform: [{ scale: previewScale }] }}>
-                    {homePreview(item.id, value.theme)}
-                  </View>
-                </View>
-                <Text className="font-semibold text-foreground" style={{ fontSize: s.type(26, 15) }}>{item.name}</Text>
-                <Text className="text-muted-foreground" style={{ fontSize: s.type(17, 11), textAlign: "center" }}>{item.note}</Text>
-                <Text className="text-muted-foreground" style={{ fontSize: s.type(14, 9) }}>{galleryIndex + 1} de {LAYOUTS.length} · deslize para comparar</Text>
+          <View style={{ flex: 1, flexDirection: "row", gap: s.px(12), minHeight: 0 }}>
+            <View style={{ width: "18%", minWidth: 112, borderRadius: s.px(14), backgroundColor: colors.card, padding: s.px(8) }}>
+              <Text className="font-semibold text-foreground" style={{ fontSize: s.type(16, 10), marginBottom: s.px(7) }}>WALLPAPERS</Text>
+              <ScrollView showsVerticalScrollIndicator={false}>
+                {THEMES.map((item) => {
+                  const thumb = (value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[item.id];
+                  const selected = item.id === value.theme && !photoOn;
+                  return (
+                    <Pressable key={item.id} onPress={() => onChange({ ...value, theme: item.id, photoOn: false })} style={{ marginBottom: s.px(8), borderRadius: s.px(9), overflow: "hidden", borderWidth: selected ? 2 : 1, borderColor: selected ? colors.primary : colors.border, backgroundColor: colors.background }}>
+                      <View style={{ height: s.px(54), overflow: "hidden" }}>
+                        {thumb ? <Image source={thumb} contentFit="cover" style={{ width: "100%", height: "100%" }} /> : null}
+                      </View>
+                      <Text className={selected ? "font-semibold text-primary" : "text-foreground"} numberOfLines={1} style={{ fontSize: s.type(13, 8), paddingHorizontal: s.px(5), paddingVertical: s.px(4) }}>{item.name}</Text>
+                    </Pressable>
+                  );
+                })}
+                {value.photo ? (
+                  <Pressable onPress={() => onChange({ ...value, photoOn: true })} style={{ borderRadius: s.px(9), padding: s.px(7), borderWidth: photoOn ? 2 : 1, borderColor: photoOn ? colors.primary : colors.border }}>
+                    <Text className={photoOn ? "font-semibold text-primary" : "text-foreground"} style={{ fontSize: s.type(12, 8) }}>Minha foto</Text>
+                  </Pressable>
+                ) : null}
+                <Pressable onPress={() => { setGallery(null); void choosePhoto(); }} style={{ borderRadius: s.px(9), padding: s.px(7), marginTop: s.px(7), backgroundColor: colors.secondary }}>
+                  <Text className="text-foreground" style={{ fontSize: s.type(12, 8), textAlign: "center" }}>+ Foto</Text>
+                </Pressable>
+              </ScrollView>
+            </View>
+            <View style={{ width: "18%", minWidth: 112, borderRadius: s.px(14), backgroundColor: colors.card, padding: s.px(8) }}>
+              <Text className="font-semibold text-foreground" style={{ fontSize: s.type(16, 10), marginBottom: s.px(7) }}>LAYOUTS</Text>
+              <ScrollView showsVerticalScrollIndicator={false}>
+                {LAYOUTS.map((item) => {
+                  const selected = item.id === value.layout;
+                  return (
+                    <Pressable key={item.id} onPress={() => onChange({ ...value, layout: item.id })} style={{ marginBottom: s.px(8), borderRadius: s.px(9), padding: s.px(6), borderWidth: selected ? 2 : 1, borderColor: selected ? colors.primary : colors.border, backgroundColor: colors.background }}>
+                      <LayoutSketch layout={item.id} width={homePreviewWidth * 0.15} selected={selected} />
+                      <Text className={selected ? "font-semibold text-primary" : "text-foreground"} numberOfLines={1} style={{ fontSize: s.type(13, 8), marginTop: s.px(4) }}>{item.name}</Text>
+                      <Text className="text-muted-foreground" numberOfLines={2} style={{ fontSize: s.type(10, 7) }}>{item.note}</Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            </View>
+            <View style={{ flex: 1, minWidth: 0, borderRadius: s.px(14), backgroundColor: colors.card, padding: s.px(10), justifyContent: "center", alignItems: "center" }}>
+              <View style={{ width: "100%", flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: s.px(8) }}>
+                <Text className="font-semibold text-foreground" style={{ fontSize: s.type(16, 10) }}>PRÉVIA DA HOME</Text>
+                <Text className="text-muted-foreground" style={{ fontSize: s.type(12, 8) }}>{LAYOUTS.find((item) => item.id === value.layout)?.name} · {photoOn ? "Minha foto" : THEMES.find((item) => item.id === value.theme)?.name}</Text>
               </View>
-            )) : gallery === "wallpaper" ? THEMES.map((item) => (
-              <View key={item.id} style={{ width: viewport.width, flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: s.px(18), gap: s.px(12) }}>
-                <View style={{ width: homePreviewWidth * previewScale, height: homePreviewHeight * previewScale, overflow: "hidden", borderRadius: s.px(12), borderWidth: 2, borderColor: item.id === THEMES[galleryIndex]?.id ? colors.primary : colors.border }}>
-                  <View style={{ position: "absolute", left: -(homePreviewWidth * (1 - previewScale)) / 2, top: -(homePreviewHeight * (1 - previewScale)) / 2, width: homePreviewWidth, height: homePreviewHeight, transform: [{ scale: previewScale }] }}>
-                    {homePreview(value.layout, item.id)}
-                  </View>
-                </View>
-                <Text className="font-semibold text-foreground" style={{ fontSize: s.type(26, 15) }}>{item.name}</Text>
-                <Text className="text-muted-foreground" style={{ fontSize: s.type(14, 9) }}>{galleryIndex + 1} de {THEMES.length} · deslize para comparar os visuais</Text>
-              </View>
-            )) : (
-              <View style={{ width: viewport.width, flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: s.px(18), gap: s.px(12) }}>
-                <View style={{ width: homePreviewWidth * previewScale, height: homePreviewHeight * previewScale, overflow: "hidden", borderRadius: s.px(12), borderWidth: 2, borderColor: colors.primary }}>
+              <View style={{ width: "100%", flex: 1, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+                <View style={{ width: homePreviewWidth * previewScale, height: homePreviewHeight * previewScale, overflow: "hidden", borderRadius: s.px(10), borderWidth: 2, borderColor: colors.border }}>
                   <View style={{ position: "absolute", left: -(homePreviewWidth * (1 - previewScale)) / 2, top: -(homePreviewHeight * (1 - previewScale)) / 2, width: homePreviewWidth, height: homePreviewHeight, transform: [{ scale: previewScale }] }}>
                     {homePreview(value.layout, value.theme)}
                   </View>
                 </View>
-                <Text className="font-semibold text-foreground" style={{ fontSize: s.type(24, 14) }}>Seu papel de parede</Text>
-                <Text className="text-muted-foreground" style={{ fontSize: s.type(15, 10) }}>Prévia da tela HOME com a sua foto.</Text>
               </View>
-            )}
-          </ScrollView>
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: s.px(8), paddingVertical: s.px(10) }}>
-            {Array.from({ length: gallery === "layout" ? LAYOUTS.length : gallery === "wallpaper" ? THEMES.length : 1 }).map((_, index) => (
-              <View key={index} style={{ width: index === galleryIndex ? s.px(22) : s.px(7), height: s.px(7), borderRadius: 10, backgroundColor: index === galleryIndex ? colors.primary : colors.border }} />
-            ))}
+            </View>
           </View>
-          <View style={{ flexDirection: "row", justifyContent: "center", paddingHorizontal: s.px(24), paddingTop: s.px(8) }}>
-            <TextButton
-              label={gallery === "layout" ? "Usar este layout" : gallery === "wallpaper" ? "Usar este tema" : "Usar este papel de parede"}
-              primary
-              onPress={() => {
-                if (gallery === "layout") onChange({ ...value, layout: LAYOUTS[Math.min(galleryIndex, LAYOUTS.length - 1)]!.id });
-                if (gallery === "wallpaper") onChange({ ...value, theme: THEMES[Math.min(galleryIndex, THEMES.length - 1)]!.id });
-                if (gallery === "photo") onChange({ ...value, photoOn: true });
-                setGallery(null);
-              }}
-            />
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "flex-end", paddingTop: s.px(9) }}>
+            <TextButton label="Concluir personalização" primary onPress={() => setGallery(null)} />
           </View>
         </View>
       </Modal>
