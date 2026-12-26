@@ -25,6 +25,7 @@ export function MusicPanel({
   onBack,
   onSettings,
   onPlayer,
+  embedded = false,
 }: {
   music: Music;
   initialTab: MusicTab;
@@ -32,6 +33,7 @@ export function MusicPanel({
   onSettings: () => void;
   /** Opens the large player of the song that is playing. */
   onPlayer: () => void;
+  embedded?: boolean;
 }) {
   const s = useScale();
   const [tab, setTab] = useState<MusicTab>(initialTab);
@@ -174,6 +176,33 @@ export function MusicPanel({
       <RoundButton size={64} icon="forward.end.fill" label="Próxima" onPress={music.skip} />
     </View>
   ) : undefined;
+
+  if (embedded) {
+    return (
+      <View className="flex-1 bg-card border-hairline border-border" style={{ borderRadius: s.px(28), padding: s.px(18), minWidth: 0 }}>
+        <View className="flex-row items-center justify-between" style={{ gap: s.px(12), marginBottom: s.px(12) }}>
+          <Text className="font-semibold text-foreground" numberOfLines={1} style={{ fontSize: s.type(30, 16) }}>
+            {folder?.name ?? album?.name ?? "Biblioteca"}
+          </Text>
+          {path.length > 0 ? <RoundButton size={52} icon="chevron.left" label="Voltar à pasta anterior" onPress={() => setPath((current) => current.slice(0, -1))} /> : null}
+        </View>
+        <View className="flex-row" style={{ gap: s.px(8), marginBottom: s.px(12) }}>
+          {TABS.map((item) => <Pill key={item.id} label={item.label} selected={tab === item.id} onPress={() => setTab(item.id)} />)}
+        </View>
+        <FlatList
+          style={{ flex: 1 }}
+          data={items}
+          keyExtractor={(item) => item.key}
+          ListEmptyComponent={<View style={{ paddingTop: s.px(28) }}>{empty}</View>}
+          renderItem={renderItem}
+          initialNumToRender={10}
+          maxToRenderPerBatch={10}
+          windowSize={5}
+          removeClippedSubviews
+        />
+      </View>
+    );
+  }
 
   return (
     <Panel
