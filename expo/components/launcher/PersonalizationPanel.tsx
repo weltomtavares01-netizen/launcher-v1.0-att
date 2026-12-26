@@ -54,6 +54,7 @@ export function PersonalizationPanel({
   // Scale the source HOME uniformly to fit the measured preview viewport.
   const previewScale = previewBox.width > 0 && previewBox.height > 0
     ? Math.max(0.01, Math.min(
+        1,
         (previewBox.width - s.px(20)) / homePreviewWidth,
         (previewBox.height - s.px(20)) / homePreviewHeight,
       ))
@@ -368,7 +369,7 @@ export function PersonalizationPanel({
                     <Icon name="chevron-left" size={s.px(24)} color={colors.foreground} />
                   </Pressable>
                   <View style={{ flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center" }}>
-                    <LayoutSketch layout={LAYOUTS[currentLayoutIndex].id} width={Math.max(s.px(150), Math.min(s.px(390), viewport.width * 0.28))} selected />
+                    <LayoutSketch layout={LAYOUTS[currentLayoutIndex].id} width={Math.max(s.px(120), Math.min(s.px(390), viewport.width * 0.30 - s.px(110)))} selected />
                     <Text className="font-semibold text-foreground" numberOfLines={1} style={{ fontSize: s.type(15, 10), marginTop: s.px(8) }}>{LAYOUTS[currentLayoutIndex].name}</Text>
                     <Text className="text-muted-foreground" numberOfLines={2} style={{ fontSize: s.type(11, 8), textAlign: "center", marginTop: s.px(3) }}>{LAYOUTS[currentLayoutIndex].note}</Text>
                   </View>
