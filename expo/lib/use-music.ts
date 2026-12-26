@@ -6,7 +6,7 @@ import type { AudioPlayer, AudioStatus } from "expo-audio";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { AppState } from "react-native";
 
-import { Audio } from "./audio";
+import { getAudioModule, soundAvailable } from "./audio";
 import { startErrand } from "./away";
 import { type MediaEntry, packIndex, type Track, trackTitle, unpackIndex } from "./media-files";
 import {
@@ -167,7 +167,9 @@ function scheduleSave() {
 
 // ---- Sound
 function ensurePlayer(): AudioPlayer | null {
-  if (player || !Audio) return player;
+  if (player) return player;
+  const Audio = getAudioModule();
+  if (!Audio) return null;
 
   try {
     // Audio playback is initialized on the first actual playback command, not on launcher startup.
@@ -487,7 +489,7 @@ function toggleMute() {
 
 const commands = {
   /** False where the sound part is missing: an installation made before it was added. */
-  soundAvailable: Audio !== null,
+  soundAvailable,
   storageAvailable,
   playList,
   toggle,
