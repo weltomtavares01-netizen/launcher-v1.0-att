@@ -16,7 +16,8 @@ export function SettingsPanel({
   onSetDefault,
   onSystem,
   onResetShortcuts,
-  onPersonalize,
+  onPersonalizeHome,
+  onPersonalizeVehicle,
 }: {
   music: Music;
   isDefault: boolean;
@@ -24,7 +25,8 @@ export function SettingsPanel({
   onSetDefault: () => void;
   onSystem: (action: string) => void;
   onResetShortcuts: () => void;
-  onPersonalize: () => void;
+  onPersonalizeHome: () => void;
+  onPersonalizeVehicle: () => void;
 }) {
   const s = useScale();
   const colors = useThemeColors();
@@ -39,13 +41,20 @@ export function SettingsPanel({
   return (
     <Panel title="Ajustes" onBack={onBack}>
       <ScrollView contentContainerStyle={{ paddingBottom: s.px(32) }}>
-        <SectionTitle>Aparência</SectionTitle>
+        <SectionTitle>PERSONALIZAR</SectionTitle>
         <Row
           icon="paintpalette"
           title="Personalizar tela inicial"
-          subtitle="Escolha o layout e o papel de parede da tela inicial"
+          subtitle="Layouts, wallpapers e prévia da tela inicial"
           trailing={<Icon name="chevron.right" size={s.type(28, 16)} color={colors.mutedForeground} />}
-          onPress={onPersonalize}
+          onPress={onPersonalizeHome}
+        />
+        <Row
+          icon="car"
+          title="Personalizar veículo"
+          subtitle="Escolha a marca, o modelo e a identidade do carro"
+          trailing={<Icon name="chevron.right" size={s.type(28, 16)} color={colors.mutedForeground} />}
+          onPress={onPersonalizeVehicle}
         />
 
         <SectionTitle>Pastas de música</SectionTitle>
