@@ -1,16 +1,19 @@
 name: Nexor Launcher validation
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "expo/**"
-      - ".github/workflows/nexor-validation.yml"
+  # Validate pull requests automatically; avoid sending an email for every
+  # intermediate commit pushed directly to main during active development.
   pull_request:
     paths:
       - "expo/**"
       - ".github/workflows/nexor-validation.yml"
+  # Run the full validation on demand from the Actions tab.
+  workflow_dispatch:
+
+# Keep only the newest validation for each branch/PR.
+concurrency:
+  group: nexor-validation-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
