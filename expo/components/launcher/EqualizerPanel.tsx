@@ -87,7 +87,7 @@ export function EqualizerPanel({ onBack }: { onBack: () => void }) {
               <View className="items-center justify-center" style={{ height: s.px(190), width: "100%" }}>
                 <View className="absolute bg-secondary" style={{ width: s.px(8), height: "100%", borderRadius: s.px(4) }} />
                 <View className="absolute bg-primary" style={{ width: s.px(8), height: Math.max(s.px(5), Math.abs(settings.values[index]) / 12 * s.px(88)), bottom: settings.values[index] >= 0 ? "50%" : undefined, top: settings.values[index] < 0 ? "50%" : undefined, borderRadius: s.px(4) }} />
-                <View className="absolute" style={{ width: s.px(24), height: s.px(24), borderRadius: s.px(12), backgroundColor: colors.primary, bottom: settings.values[index] >= 0 ? `calc(50% + ${settings.values[index] / 12 * 88}px)` as never : undefined, top: settings.values[index] < 0 ? `calc(50% + ${Math.abs(settings.values[index]) / 12 * 88}px)` as never : undefined }} />
+                <View className="absolute" style={{ width: s.px(24), height: s.px(24), borderRadius: s.px(12), backgroundColor: colors.primary, top: `${((12 - settings.values[index]) / 24) * 100}%` }} />
               </View>
               <Text className="text-muted-foreground" style={{ fontSize: s.type(17, 10) }}>{frequency}</Text>
               <View className="flex-row items-center" style={{ gap: s.px(3) }}>
