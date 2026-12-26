@@ -1,5 +1,5 @@
 import { Image } from "expo-image";
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from "react-native";
 
 import { startErrand } from "@/lib/away";
@@ -17,7 +17,7 @@ import { WALLPAPER_THUMBS, WALLPAPER_THUMBS_LIGHT } from "./wallpapers";
 
 
 /** The maker's mark and the vehicle's name at the foot of the home screen, and the theme with its wallpaper. */
-export function PersonalizationPanel({
+export const PersonalizationPanel = memo(function PersonalizationPanel({
   section,
   value,
   onChange,
@@ -276,7 +276,7 @@ export function PersonalizationPanel({
       </Modal>
     </Panel>
   );
-}
+});
 
 /** A small drawing of where the clock, the player, the volume and the shortcuts sit in a layout. */
 function LayoutSketch({ layout, width, selected }: { layout: LayoutId; width: number; selected: boolean }) {
