@@ -10,9 +10,9 @@ import { hairline } from "@/lib/theme";
 import { BrandLogo } from "./BrandMark";
 import { useScale } from "./scale";
 
-/** Under one second in all: keep the brand welcome without delaying the home screen. */
-const HOLD = 650;
-const LIFT = 240;
+/** Brief brand welcome; prioritize showing HOME quickly on low-memory head units. */
+const HOLD = 260;
+const LIFT = 150;
 
 /**
  * What shows when the launcher starts and each time HOME brings it back, as the car is turned on: the chosen maker's mark lights up over the theme's
