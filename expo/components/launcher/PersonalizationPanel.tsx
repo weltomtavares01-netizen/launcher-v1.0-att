@@ -281,6 +281,81 @@ export function PersonalizationPanel({
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+      <Modal visible={gallery !== null} animationType="fade" presentationStyle="fullScreen" onRequestClose={() => setGallery(null)}>
+        <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: s.px(18), paddingBottom: s.px(16) }}>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: s.px(28), paddingBottom: s.px(12) }}>
+            <View style={{ flex: 1 }}>
+              <Text className="font-semibold text-foreground" style={{ fontSize: s.type(28, 16) }}>
+                {gallery === "layout" ? "Prévia dos layouts" : "Prévia da tela inicial"}
+              </Text>
+              <Text className="text-muted-foreground" style={{ fontSize: s.type(16, 10), marginTop: 3 }}>
+                {gallery === "layout" ? "Deslize para os lados e compare cada tela HOME." : "Veja como o papel de parede ficará na sua tela HOME."}
+              </Text>
+            </View>
+            <Pressable onPress={() => setGallery(null)} accessibilityRole="button" accessibilityLabel="Fechar galeria" style={{ width: s.tap(52), height: s.tap(52), borderRadius: 30, alignItems: "center", justifyContent: "center", backgroundColor: colors.secondary }}>
+              <Icon name="x" size={s.px(24)} color={colors.foreground} />
+            </Pressable>
+          </View>
+          <ScrollView
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            contentOffset={{ x: galleryIndex * viewport.width, y: 0 }}
+            onMomentumScrollEnd={(event) => setGalleryIndex(Math.max(0, Math.round(event.nativeEvent.contentOffset.x / Math.max(1, viewport.width))))}
+            style={{ flex: 1 }}
+          >
+            {gallery === "layout" ? LAYOUTS.map((item) => (
+              <View key={item.id} style={{ width: viewport.width, flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: s.px(18), gap: s.px(12) }}>
+                <View style={{ width: homePreviewWidth * previewScale, height: homePreviewHeight * previewScale, overflow: "hidden", borderRadius: s.px(12), borderWidth: 2, borderColor: item.id === LAYOUTS[galleryIndex]?.id ? colors.primary : colors.border }}>
+                  <View style={{ position: "absolute", left: -(homePreviewWidth * (1 - previewScale)) / 2, top: -(homePreviewHeight * (1 - previewScale)) / 2, width: homePreviewWidth, height: homePreviewHeight, transform: [{ scale: previewScale }] }}>
+                    {homePreview(item.id, value.theme)}
+                  </View>
+                </View>
+                <Text className="font-semibold text-foreground" style={{ fontSize: s.type(26, 15) }}>{item.name}</Text>
+                <Text className="text-muted-foreground" style={{ fontSize: s.type(17, 11), textAlign: "center" }}>{item.note}</Text>
+                <Text className="text-muted-foreground" style={{ fontSize: s.type(14, 9) }}>{galleryIndex + 1} de {LAYOUTS.length} · deslize para comparar</Text>
+              </View>
+            )) : gallery === "wallpaper" ? THEMES.map((item) => (
+              <View key={item.id} style={{ width: viewport.width, flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: s.px(18), gap: s.px(12) }}>
+                <View style={{ width: homePreviewWidth * previewScale, height: homePreviewHeight * previewScale, overflow: "hidden", borderRadius: s.px(12), borderWidth: 2, borderColor: item.id === THEMES[galleryIndex]?.id ? colors.primary : colors.border }}>
+                  <View style={{ position: "absolute", left: -(homePreviewWidth * (1 - previewScale)) / 2, top: -(homePreviewHeight * (1 - previewScale)) / 2, width: homePreviewWidth, height: homePreviewHeight, transform: [{ scale: previewScale }] }}>
+                    {homePreview(value.layout, item.id)}
+                  </View>
+                </View>
+                <Text className="font-semibold text-foreground" style={{ fontSize: s.type(26, 15) }}>{item.name}</Text>
+                <Text className="text-muted-foreground" style={{ fontSize: s.type(14, 9) }}>{galleryIndex + 1} de {THEMES.length} · deslize para comparar os visuais</Text>
+              </View>
+            )) : (
+              <View style={{ width: viewport.width, flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: s.px(18), gap: s.px(12) }}>
+                <View style={{ width: homePreviewWidth * previewScale, height: homePreviewHeight * previewScale, overflow: "hidden", borderRadius: s.px(12), borderWidth: 2, borderColor: colors.primary }}>
+                  <View style={{ position: "absolute", left: -(homePreviewWidth * (1 - previewScale)) / 2, top: -(homePreviewHeight * (1 - previewScale)) / 2, width: homePreviewWidth, height: homePreviewHeight, transform: [{ scale: previewScale }] }}>
+                    {homePreview(value.layout, value.theme)}
+                  </View>
+                </View>
+                <Text className="font-semibold text-foreground" style={{ fontSize: s.type(24, 14) }}>Seu papel de parede</Text>
+                <Text className="text-muted-foreground" style={{ fontSize: s.type(15, 10) }}>Prévia da tela HOME com a sua foto.</Text>
+              </View>
+            )}
+          </ScrollView>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: s.px(8), paddingVertical: s.px(10) }}>
+            {Array.from({ length: gallery === "layout" ? LAYOUTS.length : gallery === "wallpaper" ? THEMES.length : 1 }).map((_, index) => (
+              <View key={index} style={{ width: index === galleryIndex ? s.px(22) : s.px(7), height: s.px(7), borderRadius: 10, backgroundColor: index === galleryIndex ? colors.primary : colors.border }} />
+            ))}
+          </View>
+          <View style={{ flexDirection: "row", justifyContent: "center", paddingHorizontal: s.px(24), paddingTop: s.px(8) }}>
+            <TextButton
+              label={gallery === "layout" ? "Usar este layout" : gallery === "wallpaper" ? "Usar este tema" : "Usar este papel de parede"}
+              primary
+              onPress={() => {
+                if (gallery === "layout") onChange({ ...value, layout: LAYOUTS[Math.min(galleryIndex, LAYOUTS.length - 1)]!.id });
+                if (gallery === "wallpaper") onChange({ ...value, theme: THEMES[Math.min(galleryIndex, THEMES.length - 1)]!.id });
+                if (gallery === "photo") onChange({ ...value, photoOn: true });
+                setGallery(null);
+              }}
+            />
+          </View>
+        </View>
+      </Modal>
     </Panel>
   );
 }
