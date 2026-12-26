@@ -99,7 +99,10 @@ export default function Painel() {
   useEffect(() => {
     AsyncStorage.getItem(LOOK_KEY)
       .then((raw) => {
-        if (raw) setLook(restorePersonalization(JSON.parse(raw)));
+        if (!raw) return;
+        const saved = restorePersonalization(JSON.parse(raw));
+        setThemeColors(colorsOf(themeOf(saved.theme), saved.mode));
+        setLook(saved);
       })
       .catch(() => {})
       .finally(() => setLookReady(true));
@@ -113,6 +116,8 @@ export default function Painel() {
   const saveLook = (next: Personalization) => {
     // A photo that was replaced or removed leaves the device's storage with the choice.
     if (look.photo && look.photo !== next.photo) forgetPhoto(look.photo);
+    // Handed over together with the choice, so the whole screen changes in one drawing, not two.
+    setThemeColors(colorsOf(themeOf(next.theme), next.mode));
     setLook(next);
     AsyncStorage.setItem(LOOK_KEY, JSON.stringify(next)).catch(() => {});
   };
@@ -381,7 +386,15 @@ export default function Painel() {
       >
         {/* Stretched to the panel, never cropped: the whole wallpaper shows on the 16:9 head unit and on wider phones alike.
             A photo comes in any shape, so it fills the panel and loses its edges instead of being distorted. */}
-        {wallpaper ? <Image source={wallpaper} contentFit={photo ? "cover" : "fill"} style={StyleSheet.absoluteFill} accessible={false} /> : undefined}
+        {photo ? <Image source={wallpaper} contentFit="cover" style={StyleSheet.absoluteFill} accessible={false} /> : undefined}
+        {/* Both wallpapers of the theme stay loaded, one over the other: the day and night button only shows the other
+            one, with no picture to open at the touch. */}
+        {!photo && wallpaper ? (
+          <>
+            <Image source={WALLPAPERS[theme.id]} contentFit="fill" style={[StyleSheet.absoluteFill, { opacity: light ? 0 : 1 }]} accessible={false} />
+            <Image source={WALLPAPERS_LIGHT[theme.id]} contentFit="fill" style={[StyleSheet.absoluteFill, { opacity: light ? 1 : 0 }]} accessible={false} />
+          </>
+        ) : undefined}
         {/* Dims the wallpaper so the clock, the date and the labels stay readable at a glance; a photo can be bright, so it is dimmed more. */}
         {wallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: withAlpha(colors.background, photo ? 0.6 : 0.2) }]} /> : undefined}
         <Home
