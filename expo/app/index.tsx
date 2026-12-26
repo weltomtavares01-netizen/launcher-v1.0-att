@@ -360,7 +360,7 @@ export default function Painel() {
   const topPad = px(36);
   const homeForLayout = (layout: LayoutId) => layout === "vertice" ? HomeVertex : layout === "console" ? HomeConsole : layout === "painel" ? HomeDash : layout === "minimo" ? HomeMinimal : HomeClassic;
   const Home = homeForLayout(look.layout);
-  const renderHomePreview = (layout: LayoutId, themeId: ThemeId = look.theme) => {
+  const renderHomePreview = (layout: LayoutId, themeId: ThemeId = look.theme, previewWidth: number = W, previewHeight: number = H) => {
     const previewTheme = themeOf(themeId);
     const previewColors = colorsOf(previewTheme, look.mode);
     const previewPhoto = themeId === look.theme ? photo : null;
@@ -368,12 +368,12 @@ export default function Painel() {
     const previewWallpaper = previewPhoto ? { uri: previewPhoto } : (light ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[themeId];
     const PreviewHome = homeForLayout(layout);
     return (
-      <View style={{ width: W, height: H, overflow: "hidden" }} pointerEvents="none">
+      <View style={{ width: previewWidth, height: previewHeight, overflow: "hidden" }} pointerEvents="none">
         {previewWallpaper ? <Image key={`home-preview-${themeId}-${light ? "light" : "dark"}`} source={previewWallpaper} contentFit={previewPhoto ? "cover" : "fill"} cachePolicy="memory-disk" transition={0} priority="high" style={StyleSheet.absoluteFill} accessible={false} /> : undefined}
         {previewWallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: previewPhoto ? withAlpha(previewColors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(previewColors.background, 0.2) }]} /> : undefined}
         <PreviewHome
           hidden={false}
-          width={W}
+          width={previewWidth}
           time={`${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`}
           date={`${WEEKDAYS[now.getDay()]}, ${now.getDate()} de ${MONTHS[now.getMonth()]}`}
           brand={brandOf(look.brand)}
