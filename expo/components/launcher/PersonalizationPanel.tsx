@@ -324,16 +324,14 @@ export function PersonalizationPanel({
           ) : null}
         </ScrollView>
       </KeyboardAvoidingView>
-      <Modal visible={section === "home" && gallery !== null} animationType="fade" presentationStyle="fullScreen" onRequestClose={() => setGallery(null)}>
+      <Modal visible={section === "home" && gallery !== null} animationType="fade" presentationStyle="fullScreen" onRequestClose={() => { /* A personalização só termina pelo botão Concluir. */ }}>
         <View style={{ flex: 1, backgroundColor: colors.background, paddingHorizontal: s.px(10), paddingTop: s.px(5), paddingBottom: s.px(5) }}>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: s.px(5) }}>
             <View>
               <Text className="font-semibold text-foreground" style={{ fontSize: s.type(22, 13) }}>Personalizar tela inicial</Text>
               <Text className="text-muted-foreground" style={{ fontSize: s.type(12, 8), marginTop: 1 }}>Escolha o wallpaper e o layout. A prévia atualiza na hora.</Text>
             </View>
-            <Pressable onPress={() => setGallery(null)} accessibilityRole="button" accessibilityLabel="Fechar galeria" style={{ width: s.tap(38), height: s.tap(38), borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: colors.secondary }}>
-              <Icon name="x" size={s.px(22)} color={colors.foreground} />
-            </Pressable>
+
           </View>
           <View style={{ flex: 1, minHeight: 0, flexDirection: "row", gap: s.px(10) }}>
             <View style={{ flex: 2.25, minWidth: 0, borderRadius: s.px(14), backgroundColor: colors.card, padding: s.px(8), borderWidth: 1, borderColor: colors.border }}>
@@ -365,9 +363,9 @@ export function PersonalizationPanel({
                     onPress={() => changeLayout(currentLayoutIndex - 1)}
                     accessibilityRole="button"
                     accessibilityLabel="Layout anterior"
-                    style={{ width: s.tap(42), height: s.tap(42), borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: colors.secondary, opacity: currentLayoutIndex === 0 ? 0.35 : 1 }}
+                    style={{ width: s.tap(48), height: s.tap(48), borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: colors.primary, opacity: currentLayoutIndex === 0 ? 0.55 : 1, zIndex: 2 }}
                   >
-                    <Icon name="chevron-left" size={s.px(24)} color={colors.foreground} />
+                    <Icon name="chevron-left" size={s.px(28)} color={colors.background} />
                   </Pressable>
                   <View style={{ flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center" }}>
                     <LayoutSketch layout={LAYOUTS[currentLayoutIndex].id} width={Math.max(s.px(90), Math.min(s.px(300), galleryColumnWidth > 0 ? galleryColumnWidth - s.px(112) : viewport.width * 0.22))} selected />
@@ -379,9 +377,9 @@ export function PersonalizationPanel({
                     onPress={() => changeLayout(currentLayoutIndex + 1)}
                     accessibilityRole="button"
                     accessibilityLabel="Próximo layout"
-                    style={{ width: s.tap(42), height: s.tap(42), borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: colors.secondary, opacity: currentLayoutIndex === LAYOUTS.length - 1 ? 0.35 : 1 }}
+                    style={{ width: s.tap(48), height: s.tap(48), borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: colors.primary, opacity: currentLayoutIndex === LAYOUTS.length - 1 ? 0.55 : 1, zIndex: 2 }}
                   >
-                    <Icon name="chevron-right" size={s.px(24)} color={colors.foreground} />
+                    <Icon name="chevron-right" size={s.px(28)} color={colors.background} />
                   </Pressable>
                 </View>
               </View>
@@ -397,7 +395,7 @@ export function PersonalizationPanel({
                     onPress={() => changeWallpaper(currentWallpaperIndex - 1)}
                     accessibilityRole="button"
                     accessibilityLabel="Wallpaper anterior"
-                    style={{ width: s.tap(42), height: s.tap(42), borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: colors.secondary, opacity: currentWallpaperIndex === 0 ? 0.35 : 1 }}
+                    style={{ width: s.tap(48), height: s.tap(48), borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: colors.primary, opacity: currentWallpaperIndex === 0 ? 0.55 : 1, zIndex: 2 }}
                   >
                     <Icon name="chevron-left" size={s.px(24)} color={colors.foreground} />
                   </Pressable>
@@ -419,7 +417,7 @@ export function PersonalizationPanel({
                     onPress={() => changeWallpaper(currentWallpaperIndex + 1)}
                     accessibilityRole="button"
                     accessibilityLabel="Próximo wallpaper"
-                    style={{ width: s.tap(42), height: s.tap(42), borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: colors.secondary, opacity: currentWallpaperIndex === THEMES.length - 1 ? 0.35 : 1 }}
+                    style={{ width: s.tap(48), height: s.tap(48), borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: colors.primary, opacity: currentWallpaperIndex === THEMES.length - 1 ? 0.55 : 1, zIndex: 2 }}
                   >
                     <Icon name="chevron-right" size={s.px(24)} color={colors.foreground} />
                   </Pressable>
