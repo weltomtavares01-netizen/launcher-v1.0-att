@@ -97,6 +97,15 @@ export const HomeDash = memo(function HomeDash({ hidden, width, time, date, bran
           </View>
           <Pressable
             className="items-center justify-center active:opacity-60"
+            style={{ width: key, height: key }}
+            accessibilityRole="button"
+            accessibilityLabel={volume === 0 ? "Ativar som" : "Silenciar"}
+            onPress={command(music.toggleMute)}
+          >
+            <Icon name={volume === 0 ? "speaker.wave.2" : "speaker.slash"} android={volume === 0 ? "volume_up" : "volume_off"} size={type(34, 19)} color={volume === 0 ? colors.primary : colors.foreground} />
+          </Pressable>
+          <Pressable
+            className="items-center justify-center active:opacity-60"
             style={{ width: key, height: key, opacity: volume === 0 ? 0.4 : 1 }}
             accessibilityRole="button"
             accessibilityLabel="Diminuir volume"
