@@ -4,6 +4,7 @@ import { BackHandler, FlatList, Pressable, ScrollView, Text, View } from "react-
 
 import { groupAlbums, type MediaEntry, type Track, trackTitle } from "@/lib/media-files";
 import type { Music } from "@/lib/use-music";
+import { useThemeColors } from "@/lib/theme";
 import { listFolder } from "@/lib/usb";
 
 import { useScale } from "./scale";
@@ -36,6 +37,7 @@ export function MusicPanel({
   embedded?: boolean;
 }) {
   const s = useScale();
+  const colors = useThemeColors();
   const [tab, setTab] = useState<MusicTab>(initialTab);
   const [path, setPath] = useState<MediaEntry[]>([]);
   const [albumUri, setAlbumUri] = useState<string | null>(null);
@@ -180,7 +182,7 @@ export function MusicPanel({
   const embeddedEmpty = items.length > 0 ? null : (
     <View className="flex-1 items-center justify-center" style={{ paddingHorizontal: s.px(20), paddingVertical: s.px(18), gap: s.px(10), minHeight: s.px(190) }}>
       <View className="items-center justify-center bg-secondary" style={{ width: s.px(76), height: s.px(76), borderRadius: s.px(22) }}>
-        <Icon name={tab === "pastas" ? "folder" : tab === "albuns" ? "opticaldisc" : "music.note.list"} size={s.px(34)} color="currentColor" />
+        <Icon name={tab === "pastas" ? "folder" : tab === "albuns" ? "opticaldisc" : "music.note.list"} size={s.px(34)} color={colors.primary} />
       </View>
       <Text className="font-semibold text-foreground text-center" style={{ fontSize: s.type(21, 13) }}>
         {music.roots.length === 0 ? "Adicione suas músicas" : tab === "pastas" ? "Pasta vazia" : "Nenhuma música encontrada"}
