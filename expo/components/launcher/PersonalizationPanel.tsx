@@ -1,5 +1,5 @@
-import { Image, type ImageSource } from "expo-image";
-import { memo, useState } from "react";
+import { Image } from "expo-image";
+import { memo, useMemo, useState } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions, type ViewStyle } from "react-native";
 
 import { startErrand } from "@/lib/away";
@@ -25,7 +25,6 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   onChange,
   onBack,
   previewFrame,
-  previewWallpaper,
   previewOverlayColor,
   slots,
   apps,
@@ -38,7 +37,6 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   onChange: (next: Personalization) => void;
   onBack: () => void;
   previewFrame: HomePreviewFrame;
-  previewWallpaper: number | ImageSource | null | undefined;
   previewOverlayColor?: string;
   slots: Slot[];
   apps: Map<string, InstalledApp>;
@@ -63,6 +61,13 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   const [galleryColumnWidth, setGalleryColumnWidth] = useState(0);
   const currentLayoutIndex = Math.max(0, LAYOUTS.findIndex((item) => item.id === value.layout));
   const currentWallpaperIndex = Math.max(0, THEMES.findIndex((item) => item.id === value.theme));
+  // Use the small bundled thumbnail in the preview; the full-resolution wallpaper is only used on HOME.
+  const previewWallpaper = useMemo(
+    () => photoOn && value.photo
+      ? { uri: value.photo }
+      : (value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[value.theme] ?? null,
+    [photoOn, value.photo, value.mode, value.theme],
+  );
   const changeLayout = (nextIndex: number) => {
     const item = LAYOUTS[nextIndex];
     if (item) {
@@ -257,7 +262,7 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
                   <View style={{ flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center" }}>
                     <View style={{ width: "100%", maxWidth: Math.max(s.px(64), Math.min(s.px(240), galleryColumnWidth > 0 ? galleryColumnWidth - s.px(92) : viewport.width * 0.18)), aspectRatio: 16 / 9, maxHeight: s.px(150), borderRadius: s.px(10), overflow: "hidden", borderWidth: 2, borderColor: !photoOn ? colors.primary : colors.border, backgroundColor: colors.background }}>
                       {(value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[THEMES[currentWallpaperIndex].id]
-                        ? <Image key={THEMES[currentWallpaperIndex].id} source={(value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[THEMES[currentWallpaperIndex].id]} contentFit="cover" transition={0} cachePolicy="disk" priority="low" recyclingKey={THEMES[currentWallpaperIndex].id} style={{ width: "100%", height: "100%" }} />
+                        ? <Image key={THEMES[currentWallpaperIndex].id} source={(value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[THEMES[currentWallpaperIndex].id]} contentFit="cover" transition={0} cachePolicy="memory-disk" priority="low" recyclingKey={THEMES[currentWallpaperIndex].id} style={{ width: "100%", height: "100%" }} />
                         : null}
                     </View>
                     <Text className="font-semibold text-foreground" numberOfLines={1} style={{ fontSize: s.type(15, 10), marginTop: s.px(7) }}>{THEMES[currentWallpaperIndex].name}</Text>
