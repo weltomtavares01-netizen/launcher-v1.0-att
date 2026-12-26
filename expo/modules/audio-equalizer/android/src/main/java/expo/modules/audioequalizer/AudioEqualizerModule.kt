@@ -21,10 +21,11 @@ class AudioEqualizerModule : Module() {
         val range = eq.bandLevelRange
         val targets = intArrayOf(32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000)
         for (band in 0 until count) {
-          val center = eq.getCenterFreq(band.toShort()).toInt()
-          val frequencyHz = center / 1000.0\n          val nearest = targets.indices.minByOrNull { kotlin.math.abs(kotlin.math.ln(targets[it] / frequencyHz)) } ?: 0
-          val value = ((levels.getOrNull(nearest) ?: 0) * 100).coerceIn(range[0].toInt(), range[1].toInt())
-          eq.setBandLevel(band.toShort(), value.toShort())
+          val centerHz = eq.getCenterFreq(band.toShort()).toDouble() / 1000.0
+          val position = targets.indices.minByOrNull { kotlin.math.abs(ln(targets[it].toDouble() / centerHz)) } ?: 0
+          val levelDb = (levels.getOrNull(position) ?: 0) * 100
+          val millibels = levelDb.coerceIn(range[0].toInt(), range[1].toInt())
+          eq.setBandLevel(band.toShort(), millibels.toShort())
         }
         bb.setStrength(bass.coerceIn(0, 1000).toShort())
         eq.enabled = enabled
@@ -35,6 +36,8 @@ class AudioEqualizerModule : Module() {
       }
     }
     Function("release") {
+      try { equalizer?.enabled = false } catch (_: Throwable) {}
+      try { bassBoost?.enabled = false } catch (_: Throwable) {}
       try { equalizer?.release() } catch (_: Throwable) {}
       try { bassBoost?.release() } catch (_: Throwable) {}
       equalizer = null
