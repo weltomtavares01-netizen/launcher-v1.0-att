@@ -329,7 +329,9 @@ export default function Painel() {
     else if (!music.toggle()) setPanel({ kind: "music", tab: "pastas" });
   };
   // The home screen keeps the same functions for good, which always run the newest rules.
-  const openPlayer = () => setPanel(music.track ? { kind: "playing" } : { kind: "music", tab: "musicas" });
+  // O widget sempre abre primeiro o reprodutor, mesmo sem faixa selecionada.
+  // A biblioteca de pastas e músicas fica no botão próprio dentro do player.
+  const openPlayer = () => setPanel({ kind: "playing" });
   const toggleMode = () => saveLook({ ...look, mode: otherMode(look.mode) });
   const homeActions = useRef({ play, setDefault, openPlayer, toggleMode });
   homeActions.current = { play, setDefault, openPlayer, toggleMode };
