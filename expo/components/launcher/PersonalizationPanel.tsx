@@ -1,5 +1,6 @@
+import { Asset } from "expo-asset";
 import { Image } from "expo-image";
-import { memo, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions, type ViewStyle } from "react-native";
 
 import { startErrand } from "@/lib/away";
@@ -61,6 +62,28 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   const [galleryColumnWidth, setGalleryColumnWidth] = useState(0);
   const currentLayoutIndex = Math.max(0, LAYOUTS.findIndex((item) => item.id === value.layout));
   const currentWallpaperIndex = Math.max(0, THEMES.findIndex((item) => item.id === value.theme));
+  // Warm the eight small bundled thumbnails once when the wallpaper gallery opens.
+  // This keeps taps local and avoids decoding a full-resolution wallpaper on low-RAM head units.
+  useEffect(() => {
+    if (section !== "home" || gallery !== "wallpaper") return;
+    let cancelled = false;
+    const sources = value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS;
+    const modules = THEMES
+      .map((theme) => sources[theme.id])
+      .filter((source): source is number => typeof source === "number");
+    if (modules.length === 0) return;
+    Asset.loadAsync(modules)
+      .then((assets) => {
+        if (cancelled) return;
+        const uris = assets
+          .map((asset) => asset.localUri ?? asset.uri)
+          .filter((uri): uri is string => Boolean(uri));
+        if (uris.length > 0) return Image.prefetch(uris, "memory-disk");
+        return undefined;
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [section, gallery, value.mode]);
   // Use the small bundled thumbnail in the preview; the full-resolution wallpaper is only used on HOME.
   const previewWallpaper = useMemo(
     () => photoOn && value.photo
