@@ -10,9 +10,9 @@ import { hairline } from "@/lib/theme";
 import { BrandLogo } from "./BrandMark";
 import { useScale } from "./scale";
 
-/** Two seconds in all: how long the mark stays before the home screen shows, and how long the lift takes. */
-const HOLD = 1580;
-const LIFT = 420;
+/** Under one second in all: keep the brand welcome without delaying the home screen. */
+const HOLD = 650;
+const LIFT = 240;
 
 /**
  * What shows when the launcher starts and each time HOME brings it back, as the car is turned on: the chosen maker's mark lights up over the theme's
@@ -54,9 +54,9 @@ export function StartScreen({
     if (nothing) {
       lift(0, 200);
     } else {
-      mark.value = withSpring(1, { dampingRatio: 0.9, duration: 900 });
-      line.value = withDelay(300, withTiming(1, { duration: 520, easing: Easing.out(Easing.cubic) }));
-      name.value = withDelay(480, withSpring(1, { dampingRatio: 1, duration: 600 }));
+      mark.value = withSpring(1, { dampingRatio: 0.9, duration: 420 });
+      line.value = withDelay(150, withTiming(1, { duration: 280, easing: Easing.out(Easing.cubic) }));
+      name.value = withDelay(250, withSpring(1, { dampingRatio: 1, duration: 280 }));
       lift(HOLD, LIFT);
     }
     // Started once, when the saved choices arrive.
