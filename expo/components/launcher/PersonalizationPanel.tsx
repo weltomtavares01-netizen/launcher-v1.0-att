@@ -10,7 +10,7 @@ import { useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 import { BrandLogo, BrandMark } from "./BrandMark";
-import { useScale } from "./scale";
+import { ScaleContext, useScale } from "./scale";
 import { Icon, Panel, Pill, SectionTitle, TextButton } from "./ui";
 import { WALLPAPER_THUMBS, WALLPAPER_THUMBS_LIGHT } from "./wallpapers";
 
@@ -29,7 +29,7 @@ export function PersonalizationPanel({
   value: Personalization;
   onChange: (next: Personalization) => void;
   onBack: () => void;
-  homePreview: (layout: LayoutId, theme?: ThemeId) => ReactNode;
+  homePreview: (layout: LayoutId, theme?: ThemeId, width?: number, height?: number) => ReactNode;
   homePreviewWidth: number;
   homePreviewHeight: number;
 }) {
@@ -58,17 +58,21 @@ export function PersonalizationPanel({
   }, [value.theme]);
   const [previewBox, setPreviewBox] = useState({ width: 0, height: 0 });
   const [galleryColumnWidth, setGalleryColumnWidth] = useState(0);
-  // Scale the source HOME uniformly to fit the measured preview viewport.
-  // Fit the complete HOME inside the measured inner viewport, preserving its exact aspect ratio.
-  // Reserve a small safety margin so the complete HOME, including its outermost
-  // controls, stays visible inside the preview frame on every screen ratio.
+  // A prévia é uma HOME renderizada no tamanho disponível, não uma captura da
+  // HOME real transformada. Todos os tamanhos internos usam a mesma escala.
   const previewScale = previewBox.width > 0 && previewBox.height > 0
-    ? Math.min(0.94, previewBox.width / homePreviewWidth, previewBox.height / homePreviewHeight)
-    : Math.min(0.94, (viewport.width * 0.38) / homePreviewWidth, (viewport.height * 0.38) / homePreviewHeight);
+    ? Math.min(0.92, previewBox.width / homePreviewWidth, previewBox.height / homePreviewHeight)
+    : Math.min(0.92, (viewport.width * 0.38) / homePreviewWidth, (viewport.height * 0.38) / homePreviewHeight);
   const previewFrameWidth = homePreviewWidth * previewScale;
   const previewFrameHeight = homePreviewHeight * previewScale;
-  const previewOffsetX = (homePreviewWidth - previewFrameWidth) / 2;
-  const previewOffsetY = (homePreviewHeight - previewFrameHeight) / 2;
+  const previewScaleContext = {
+    px: (n: number) => s.px(n) * previewScale,
+    type: (n: number, min: number) => s.type(n, min) * previewScale,
+    tap: (n: number) => s.tap(n) * previewScale,
+    side: s.side * previewScale,
+    top: s.top * previewScale,
+    bottom: s.bottom * previewScale,
+  };
   const currentLayoutIndex = Math.max(0, LAYOUTS.findIndex((item) => item.id === value.layout));
   const currentWallpaperIndex = Math.max(0, THEMES.findIndex((item) => item.id === previewThemeId));
   const changeLayout = (nextIndex: number) => {
@@ -358,9 +362,9 @@ export function PersonalizationPanel({
                   style={{ flex: 1, minWidth: 0, minHeight: 0, alignItems: "center", justifyContent: "center", overflow: "hidden", borderRadius: s.px(8), borderWidth: 1, borderColor: colors.border, backgroundColor: "#080808" }}
                 >
                   <View style={{ width: previewFrameWidth, height: previewFrameHeight, overflow: "hidden" }}>
-                    <View style={{ position: "absolute", width: homePreviewWidth, height: homePreviewHeight, left: -previewOffsetX, top: -previewOffsetY, transform: [{ scale: previewScale }] }}>
-                      {homePreview(value.layout, previewThemeId)}
-                    </View>
+                    <ScaleContext.Provider value={previewScaleContext}>
+                      {homePreview(value.layout, previewThemeId, previewFrameWidth, previewFrameHeight)}
+                    </ScaleContext.Provider>
                   </View>
                 </View>
               </View>
