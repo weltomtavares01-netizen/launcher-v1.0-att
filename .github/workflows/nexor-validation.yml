@@ -42,3 +42,6 @@ jobs:
 
       - name: Run lint
         run: bun run lint
+
+      - name: Bundle Android production JavaScript
+        run: bunx expo export --platform android --output-dir /tmp/nexor-android-export
