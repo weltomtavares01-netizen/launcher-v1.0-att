@@ -38,23 +38,27 @@ function colors(c: { background: string; card: string; secondary: string; border
   };
 }
 
-/** The same theme by day: a pale ground, near-black lettering and the accent darkened until it reads in sunlight. */
+/** A softer light appearance: gentle gray surfaces reduce glare while keeping strong, readable text. */
 function lightColors(c: { background: string; card: string; secondary: string; border: string; primary: string; mutedForeground: string }): ThemeColors {
+  const background = "#e5e7eb";
+  const card = "#e9ebee";
+  const secondary = "#dce1e6";
+  const border = "#c7cdd4";
   return {
-    background: c.background,
+    background,
     foreground: "#10151b",
-    card: c.card,
+    card,
     cardForeground: "#10151b",
     primary: c.primary,
     primaryForeground: "#ffffff",
-    secondary: c.secondary,
+    secondary,
     secondaryForeground: "#10151b",
-    muted: c.secondary,
-    mutedForeground: c.mutedForeground,
-    destructive: "#b3261e",
+    muted: secondary,
+    mutedForeground: "#4b5662",
+    destructive: "#a52a24",
     destructiveForeground: "#ffffff",
-    border: c.border,
-    input: c.secondary,
+    border,
+    input: secondary,
   };
 }
 
