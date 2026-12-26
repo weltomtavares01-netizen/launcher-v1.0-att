@@ -1,4 +1,5 @@
 import { Image } from "expo-image";
+import { memo } from "react";
 import type { ImageSourcePropType } from "react-native";
 import { Text, View } from "react-native";
 
@@ -25,6 +26,8 @@ function TileGrid({ colors, columns = 3 }: { colors: ThemeColors; columns?: numb
     </View>
   );
 }
+
+export const StaticHomePreview = memo(StaticHomePreviewView);
 
 function PlayerCard({ colors, horizontal = false }: { colors: ThemeColors; horizontal?: boolean }) {
   return (
@@ -53,7 +56,7 @@ function Clock({ colors, large = false }: { colors: ThemeColors; large?: boolean
   );
 }
 
-export function StaticHomePreview({ layout, wallpaper, wallpaperFit, colors, vehicle, brandName }: Props) {
+function StaticHomePreviewView({ layout, wallpaper, wallpaperFit, colors, vehicle, brandName }: Props) {
   const title = vehicle || brandName || "NEXOR";
   const topLine = (
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
