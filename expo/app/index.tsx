@@ -360,7 +360,7 @@ export default function Painel() {
   const topPad = px(36);
   const homeForLayout = (layout: LayoutId) => layout === "vertice" ? HomeVertex : layout === "console" ? HomeConsole : layout === "painel" ? HomeDash : layout === "minimo" ? HomeMinimal : HomeClassic;
   const Home = homeForLayout(look.layout);
-  const renderHomePreview = (layout: LayoutId, themeId: ThemeId = look.theme, previewWidth: number = W, previewHeight: number = H) => {
+  const renderHomePreview = (layout: LayoutId, themeId: ThemeId = look.theme, previewWidth: number = W, previewHeight: number = H, contentWidth: number = previewWidth, contentHeight: number = previewHeight) => {
     const previewTheme = themeOf(themeId);
     const previewColors = colorsOf(previewTheme, look.mode);
     const previewPhoto = themeId === look.theme ? photo : null;
@@ -371,9 +371,10 @@ export default function Painel() {
       <View style={{ width: previewWidth, height: previewHeight, overflow: "hidden" }} pointerEvents="none">
         {previewWallpaper ? <Image key={`home-preview-${themeId}-${light ? "light" : "dark"}`} source={previewWallpaper} contentFit={previewPhoto ? "cover" : "fill"} cachePolicy="memory-disk" transition={0} priority="high" style={StyleSheet.absoluteFill} accessible={false} /> : undefined}
         {previewWallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: previewPhoto ? withAlpha(previewColors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(previewColors.background, 0.2) }]} /> : undefined}
+        <View style={{ position: "absolute", width: contentWidth, height: contentHeight, left: (previewWidth - contentWidth) / 2, top: (previewHeight - contentHeight) / 2 }}>
         <PreviewHome
           hidden={false}
-          width={previewWidth}
+          width={contentWidth}
           time={`${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`}
           date={`${WEEKDAYS[now.getDay()]}, ${now.getDate()} de ${MONTHS[now.getMonth()]}`}
           brand={brandOf(look.brand)}
@@ -393,6 +394,7 @@ export default function Painel() {
           onOpenSlot={() => {}}
           onHoldSlot={() => {}}
         />
+        </View>
       </View>
     );
   };
