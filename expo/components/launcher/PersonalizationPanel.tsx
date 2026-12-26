@@ -44,7 +44,10 @@ export function PersonalizationPanel({
   const [photoFailed, setPhotoFailed] = useState(false);
   const [gallery, setGallery] = useState<"layout" | "wallpaper" | "photo" | null>(null);
   const [galleryIndex, setGalleryIndex] = useState(0);
-  const previewScale = Math.min((viewport.width * 0.92) / homePreviewWidth, (viewport.height * 0.66) / homePreviewHeight);
+  const [previewBox, setPreviewBox] = useState({ width: 0, height: 0 });
+  const previewScale = previewBox.width > 0 && previewBox.height > 0
+    ? Math.min((previewBox.width - s.px(24)) / homePreviewWidth, (previewBox.height - s.px(24)) / homePreviewHeight)
+    : Math.min((viewport.width * 0.52) / homePreviewWidth, (viewport.height * 0.62) / homePreviewHeight);
 
   const choosePhoto = async () => {
     // The picker is one of the system's own screens: the launcher comes back here, not to the start.
@@ -282,7 +285,7 @@ export function PersonalizationPanel({
         </ScrollView>
       </KeyboardAvoidingView>
       <Modal visible={gallery !== null} animationType="fade" presentationStyle="fullScreen" onRequestClose={() => setGallery(null)}>
-        <View style={{ flex: 1, backgroundColor: colors.background, paddingHorizontal: s.px(18), paddingTop: s.px(12), paddingBottom: s.px(10) }}>
+        <View style={{ flex: 1, backgroundColor: colors.background, paddingHorizontal: s.px(14), paddingTop: s.px(10), paddingBottom: s.px(8) }}>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: s.px(10) }}>
             <View>
               <Text className="font-semibold text-foreground" style={{ fontSize: s.type(26, 15) }}>Personalizar tela inicial</Text>
@@ -292,9 +295,9 @@ export function PersonalizationPanel({
               <Icon name="x" size={s.px(22)} color={colors.foreground} />
             </Pressable>
           </View>
-          <View style={{ flex: 1, flexDirection: "row", gap: s.px(12), minHeight: 0 }}>
-            <View style={{ width: "18%", minWidth: 112, borderRadius: s.px(14), backgroundColor: colors.card, padding: s.px(8) }}>
-              <Text className="font-semibold text-foreground" style={{ fontSize: s.type(16, 10), marginBottom: s.px(7) }}>WALLPAPERS</Text>
+          <View style={{ flex: 1, flexDirection: "row", gap: s.px(10), minHeight: 0 }}>
+            <View style={{ width: "17%", minWidth: 104, borderRadius: s.px(16), backgroundColor: colors.card, padding: s.px(10), borderWidth: 1, borderColor: colors.border }}>
+              <Text className="font-semibold text-foreground" style={{ fontSize: s.type(14, 9), letterSpacing: 0.8, marginBottom: s.px(8) }}>PAPEL DE PAREDE</Text>
               <ScrollView showsVerticalScrollIndicator={false}>
                 {THEMES.map((item) => {
                   const thumb = (value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[item.id];
@@ -318,8 +321,8 @@ export function PersonalizationPanel({
                 </Pressable>
               </ScrollView>
             </View>
-            <View style={{ width: "18%", minWidth: 112, borderRadius: s.px(14), backgroundColor: colors.card, padding: s.px(8) }}>
-              <Text className="font-semibold text-foreground" style={{ fontSize: s.type(16, 10), marginBottom: s.px(7) }}>LAYOUTS</Text>
+            <View style={{ width: "17%", minWidth: 104, borderRadius: s.px(16), backgroundColor: colors.card, padding: s.px(10), borderWidth: 1, borderColor: colors.border }}>
+              <Text className="font-semibold text-foreground" style={{ fontSize: s.type(14, 9), letterSpacing: 0.8, marginBottom: s.px(8) }}>LAYOUT</Text>
               <ScrollView showsVerticalScrollIndicator={false}>
                 {LAYOUTS.map((item) => {
                   const selected = item.id === value.layout;
@@ -333,13 +336,16 @@ export function PersonalizationPanel({
                 })}
               </ScrollView>
             </View>
-            <View style={{ flex: 1, minWidth: 0, borderRadius: s.px(14), backgroundColor: colors.card, padding: s.px(10), justifyContent: "center", alignItems: "center" }}>
+            <View style={{ flex: 1, minWidth: 0, borderRadius: s.px(16), backgroundColor: colors.card, padding: s.px(12), borderWidth: 1, borderColor: colors.border, justifyContent: "center", alignItems: "center" }}>
               <View style={{ width: "100%", flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: s.px(8) }}>
-                <Text className="font-semibold text-foreground" style={{ fontSize: s.type(16, 10) }}>PRÉVIA DA HOME</Text>
+                <Text className="font-semibold text-foreground" style={{ fontSize: s.type(15, 9), letterSpacing: 0.8 }}>PRÉVIA DA HOME</Text>
                 <Text className="text-muted-foreground" style={{ fontSize: s.type(12, 8) }}>{LAYOUTS.find((item) => item.id === value.layout)?.name} · {photoOn ? "Minha foto" : THEMES.find((item) => item.id === value.theme)?.name}</Text>
               </View>
-              <View style={{ width: "100%", flex: 1, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
-                <View style={{ width: homePreviewWidth * previewScale, height: homePreviewHeight * previewScale, overflow: "hidden", borderRadius: s.px(10), borderWidth: 2, borderColor: colors.border }}>
+              <View onLayout={(event) => {
+                const { width, height } = event.nativeEvent.layout;
+                setPreviewBox((current) => current.width === width && current.height === height ? current : { width, height });
+              }} style={{ width: "100%", flex: 1, alignItems: "center", justifyContent: "center", overflow: "hidden", backgroundColor: colors.background, borderRadius: s.px(12), padding: s.px(6) }}>
+                <View style={{ width: homePreviewWidth * previewScale, height: homePreviewHeight * previewScale, overflow: "hidden", borderRadius: s.px(8), borderWidth: 1, borderColor: colors.border, backgroundColor: "#080808" }}>
                   <View style={{ position: "absolute", left: -(homePreviewWidth * (1 - previewScale)) / 2, top: -(homePreviewHeight * (1 - previewScale)) / 2, width: homePreviewWidth, height: homePreviewHeight, transform: [{ scale: previewScale }] }}>
                     {homePreview(value.layout, value.theme)}
                   </View>
