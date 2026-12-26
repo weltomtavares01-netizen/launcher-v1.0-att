@@ -15,6 +15,7 @@ import { HomeVertex } from "@/components/launcher/HomeVertex";
 import { MusicPanel, type MusicTab } from "@/components/launcher/MusicPanel";
 import { NowPlayingPanel } from "@/components/launcher/NowPlayingPanel";
 import { PersonalizationPanel } from "@/components/launcher/PersonalizationPanel";
+import type { HomePreviewFrame } from "@/components/launcher/StaticHomePreview";
 import { type Scale, ScaleContext } from "@/components/launcher/scale";
 import { SettingsPanel } from "@/components/launcher/SettingsPanel";
 import { SlotMenu } from "@/components/launcher/SlotMenu";
@@ -376,6 +377,22 @@ export default function Painel() {
   }, [u, sideInset, pad.top, pad.bottom]);
   const { px, side } = scale;
   const topPad = px(36);
+  const previewFrame = useMemo<HomePreviewFrame>(() => ({
+    width: W,
+    height: H,
+    style: {
+      position: "absolute",
+      width: W,
+      height: H,
+      left: (window.width - W) / 2,
+      top: (window.height - H) / 2,
+      transform: [{ rotate: turned ? "90deg" : "0deg" }],
+      paddingLeft: side,
+      paddingRight: side,
+      paddingTop: pad.top + topPad,
+      paddingBottom: pad.bottom + px(16),
+    },
+  }), [W, H, window.width, window.height, turned, side, pad.top, pad.bottom, topPad, px]);
   const homeForLayout = (layout: LayoutId) => layout === "vertice" ? HomeVertex : layout === "console" ? HomeConsole : layout === "painel" ? HomeDash : layout === "minimo" ? HomeMinimal : HomeClassic;
   const Home = homeForLayout(look.layout);
   // HOME, its wallpaper and widgets are mounted only while the launcher is actually visible.
@@ -538,6 +555,14 @@ export default function Painel() {
             value={look}
             onChange={saveLook}
             onBack={() => setPanel(panel.from)}
+            previewFrame={previewFrame}
+            previewWallpaper={wallpaper}
+            previewOverlayColor={wallpaper ? (photo ? withAlpha(colors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(colors.background, 0.2)) : undefined}
+            slots={slots}
+            apps={appsByPackage}
+            light={light}
+            cardStyle={cardStyle}
+            offerDefault={launcherAvailable && !isDefault}
           />
         ) : undefined}
         {opening ? (
