@@ -344,6 +344,35 @@ function LayoutSketch({ layout, width, selected }: { layout: LayoutId; width: nu
             {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((index) => tile(index, 11))}
           </View>
         </>
+      ) : layout === "vertice" ? (
+        <View className="flex-1 flex-row" style={{ gap: 8 * u }}>
+          <View className="flex-1 justify-between" style={{ paddingVertical: 5 * u }}>
+            <View className="flex-row items-end" style={{ gap: 8 * u }}>
+              {line(62, 15, colors.foreground)}
+              {line(42, 4, colors.mutedForeground)}
+            </View>
+            <View className="flex-row flex-wrap justify-around" style={{ gap: 8 * u }}>
+              {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((index) => tile(index, 22))}
+            </View>
+            <View className="flex-row items-center justify-between">
+              {line(34, 4, colors.mutedForeground)}
+              {line(22, 8, colors.primary)}
+            </View>
+          </View>
+          <View className="items-center justify-between" style={[card, { width: 82 * u, padding: 8 * u }]}>
+            <View style={{ alignSelf: "flex-start" }}>{line(42, 4, colors.mutedForeground)}</View>
+            <View className="flex-1 items-center justify-center" style={{ width: "100%", gap: 7 * u }}>
+              <View style={{ width: "76%", aspectRatio: 1, borderRadius: 7 * u, backgroundColor: colors.secondary }} />
+              {line(48, 5, colors.foreground)}
+              {line(32, 4, colors.mutedForeground)}
+            </View>
+            <View className="flex-row items-center justify-around" style={{ width: "100%" }}>
+              {line(9, 9, colors.mutedForeground)}
+              {line(14, 14, colors.primary)}
+              {line(9, 9, colors.mutedForeground)}
+            </View>
+          </View>
+        </View>
       ) : (
         <>
           <View className="flex-row items-center justify-between">
