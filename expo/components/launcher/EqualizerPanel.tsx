@@ -80,23 +80,30 @@ export function EqualizerPanel({ onBack }: { onBack: () => void }) {
           {PRESETS.map((item) => <Pill key={item.name} label={item.name} selected={preset === item.name} onPress={() => choosePreset(item)} />)}
         </ScrollView>
 
-        <View className="flex-1 flex-row items-end justify-around bg-card border-hairline border-border" style={{ borderRadius: s.px(24), paddingHorizontal: s.px(12), paddingVertical: s.px(14), opacity: settings.enabled ? 1 : 0.48 }}>
-          {FREQUENCIES.map((frequency, index) => (
-            <View key={frequency} className="flex-1 items-center justify-end" style={{ gap: s.px(6) }}>
-              <Text className="font-semibold text-foreground" style={{ fontSize: s.type(19, 11) }}>{settings.values[index] > 0 ? "+" : ""}{settings.values[index]}</Text>
-              <View className="items-center justify-center" style={{ height: s.px(190), width: "100%" }}>
-                <View className="absolute bg-secondary" style={{ width: s.px(8), height: "100%", borderRadius: s.px(4) }} />
-                <View className="absolute bg-primary" style={{ width: s.px(8), height: Math.max(s.px(5), Math.abs(settings.values[index]) / 12 * s.px(88)), bottom: settings.values[index] >= 0 ? "50%" : undefined, top: settings.values[index] < 0 ? "50%" : undefined, borderRadius: s.px(4) }} />
-                <View className="absolute" style={{ width: s.px(24), height: s.px(24), borderRadius: s.px(12), backgroundColor: colors.primary, top: `${((12 - settings.values[index]) / 24) * 100}%` }} />
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={{ flex: 1, minHeight: 0, opacity: settings.enabled ? 1 : 0.48 }}
+          contentContainerStyle={{ flexGrow: 1, alignItems: "stretch" }}
+        >
+          <View className="flex-row items-end bg-card border-hairline border-border" style={{ borderRadius: s.px(24), paddingHorizontal: s.px(12), paddingVertical: s.px(12), gap: s.px(8) }}>
+            {FREQUENCIES.map((frequency, index) => (
+              <View key={frequency} className="items-center justify-end" style={{ width: Math.max(92, s.px(96)), gap: s.px(5) }}>
+                <Text className="font-semibold text-foreground" style={{ fontSize: s.type(17, 11) }}>{settings.values[index] > 0 ? "+" : ""}{settings.values[index]} dB</Text>
+                <View className="items-center justify-center" style={{ height: Math.max(100, Math.min(150, s.px(170))), width: "100%" }}>
+                  <View className="absolute bg-secondary" style={{ width: s.px(7), height: "100%", borderRadius: s.px(4) }} />
+                  <View className="absolute bg-primary" style={{ width: s.px(7), height: Math.max(s.px(5), Math.abs(settings.values[index]) / 12 * s.px(65)), bottom: settings.values[index] >= 0 ? "50%" : undefined, top: settings.values[index] < 0 ? "50%" : undefined, borderRadius: s.px(4) }} />
+                  <View className="absolute" style={{ width: s.px(20), height: s.px(20), borderRadius: s.px(10), backgroundColor: colors.primary, top: `${((12 - settings.values[index]) / 24) * 100}%` }} />
+                </View>
+                <Text className="text-muted-foreground" style={{ fontSize: s.type(16, 10) }}>{frequency}</Text>
+                <View className="flex-row items-center" style={{ gap: 3 }}>
+                  <Pressable accessibilityLabel={`Diminuir ${frequency}`} onPress={() => adjustBand(index, -1)} disabled={!settings.enabled} className="items-center justify-center bg-secondary" style={{ width: 44, height: 44, borderRadius: s.px(10) }}><Text className="text-foreground font-semibold">−</Text></Pressable>
+                  <Pressable accessibilityLabel={`Aumentar ${frequency}`} onPress={() => adjustBand(index, 1)} disabled={!settings.enabled} className="items-center justify-center bg-secondary" style={{ width: 44, height: 44, borderRadius: s.px(10) }}><Text className="text-foreground font-semibold">+</Text></Pressable>
+                </View>
               </View>
-              <Text className="text-muted-foreground" style={{ fontSize: s.type(17, 10) }}>{frequency}</Text>
-              <View className="flex-row items-center" style={{ gap: s.px(3) }}>
-                <Pressable accessibilityLabel={`Diminuir ${frequency}`} onPress={() => adjustBand(index, -1)} disabled={!settings.enabled} className="items-center justify-center bg-secondary" style={{ width: s.tap(34), height: s.tap(34), borderRadius: s.px(10) }}><Text className="text-foreground font-semibold">−</Text></Pressable>
-                <Pressable accessibilityLabel={`Aumentar ${frequency}`} onPress={() => adjustBand(index, 1)} disabled={!settings.enabled} className="items-center justify-center bg-secondary" style={{ width: s.tap(34), height: s.tap(34), borderRadius: s.px(10) }}><Text className="text-foreground font-semibold">+</Text></Pressable>
-              </View>
-            </View>
-          ))}
-        </View>
+            ))}
+          </View>
+        </ScrollView>
 
         <View className="flex-row items-center bg-card border-hairline border-border" style={{ borderRadius: s.px(20), paddingHorizontal: s.px(20), paddingVertical: s.px(10), gap: s.px(18), opacity: settings.enabled ? 1 : 0.48 }}>
           <View className="flex-1">
