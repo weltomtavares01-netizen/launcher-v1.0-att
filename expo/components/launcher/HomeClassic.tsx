@@ -210,6 +210,15 @@ export const HomeClassic = memo(function HomeClassic({ hidden, width, time, date
             </View>
             <Pressable
               className="items-center justify-center bg-secondary active:opacity-60"
+              style={{ width: tap(80), height: tap(80), borderRadius: tap(80) / 2 }}
+              accessibilityRole="button"
+              accessibilityLabel={volume === 0 ? "Ativar som" : "Silenciar"}
+              onPress={command(music.toggleMute)}
+            >
+              <Icon name={volume === 0 ? "speaker.wave.2" : "speaker.slash"} android={volume === 0 ? "volume_up" : "volume_off"} size={type(34, 19)} color={volume === 0 ? colors.primary : colors.foreground} />
+            </Pressable>
+            <Pressable
+              className="items-center justify-center bg-secondary active:opacity-60"
               style={{ width: tap(80), height: tap(80), borderRadius: tap(80) / 2, opacity: volume === VOLUME_MAX ? 0.4 : 1 }}
               accessibilityRole="button"
               accessibilityLabel="Aumentar volume"
