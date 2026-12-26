@@ -30,7 +30,7 @@ export const HomeVertex = memo(function HomeVertex({ hidden, width, time, date, 
   const labelSize = s.type(17, 10);
   const cellGap = s.px(12);
   const cellW = (gridW - cellGap * 2) / 3;
-  const box = Math.max(52, Math.min(s.px(116), cellW * 0.76));
+  const box = Math.max(s.px(52), Math.min(s.px(116), cellW * 0.76));
   const title = track ? trackTitle(track.name) : "Nenhuma música tocando";
   const control = (name: SFSymbol, label: string, action: () => void, disabled = false) => (
     <Pressable className="items-center justify-center active:opacity-60" style={{ width: key, height: key, opacity: disabled ? 0.35 : 1 }} accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={() => { tick(); action(); }}>
