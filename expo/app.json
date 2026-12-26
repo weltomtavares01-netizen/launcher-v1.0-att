@@ -1,0 +1,57 @@
+{
+  "expo": {
+    "name": "Launcher V1.0 ATT",
+    "slug": "p29d31170b2b54ee18b63b131b027267d",
+    "version": "1.0.0",
+    "orientation": "landscape",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "scheme": "p29d31170b2b54ee18b63b131b027267d",
+    "platforms": ["ios", "android", "web"],
+    "ios": {
+      "supportsTablet": false,
+      "requireFullScreen": true,
+      "bundleIdentifier": "app.launcherv10att.m332k7"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "./plugins/lovable-android-min-sdk",
+      "./plugins/launcher-home",
+      "expo-router",
+      "expo-asset",
+      [
+        "expo-status-bar",
+        {
+          "hidden": true
+        }
+      ],
+      "expo-web-browser",
+      "expo-image",
+      "expo-font",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": true
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#000000",
+          "image": "./assets/splash-blank.png",
+          "imageWidth": 1
+        }
+      ]
+    ],
+    "android": {
+      "package": "app.launcherv10att.m332k7",
+      "versionCode": 3
+    },
+    "backgroundColor": "#000000"
+  }
+}

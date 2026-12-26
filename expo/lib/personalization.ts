@@ -1,0 +1,168 @@
+// What the owner chooses for the look of the home screen: the maker's mark, the vehicle's name and the theme.
+// Kept free of React so the rules can be tested.
+import { BRANDS } from "./brands";
+
+export type ThemeColors = {
+  background: string;
+  foreground: string;
+  card: string;
+  cardForeground: string;
+  primary: string;
+  primaryForeground: string;
+  secondary: string;
+  secondaryForeground: string;
+  muted: string;
+  mutedForeground: string;
+  destructive: string;
+  destructiveForeground: string;
+  border: string;
+  input: string;
+};
+
+function colors(c: { background: string; card: string; secondary: string; border: string; primary: string; mutedForeground: string }): ThemeColors {
+  return {
+    background: c.background,
+    foreground: "#f2f6fa",
+    card: c.card,
+    cardForeground: "#f2f6fa",
+    primary: c.primary,
+    primaryForeground: c.background,
+    secondary: c.secondary,
+    secondaryForeground: "#f2f6fa",
+    muted: c.secondary,
+    mutedForeground: c.mutedForeground,
+    destructive: "#ff6961",
+    destructiveForeground: c.background,
+    border: c.border,
+    input: c.secondary,
+  };
+}
+
+/** Each theme carries its wallpaper (by the same id, where it has one) and the colors that go with it. */
+export const THEMES = [
+  {
+    id: "onda",
+    name: "Onda azul",
+    wallpaper: true,
+    colors: colors({ background: "#05080d", card: "#0d1520", secondary: "#162131", border: "#243349", primary: "#8dbcf2", mutedForeground: "#93a4b8" }),
+  },
+  {
+    id: "lamina",
+    name: "Lâmina",
+    wallpaper: true,
+    colors: colors({ background: "#04060a", card: "#0b1018", secondary: "#141b26", border: "#202b3a", primary: "#5aa8ff", mutedForeground: "#8c9aad" }),
+  },
+  {
+    id: "colmeia",
+    name: "Grafite",
+    wallpaper: true,
+    colors: colors({ background: "#08090b", card: "#121417", secondary: "#1c1f24", border: "#2c3138", primary: "#d6dce4", mutedForeground: "#9aa1ab" }),
+  },
+  {
+    id: "seda",
+    name: "Aço",
+    wallpaper: true,
+    colors: colors({ background: "#05070b", card: "#0e131b", secondary: "#18202c", border: "#283446", primary: "#b9c8de", mutedForeground: "#94a1b4" }),
+  },
+  {
+    id: "brasa",
+    name: "Brasa",
+    wallpaper: true,
+    colors: colors({ background: "#080505", card: "#150d0c", secondary: "#211513", border: "#38231f", primary: "#ff8a5c", mutedForeground: "#b09c97" }),
+  },
+  {
+    id: "ambar",
+    name: "Âmbar",
+    wallpaper: true,
+    colors: colors({ background: "#080604", card: "#15110b", secondary: "#211a11", border: "#382c1c", primary: "#f2b765", mutedForeground: "#aca08f" }),
+  },
+  {
+    id: "aurora",
+    name: "Aurora",
+    wallpaper: true,
+    colors: colors({ background: "#030807", card: "#0b1513", secondary: "#13211e", border: "#203833", primary: "#6fe0c2", mutedForeground: "#92aaa4" }),
+  },
+  {
+    id: "violeta",
+    name: "Violeta",
+    wallpaper: true,
+    colors: colors({ background: "#06050b", card: "#100e1a", secondary: "#191628", border: "#2b2644", primary: "#b9a2ff", mutedForeground: "#a09bb5" }),
+  },
+  {
+    id: "noite",
+    name: "Noite lisa",
+    wallpaper: false,
+    colors: colors({ background: "#0b121c", card: "#141e2c", secondary: "#1c293b", border: "#263448", primary: "#9cc3ee", mutedForeground: "#93a4b8" }),
+  },
+  {
+    id: "preto",
+    name: "Preto liso",
+    wallpaper: false,
+    colors: colors({ background: "#000000", card: "#0c0d0f", secondary: "#17191c", border: "#26292e", primary: "#e3e7ec", mutedForeground: "#979da6" }),
+  },
+] as const;
+
+export type Theme = (typeof THEMES)[number];
+export type ThemeId = Theme["id"];
+
+/** The ways the home screen is arranged. All stay: the owner switches between them. */
+export const LAYOUTS = [
+  { id: "classico", name: "Clássico", note: "Relógio e player à esquerda, atalhos em grade" },
+  { id: "console", name: "Console", note: "Player grande no centro, atalhos em barra" },
+  { id: "minimo", name: "Minimalista", note: "Relógio grande, música em uma linha, atalhos em barra" },
+] as const;
+
+export type LayoutId = (typeof LAYOUTS)[number]["id"];
+
+/**
+ * `brand` is null when the owner wants no mark beside the name. `photo` is the owner's own picture, kept on the
+ * device; while `photoOn` it takes the place of the theme's wallpaper, and the theme still gives the colors.
+ */
+export type Personalization = { brand: string | null; vehicle: string; theme: ThemeId; layout: LayoutId; photo: string | null; photoOn: boolean };
+
+export const DEFAULT_PERSONALIZATION: Personalization = { brand: "renault", vehicle: "LOGAN", theme: "colmeia", layout: "classico", photo: null, photoOn: false };
+
+/** The owner's picture is the background only while there is one and it is switched on. */
+export function showsPhoto(look: Pick<Personalization, "photo" | "photoOn">): boolean {
+  return look.photoOn && !!look.photo;
+}
+
+export const VEHICLE_MAX = 18;
+
+/** The name as it is shown: capitals, single spaces, no more than fits beside the mark. */
+export function cleanVehicle(text: string): string {
+  return text.replace(/\s+/g, " ").trim().toUpperCase().slice(0, VEHICLE_MAX).trim();
+}
+
+export function themeOf(id: string): Theme {
+  return THEMES.find((theme) => theme.id === id) ?? THEMES.find((theme) => theme.id === DEFAULT_PERSONALIZATION.theme)!;
+}
+
+export function brandOf(id: string | null) {
+  return BRANDS.find((brand) => brand.id === id) ?? null;
+}
+
+/** What was saved, with anything unknown or damaged replaced by the default for that choice alone. */
+export function restorePersonalization(raw: unknown): Personalization {
+  if (!raw || typeof raw !== "object") return DEFAULT_PERSONALIZATION;
+  const saved = raw as Record<string, unknown>;
+  const photo = typeof saved.photo === "string" && saved.photo ? saved.photo : null;
+  return {
+    brand: saved.brand === null ? null : typeof saved.brand === "string" && brandOf(saved.brand) ? saved.brand : DEFAULT_PERSONALIZATION.brand,
+    vehicle: typeof saved.vehicle === "string" ? cleanVehicle(saved.vehicle) : DEFAULT_PERSONALIZATION.vehicle,
+    theme: THEMES.some((theme) => theme.id === saved.theme) ? (saved.theme as ThemeId) : DEFAULT_PERSONALIZATION.theme,
+    layout: LAYOUTS.some((layout) => layout.id === saved.layout) ? (saved.layout as LayoutId) : DEFAULT_PERSONALIZATION.layout,
+    photo,
+    photoOn: photo !== null && saved.photoOn === true,
+  };
+}
+
+/** "#0b121c" as the "11 18 28" channels the style sheet's color variables take. */
+export function channels(hex: string): string {
+  return [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)).join(" ");
+}
+
+/** A theme color let through by `opacity`, for surfaces that sit on a wallpaper. */
+export function withAlpha(hex: string, opacity: number): string {
+  return `${hex}${Math.round(opacity * 255).toString(16).padStart(2, "0")}`;
+}

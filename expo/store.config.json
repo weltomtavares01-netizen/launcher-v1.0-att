@@ -1,0 +1,33 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "Rota Launcher",
+        "subtitle": "Home screen, apps and volume",
+        "description": "Rota Launcher brings a clean, simple home screen to your phone.\n\nSet it as your home screen with a single tap and start from a fresh, focused layout. The design uses soft gradients, blur and glass effects for a modern look, with smooth animations and gentle haptic feedback as you move around.\n\nA built-in volume control keeps your sound within reach, so you can adjust it without leaving the home screen.\n\nQuick actions give you fast shortcuts from the app icon, and notifications keep you informed.\n\nInstall Rota Launcher, choose it as your home screen, and enjoy a lighter way to reach your apps.",
+        "keywords": [
+          "homescreen",
+          "customize",
+          "theme",
+          "wallpaper",
+          "shortcuts",
+          "minimal",
+          "widgets",
+          "organizer",
+          "interface"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "Rota Launcher",
+        "shortDescription": "A clean home screen launcher with volume control and quick actions.",
+        "fullDescription": "Rota Launcher is a home screen launcher for Android that gives your phone a clean, modern look. Set it as your default home screen with one tap and start using a fresh layout right away.\n\nThe interface uses soft gradients, blur and glass effects, along with smooth animations and subtle haptic feedback. Moving around the screen feels fluid and responsive, and the visual style stays simple and uncluttered.\n\nVolume control is built in, so you can change the sound level directly from the main screen without digging through system menus.\n\nQuick actions are available from the app icon, giving you fast shortcuts to the things you do most. Notification support helps you stay up to date while you use your phone.\n\nHow to get started:\n1. Install the app.\n2. Tap the button to set it as your home screen.\n3. Confirm your choice in the system prompt.\n\nIf you want a lightweight way to open your installed apps, adjust volume and enjoy a polished design, this launcher is a good place to start. Your choice of home screen can be changed at any time in your device settings."
+      }
+    }
+  }
+}
