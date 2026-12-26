@@ -51,6 +51,11 @@ export function PersonalizationPanel({
     if (section === "home") setGallery("layout");
   }, [section]);
   const [galleryIndex, setGalleryIndex] = useState(0);
+  // A prévia acompanha o toque imediatamente, sem esperar a persistência do estado da tela principal.
+  const [previewThemeId, setPreviewThemeId] = useState<ThemeId>(value.theme);
+  useEffect(() => {
+    setPreviewThemeId(value.theme);
+  }, [value.theme]);
   const [previewBox, setPreviewBox] = useState({ width: 0, height: 0 });
   const [galleryColumnWidth, setGalleryColumnWidth] = useState(0);
   // Scale the source HOME uniformly to fit the measured preview viewport.
@@ -62,7 +67,7 @@ export function PersonalizationPanel({
       ))
     : Math.min((viewport.width * 0.45) / homePreviewWidth, (viewport.height * 0.48) / homePreviewHeight);
   const currentLayoutIndex = Math.max(0, LAYOUTS.findIndex((item) => item.id === value.layout));
-  const currentWallpaperIndex = Math.max(0, THEMES.findIndex((item) => item.id === value.theme));
+  const currentWallpaperIndex = Math.max(0, THEMES.findIndex((item) => item.id === previewThemeId));
   const changeLayout = (nextIndex: number) => {
     const item = LAYOUTS[nextIndex];
     if (item) {
@@ -74,6 +79,7 @@ export function PersonalizationPanel({
     const item = THEMES[nextIndex];
     if (item) {
       setGalleryIndex(nextIndex);
+      setPreviewThemeId(item.id);
       onChange({ ...value, theme: item.id, photoOn: false });
     }
   };
@@ -346,7 +352,7 @@ export function PersonalizationPanel({
               }} style={{ width: "100%", flex: 1, alignItems: "center", justifyContent: "center", overflow: "hidden", backgroundColor: colors.background, borderRadius: s.px(10), padding: s.px(8) }}>
                 <View style={{ width: homePreviewWidth * previewScale, height: homePreviewHeight * previewScale, alignItems: "center", justifyContent: "center", overflow: "hidden", borderRadius: s.px(8), borderWidth: 1, borderColor: colors.border, backgroundColor: "#080808" }}>
                   <View style={{ position: "absolute", left: -(homePreviewWidth * (1 - previewScale)) / 2, top: -(homePreviewHeight * (1 - previewScale)) / 2, width: homePreviewWidth, height: homePreviewHeight, transform: [{ scale: previewScale }] }}>
-                    {homePreview(value.layout, value.theme)}
+                    {homePreview(value.layout, previewThemeId)}
                   </View>
                 </View>
               </View>
