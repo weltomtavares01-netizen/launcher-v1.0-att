@@ -361,11 +361,7 @@ export default function Painel() {
   const [brokenCover, setBrokenCover] = useState<string | null>(null);
   const art = music.cover && music.cover !== brokenCover ? music.cover : null;
 
-  // Arte local incluída no APK. O Logan é o primeiro veículo do catálogo offline.
-  // Os demais modelos só serão exibidos quando tiverem seus próprios PNGs incorporados.
-  const vehicleArtwork = look.vehicleModel === "Logan"
-    ? require("../assets/vehicles/logan-2011.png")
-    : null;
+
 
   const held = menu !== null ? slots[menu]! : null;
   const heldTarget = held?.kind === "builtin" ? held.target : undefined;
@@ -404,23 +400,6 @@ export default function Painel() {
         ) : undefined}
         {/* Dims the wallpaper so the clock, the date and the labels stay readable at a glance; a photo can be bright, so it is dimmed more. */}
         {wallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: photo ? withAlpha(colors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(colors.background, 0.2) }]} /> : undefined}
-        {vehicleArtwork && !panel ? (
-          <Image
-            source={vehicleArtwork}
-            contentFit="contain"
-            transition={180}
-            accessible={false}
-            pointerEvents="none"
-            style={{
-              position: "absolute",
-              width: W * 0.34,
-              height: H * 0.27,
-              left: px(18),
-              bottom: px(24),
-              opacity: look.mode === "claro" ? 0.68 : 0.78,
-            }}
-          />
-        ) : undefined}
         <Home
           hidden={!!panel}
           width={W}
