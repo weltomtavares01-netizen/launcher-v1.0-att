@@ -85,7 +85,7 @@ export function PersonalizationPanel({
                   accessibilityLabel={`Layout ${layout.name}`}
                   accessibilityState={{ selected }}
                   onPress={() => {
-                    setGalleryIndex(Math.max(0, LAYOUTS.findIndex((item) => item.id === value.layout)));
+                    setGalleryIndex(LAYOUTS.findIndex((item) => item.id === layout.id));
                     setGallery("layout");
                   }}
                 >
@@ -178,7 +178,7 @@ export function PersonalizationPanel({
                   accessibilityLabel={`Tema ${theme.name}`}
                   accessibilityState={{ selected }}
                   onPress={() => {
-                    setGalleryIndex(Math.max(0, THEMES.findIndex((item) => item.id === value.theme)));
+                    setGalleryIndex(THEMES.findIndex((item) => item.id === theme.id));
                     setGallery("wallpaper");
                   }}
                 >
