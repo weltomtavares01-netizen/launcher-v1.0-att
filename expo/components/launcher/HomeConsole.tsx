@@ -20,7 +20,7 @@ import { Icon, ModeButton } from "./ui";
  * the middle beside the volume, and the nine shortcuts in one bar along the foot. The same parts as the classic
  * home screen, doing the same work.
  */
-export const HomeConsole = memo(function HomeConsole({ hidden, time, date, brand, vehicle, music, art, onBrokenCover, slots, apps, cardStyle, light, onToggleMode, offerDefault, onSetDefault, onPlay, onPlayer, onOpenSlot, onHoldSlot }: HomeProps) {
+export const HomeConsole = memo(function HomeConsole({ hidden, staticPreview = false, time, date, brand, vehicle, music, art, onBrokenCover, slots, apps, cardStyle, light, onToggleMode, offerDefault, onSetDefault, onPlay, onPlayer, onOpenSlot, onHoldSlot }: HomeProps) {
   const s = useScale();
   const colors = useThemeColors();
   const { track, state: player, volume } = music;
@@ -115,7 +115,7 @@ export const HomeConsole = memo(function HomeConsole({ hidden, time, date, brand
                 {track ? track.folderName : music.tracks.length > 0 ? "Toque em tocar para ouvir suas músicas" : "Abra Música para escolher a pasta ou o pendrive"}
               </Text>
               <View className="flex-1" />
-              <Progress />
+              <Progress frozen={staticPreview} />
               <View className="flex-1" />
             </Pressable>
 
