@@ -29,7 +29,7 @@ export function PersonalizationPanel({
   value: Personalization;
   onChange: (next: Personalization) => void;
   onBack: () => void;
-  homePreview: (layout: LayoutId, theme?: ThemeId, width?: number, height?: number) => ReactNode;
+  homePreview: (layout: LayoutId, theme?: ThemeId, width?: number, height?: number, contentWidth?: number, contentHeight?: number) => ReactNode;
   homePreviewWidth: number;
   homePreviewHeight: number;
 }) {
@@ -58,13 +58,16 @@ export function PersonalizationPanel({
   }, [value.theme]);
   const [previewBox, setPreviewBox] = useState({ width: 0, height: 0 });
   const [galleryColumnWidth, setGalleryColumnWidth] = useState(0);
-  // A prévia é uma HOME renderizada no tamanho disponível, não uma captura da
-  // HOME real transformada. Todos os tamanhos internos usam a mesma escala.
-  const previewScale = previewBox.width > 0 && previewBox.height > 0
-    ? Math.min(0.92, previewBox.width / homePreviewWidth, previewBox.height / homePreviewHeight)
-    : Math.min(0.92, (viewport.width * 0.38) / homePreviewWidth, (viewport.height * 0.38) / homePreviewHeight);
-  const previewFrameWidth = homePreviewWidth * previewScale;
-  const previewFrameHeight = homePreviewHeight * previewScale;
+  // Ajusta primeiro o quadro inteiro ao espaço disponível. Em seguida, renderiza
+  // os elementos da HOME a 82% desse quadro para criar margens laterais reais.
+  const previewFitScale = previewBox.width > 0 && previewBox.height > 0
+    ? Math.min(0.96, previewBox.width / homePreviewWidth, previewBox.height / homePreviewHeight)
+    : Math.min(0.96, (viewport.width * 0.38) / homePreviewWidth, (viewport.height * 0.38) / homePreviewHeight);
+  const previewScale = previewFitScale * 0.82;
+  const previewFrameWidth = homePreviewWidth * previewFitScale;
+  const previewFrameHeight = homePreviewHeight * previewFitScale;
+  const previewContentWidth = homePreviewWidth * previewScale;
+  const previewContentHeight = homePreviewHeight * previewScale;
   const previewScaleContext = {
     px: (n: number) => s.px(n) * previewScale,
     type: (n: number, min: number) => s.type(n, min) * previewScale,
@@ -363,7 +366,7 @@ export function PersonalizationPanel({
                 >
                   <View style={{ width: previewFrameWidth, height: previewFrameHeight, overflow: "hidden" }}>
                     <ScaleContext.Provider value={previewScaleContext}>
-                      {homePreview(value.layout, previewThemeId, previewFrameWidth, previewFrameHeight)}
+                      {homePreview(value.layout, previewThemeId, previewFrameWidth, previewFrameHeight, previewContentWidth, previewContentHeight)}
                     </ScaleContext.Provider>
                   </View>
                 </View>
