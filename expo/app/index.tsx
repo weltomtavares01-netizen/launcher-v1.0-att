@@ -368,7 +368,7 @@ export default function Painel() {
     const previewWallpaper = previewPhoto ? { uri: previewPhoto } : (light ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[themeId];
     const PreviewHome = homeForLayout(layout);
     return (
-      <View style={{ width: previewWidth, height: previewHeight, overflow: "hidden" }} pointerEvents="none">
+      <View style={{ width: previewWidth, height: previewHeight, overflow: "hidden", backgroundColor: previewColors.background }} pointerEvents="none">
         {previewWallpaper ? <Image key={`home-preview-${themeId}-${light ? "light" : "dark"}`} source={previewWallpaper} contentFit={previewPhoto ? "cover" : "fill"} cachePolicy="memory-disk" transition={0} priority="high" style={StyleSheet.absoluteFill} accessible={false} /> : undefined}
         {previewWallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: previewPhoto ? withAlpha(previewColors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(previewColors.background, 0.2) }]} /> : undefined}
         <View style={{ position: "absolute", width: contentWidth, height: contentHeight, left: (previewWidth - contentWidth) / 2, top: (previewHeight - contentHeight) / 2 }}>
@@ -384,7 +384,7 @@ export default function Painel() {
           onBrokenCover={() => {}}
           slots={slots}
           apps={appsByPackage}
-          cardStyle={previewWallpaper ? { backgroundColor: withAlpha(previewColors.card, light ? 0.92 : 0.78) } : undefined}
+          cardStyle={{ backgroundColor: withAlpha(previewColors.card, previewWallpaper ? (light ? 0.92 : 0.78) : 1) }}
           light={light}
           onToggleMode={() => {}}
           offerDefault={false}
