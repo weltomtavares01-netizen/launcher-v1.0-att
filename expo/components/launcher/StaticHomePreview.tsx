@@ -160,8 +160,7 @@ function StaticHomePreviewView({
           source={wallpaper}
           contentFit={wallpaperFit}
           cachePolicy={typeof wallpaper === "number" ? "memory-disk" : "disk"}
-          recyclingKey={typeof wallpaper === "number" ? String(wallpaper) : wallpaper?.uri ?? "empty"}
-          priority="low"
+          priority="high"
           transition={0}
           style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }}
           accessible={false}
