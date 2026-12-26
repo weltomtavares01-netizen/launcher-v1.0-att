@@ -219,7 +219,8 @@ function load(track: Track | undefined, autoplay: boolean) {
       commandAt = Date.now();
       // On first use, wait until Android has applied the audio-focus/background mode.
       void audioModeReady.then(() => {
-        if (player === activePlayer && loadedUri === track.uri) activePlayer.play();
+        // A pause or a newer track may have been requested while Android configured audio focus.
+        if (player === activePlayer && loadedUri === track.uri && snap.state.playing) activePlayer.play();
       });
     }
   } catch {
@@ -385,7 +386,13 @@ function toggle(): boolean {
     if (loadedUri !== now.uri) load(now, true);
     else {
       commandAt = Date.now();
-      player?.play();
+      const activePlayer = player;
+      const uri = now.uri;
+      void audioModeReady.then(() => {
+        if (activePlayer && player === activePlayer && loadedUri === uri && snap.state.playing) {
+          activePlayer.play();
+        }
+      });
     }
     set({ state: { ...current, playing: true } });
   }
