@@ -7,7 +7,11 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "scheme": "p29d31170b2b54ee18b63b131b027267d",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
@@ -50,7 +54,10 @@
     ],
     "android": {
       "package": "app.launcherv10att.m332k7",
-      "versionCode": 4
+      "versionCode": 4,
+      "permissions": [
+        "android.permission.MODIFY_AUDIO_SETTINGS"
+      ]
     },
     "backgroundColor": "#000000"
   }
