@@ -16,6 +16,7 @@ import { WALLPAPER_THUMBS, WALLPAPER_THUMBS_LIGHT } from "./wallpapers";
 
 /** The maker's mark and the vehicle's name at the foot of the home screen, and the theme with its wallpaper. */
 export function PersonalizationPanel({
+  section,
   value,
   onChange,
   onBack,
@@ -23,6 +24,7 @@ export function PersonalizationPanel({
   homePreviewWidth,
   homePreviewHeight,
 }: {
+  section: "home" | "vehicle";
   value: Personalization;
   onChange: (next: Personalization) => void;
   onBack: () => void;
@@ -45,8 +47,8 @@ export function PersonalizationPanel({
   const [gallery, setGallery] = useState<"layout" | "wallpaper" | "photo" | null>(null);
   useEffect(() => {
     // Ao entrar em Personalizar tela inicial, abrir diretamente a galeria unificada.
-    setGallery("layout");
-  }, []);
+    if (section === "home") setGallery("layout");
+  }, [section]);
   const [galleryIndex, setGalleryIndex] = useState(0);
   const [previewBox, setPreviewBox] = useState({ width: 0, height: 0 });
   const previewScale = previewBox.width > 0 && previewBox.height > 0
@@ -76,10 +78,10 @@ export function PersonalizationPanel({
   const label = s.type(20, 12);
 
   return (
-    <Panel title="Personalização" onBack={onBack} actions={<BrandMark brand={brand} vehicle={value.vehicle} />}>
+    <Panel title={section === "home" ? "Personalizar tela inicial" : "Personalizar veículo"} onBack={onBack} actions={<BrandMark brand={brand} vehicle={value.vehicle} />}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: s.px(32) }}>
-          <SectionTitle>Layout da tela inicial</SectionTitle>
+          {section === "home" ? (\n          <SectionTitle>Layout da tela inicial</SectionTitle>
           <View className="flex-row flex-wrap" style={{ gap: s.px(20), marginTop: s.px(12) }}>
             {LAYOUTS.map((layout) => {
               const selected = layout.id === value.layout;
@@ -108,7 +110,7 @@ export function PersonalizationPanel({
             })}
           </View>
 
-          <SectionTitle>Nome do veículo</SectionTitle>
+          ) : (\n            <>\n          <SectionTitle>Nome do veículo</SectionTitle>
           <TextInput
             className="bg-input font-medium text-foreground"
             style={{
@@ -164,7 +166,7 @@ export function PersonalizationPanel({
             })}
           </View>
 
-          <SectionTitle>Modo</SectionTitle>
+            </>\n          )}\n\n          {section === "home" ? (\n          <SectionTitle>Modo</SectionTitle>
           <View className="flex-row flex-wrap" style={{ gap: s.px(16), marginTop: s.px(12) }}>
             <Pill label="Escuro" selected={value.mode === "escuro"} onPress={() => onChange({ ...value, mode: "escuro" })} />
             <Pill label="Claro (dia)" selected={value.mode === "claro"} onPress={() => onChange({ ...value, mode: "claro" })} />
@@ -288,7 +290,7 @@ export function PersonalizationPanel({
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-      <Modal visible={gallery !== null} animationType="fade" presentationStyle="fullScreen" onRequestClose={() => setGallery(null)}>
+          ) : null}\n      <Modal visible={section === "home" && gallery !== null} animationType="fade" presentationStyle="fullScreen" onRequestClose={() => setGallery(null)}>
         <View style={{ flex: 1, backgroundColor: colors.background, paddingHorizontal: s.px(10), paddingTop: s.px(5), paddingBottom: s.px(5) }}>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: s.px(5) }}>
             <View>
