@@ -59,3 +59,12 @@ Compare the same release build on the WJ_01 unit: cold start, return from anothe
 - No feature regression in music, video, equalizer, apps, personalization or shortcuts.
 - Native HOME remains responsive with 2 GB RAM; image memory use is bounded.
 - Performance claims are based on measurements on the WJ_01 hardware, not only emulator or CI results.
+
+
+## Implemented first native HOME slice
+
+- The Classic layout now renders its clock and date in a single Android custom View using Canvas and cached Paint/Typeface instances.
+- Time/date and theme colors are passed as view props; the view redraws only when a displayed value changes.
+- The React Native Text implementation remains as a fallback for web, Expo Go, and builds without the local native module.
+- The first slice intentionally leaves the player, shortcut grid, volume controls, and all panels on their existing implementation. They will move only after each native surface preserves the current callbacks and state behavior.
+- CI now generates the Android project and compiles Kotlin, in addition to the existing JS/typecheck/lint/tests. This catches native source and autolinking failures, but does not replace installation and performance testing on the WJ_01.
