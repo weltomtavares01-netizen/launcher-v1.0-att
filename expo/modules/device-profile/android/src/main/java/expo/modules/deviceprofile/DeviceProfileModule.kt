@@ -38,5 +38,14 @@ class DeviceProfileModule : Module() {
         "density" to metrics.density.toDouble()
       )
     }
+
+    View(NativeClockView::class) {
+      Prop("time") { view: NativeClockView, value: String -> view.setTime(value) }
+      Prop("date") { view: NativeClockView, value: String -> view.setDate(value) }
+      Prop("clockSize") { view: NativeClockView, value: Float -> view.setClockSize(value) }
+      Prop("dateSize") { view: NativeClockView, value: Float -> view.setDateSize(value) }
+      Prop("clockColor") { view: NativeClockView, value: String -> view.setClockColor(value) }
+      Prop("dateColor") { view: NativeClockView, value: String -> view.setDateColor(value) }
+    }
   }
 }
