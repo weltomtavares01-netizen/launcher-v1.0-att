@@ -2,6 +2,7 @@ import type { SFSymbol } from "expo-symbols";
 import { memo } from "react";
 import { Pressable, Text, View } from "react-native";
 
+import { NativeClock } from "./NativeClock";
 import { tick } from "@/lib/haptics";
 import { trackTitle } from "@/lib/media-files";
 import { VOLUME_MAX } from "@/lib/player-queue";
@@ -68,16 +69,16 @@ export const HomeMinimal = memo(function HomeMinimal({ hidden, staticPreview = f
 
       {/* The clock has the screen to itself */}
       <View className="flex-1 items-center justify-center">
-        <Text
-          className="text-foreground"
-          accessibilityRole="header"
-          style={{ fontSize: s.px(200), lineHeight: s.px(232), fontWeight: "200", letterSpacing: -s.px(5), fontVariant: ["tabular-nums"] }}
-        >
-          {time}
-        </Text>
-        <Text className="text-muted-foreground" numberOfLines={1} style={{ fontSize: s.type(30, 13), lineHeight: s.type(30, 13) * 1.3 }}>
-          {date}
-        </Text>
+        <NativeClock
+          time={time}
+          date={date}
+          clockSize={s.px(200)}
+          dateSize={s.type(30, 13)}
+          clockColor={colors.foreground}
+          dateColor={colors.mutedForeground}
+          alignment="center"
+          height={s.px(290)}
+        />
       </View>
 
       {/* The song, its three controls and the volume on one line */}
