@@ -1,5 +1,6 @@
 import { requireNativeViewManager } from "expo-modules-core";
-import { useMemo } from "react";
+import { useMemo, type ComponentType } from "react";
+import { getNativeDeviceProfile } from "@/lib/device-profile";
 import { Platform, Text, View, type ViewProps } from "react-native";
 
 type NativeClockProps = ViewProps & {
@@ -11,10 +12,10 @@ type NativeClockProps = ViewProps & {
   dateColor: string;
 };
 
-let NativeClockView: React.ComponentType<NativeClockProps> | null = null;
+let NativeClockView: ComponentType<NativeClockProps> | null = null;
 if (Platform.OS === "android") {
   try {
-    NativeClockView = requireNativeViewManager<NativeClockProps>("NexorDeviceProfile", "NexorNativeClock");
+    NativeClockView = requireNativeViewManager<NativeClockProps>("NexorDeviceProfile");
   } catch {
     // Expo Go and older development builds do not contain this local native module.
   }
@@ -32,8 +33,9 @@ type Props = {
 
 export function NativeClock({ time, date, clockSize, dateSize, clockColor, dateColor, height }: Props) {
   const style = useMemo(() => ({ height }), [height]);
+  const nativeProfile = useMemo(() => getNativeDeviceProfile(), []);
 
-  if (NativeClockView) {
+  if (NativeClockView && nativeProfile) {
     return (
       <NativeClockView
         accessibilityLabel={`${time}, ${date}`}
