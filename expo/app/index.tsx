@@ -8,8 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppsPanel } from "@/components/launcher/AppsPanel";
 import { HomeClassic } from "@/components/launcher/HomeClassic";
-import { HomeChevrolet } from "@/components/launcher/HomeChevrolet";
-import { HomeMyLink } from "@/components/launcher/HomeMyLink";
+import { HomeDrive } from "@/components/launcher/HomeDrive";
 import { HomeDash } from "@/components/launcher/HomeDash";
 import { HomeConsole } from "@/components/launcher/HomeConsole";
 import { HomeMinimal } from "@/components/launcher/HomeMinimal";
@@ -395,7 +394,7 @@ export default function Painel() {
       paddingBottom: pad.bottom + px(16),
     },
   }), [W, H, window.width, window.height, turned, side, pad.top, pad.bottom, topPad, px]);
-  const homeForLayout = (layout: LayoutId) => layout === "mylink" ? HomeMyLink : layout === "chevrolet" ? HomeChevrolet : layout === "vertice" ? HomeVertex : layout === "console" ? HomeConsole : layout === "painel" ? HomeDash : layout === "minimo" ? HomeMinimal : HomeClassic;
+  const homeForLayout = (layout: LayoutId) => layout === "drive" ? HomeDrive : layout === "vertice" ? HomeVertex : layout === "console" ? HomeConsole : layout === "painel" ? HomeDash : layout === "minimo" ? HomeMinimal : HomeClassic;
   const Home = homeForLayout(look.layout);
   // The home screen is drawn under the opening, a moment after the mark has lit up, so it is already there when
   // the opening lifts instead of starting to be drawn then.
