@@ -206,7 +206,7 @@ export function MusicPanel({
 
   if (embedded) {
     return (
-      <View className="flex-1 bg-card border-hairline border-border" style={{ borderRadius: s.px(26), padding: s.px(16), minWidth: 0 }}>
+      <View className="flex-1 bg-card border-hairline border-border" style={{ borderRadius: s.px(26), padding: s.px(18), minWidth: 0 }}>
         <View className="flex-row items-center justify-between" style={{ gap: s.px(8), marginBottom: 0, flexShrink: 0 }}>
           <View className="flex-1" style={{ gap: 2, minWidth: 0 }}>
             <Text className="font-bold text-foreground" numberOfLines={1} style={{ fontSize: s.type(25, 14) }}>BIBLIOTECA</Text>
@@ -214,7 +214,11 @@ export function MusicPanel({
               {folder?.name ?? album?.name ?? "Explore suas músicas"}
             </Text>
           </View>
-          {path.length > 0 ? <RoundButton size={48} icon="chevron.left" label="Voltar à pasta anterior" onPress={() => setPath((current) => current.slice(0, -1))} /> : null}
+          <View className="flex-row items-center" style={{ gap: s.px(6) }}>
+            {path.length > 0 ? <RoundButton size={48} icon="chevron.left" label="Voltar à pasta anterior" onPress={() => setPath((current) => current.slice(0, -1))} /> : null}
+            <RoundButton size={48} icon="arrow.clockwise" label="Atualizar biblioteca" onPress={() => { setReload((count) => count + 1); void music.rescan(); }} />
+            <RoundButton size={48} icon="folder.badge.plus" label="Adicionar pasta ou pendrive" onPress={() => void music.addFolder()} />
+          </View>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ height: s.px(58), flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: s.px(7), alignItems: "center", paddingVertical: s.px(4) }}>
           {TABS.map((item) => <Pill key={item.id} label={item.label} selected={tab === item.id} onPress={() => setTab(item.id)} />)}
