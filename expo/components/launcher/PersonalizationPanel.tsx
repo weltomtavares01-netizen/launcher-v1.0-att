@@ -439,6 +439,40 @@ function LayoutSketch({ layout, width, selected }: { layout: LayoutId; width: nu
             </View>
           </View>
         </View>
+      ) : layout === "chevrolet" ? (
+        <View className="flex-1" style={{ gap: 7 * u }}>
+          <View className="flex-row items-center justify-between">
+            <View className="flex-row items-center" style={{ gap: 5 * u }}>
+              <View style={{ width: 3 * u, height: 18 * u, borderRadius: 2 * u, backgroundColor: "#e0444b" }} />
+              {line(42, 10, colors.foreground)}
+              {line(55, 4, colors.mutedForeground)}
+            </View>
+            {line(30, 4, colors.mutedForeground)}
+          </View>
+          <View className="flex-1 flex-row" style={{ gap: 7 * u }}>
+            <View className="flex-1 justify-around" style={{ gap: 5 * u }}>
+              {[0, 1, 2].map((row) => (
+                <View key={row} className="flex-row justify-around">
+                  {[0, 1, 2].map((column) => tile(row * 3 + column, 20))}
+                </View>
+              ))}
+            </View>
+            <View className="items-center justify-between" style={[card, { width: 86 * u, padding: 7 * u }]}>
+              {line(42, 4, colors.mutedForeground)}
+              <View style={{ width: 48 * u, height: 48 * u, borderRadius: 7 * u, backgroundColor: colors.secondary }} />
+              {line(54, 5, colors.foreground)}
+              {line(36, 4, colors.mutedForeground)}
+              <View className="flex-row items-center justify-around" style={{ width: "100%" }}>
+                {line(8, 8, colors.mutedForeground)}
+                {line(14, 14, "#e0444b")}
+                {line(8, 8, colors.mutedForeground)}
+              </View>
+            </View>
+          </View>
+          <View className="flex-row items-center justify-around" style={[card, { paddingVertical: 5 * u }]}>
+            {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((index) => tile(index, 10))}
+          </View>
+        </View>
       ) : (
         <>
           <View className="flex-row items-center justify-between">
