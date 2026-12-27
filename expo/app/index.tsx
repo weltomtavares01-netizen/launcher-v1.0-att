@@ -12,6 +12,7 @@ import { HomeChevrolet } from "@/components/launcher/HomeChevrolet";
 import { HomeDash } from "@/components/launcher/HomeDash";
 import { HomeConsole } from "@/components/launcher/HomeConsole";
 import { HomeMinimal } from "@/components/launcher/HomeMinimal";
+import { HomeMyLink } from "@/components/launcher/HomeMyLink";
 import { HomeVertex } from "@/components/launcher/HomeVertex";
 import { MusicPanel, type MusicTab } from "@/components/launcher/MusicPanel";
 import { NowPlayingPanel } from "@/components/launcher/NowPlayingPanel";
@@ -394,7 +395,7 @@ export default function Painel() {
       paddingBottom: pad.bottom + px(16),
     },
   }), [W, H, window.width, window.height, turned, side, pad.top, pad.bottom, topPad, px]);
-  const homeForLayout = (layout: LayoutId) => layout === "chevrolet" ? HomeChevrolet : layout === "vertice" ? HomeVertex : layout === "console" ? HomeConsole : layout === "painel" ? HomeDash : layout === "minimo" ? HomeMinimal : HomeClassic;
+  const homeForLayout = (layout: LayoutId) => layout === "mylink" ? HomeMyLink : layout === "chevrolet" ? HomeChevrolet : layout === "vertice" ? HomeVertex : layout === "console" ? HomeConsole : layout === "painel" ? HomeDash : layout === "minimo" ? HomeMinimal : HomeClassic;
   const Home = homeForLayout(look.layout);
   // HOME, its wallpaper and widgets are mounted only while the launcher is actually visible.
   const homeVisible = isForeground && !panel && !opening;
