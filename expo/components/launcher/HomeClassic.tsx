@@ -2,6 +2,7 @@ import { Image } from "expo-image";
 import { memo } from "react";
 import { Pressable, Text, View } from "react-native";
 
+import { NativeClock } from "./NativeClock";
 import { tick } from "@/lib/haptics";
 import { trackTitle } from "@/lib/media-files";
 import { VOLUME_MAX } from "@/lib/player-queue";
@@ -48,16 +49,15 @@ export const HomeClassic = memo(function HomeClassic({ hidden, staticPreview = f
         <View className="flex-1 flex-row" style={{ gap, marginBottom: px(20), display: hidden ? "none" : "flex" }}>
           {/* Clock, date and the player */}
           <View style={{ flex: 11 }}>
-            <Text
-              className="text-foreground"
-              accessibilityRole="header"
-              style={{ fontSize: px(128), lineHeight: px(150), fontWeight: "200", letterSpacing: -px(3), fontVariant: ["tabular-nums"] }}
-            >
-              {time}
-            </Text>
-            <Text className="text-muted-foreground" style={{ fontSize: type(30, 13), lineHeight: type(30, 13) * 1.3 }}>
-              {date}
-            </Text>
+            <NativeClock
+              time={time}
+              date={date}
+              clockSize={px(128)}
+              dateSize={type(30, 13)}
+              clockColor={colors.foreground}
+              dateColor={colors.mutedForeground}
+              height={px(190)}
+            />
 
             <View
               className="flex-1 justify-between border-hairline border-border bg-card"
