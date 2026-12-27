@@ -206,8 +206,8 @@ export function MusicPanel({
 
   if (embedded) {
     return (
-      <View className="flex-1 bg-card border-hairline border-border" style={{ borderRadius: s.px(26), padding: s.px(18), minWidth: 0 }}>
-        <View className="flex-row items-center justify-between" style={{ gap: s.px(8), marginBottom: 0, flexShrink: 0 }}>
+      <View className="flex-1 bg-card border-hairline border-border" style={{ borderRadius: s.px(24), padding: s.px(12), minWidth: 0 }}>
+        <View className="flex-row items-center justify-between" style={{ gap: s.px(6), marginBottom: 0, flexShrink: 0 }}>
           <View className="flex-1" style={{ gap: 2, minWidth: 0 }}>
             <Text className="font-bold text-foreground" numberOfLines={1} style={{ fontSize: s.type(25, 14) }}>BIBLIOTECA</Text>
             <Text className="text-muted-foreground" numberOfLines={1} style={{ fontSize: s.type(15, 10) }}>
@@ -220,7 +220,7 @@ export function MusicPanel({
             <RoundButton size={48} icon="folder.badge.plus" label="Adicionar pasta ou pendrive" onPress={() => void music.addFolder()} />
           </View>
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ height: s.px(58), flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: s.px(7), alignItems: "center", paddingVertical: s.px(4) }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ height: s.px(52), flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: s.px(7), alignItems: "center", paddingVertical: s.px(4) }}>
           {TABS.map((item) => <Pill key={item.id} label={item.label} selected={tab === item.id} onPress={() => setTab(item.id)} />)}
         </ScrollView>
         <View className="flex-row items-center justify-between" style={{ paddingHorizontal: s.px(4), paddingBottom: s.px(6) }}>
