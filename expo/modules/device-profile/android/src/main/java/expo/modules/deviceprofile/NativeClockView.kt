@@ -31,6 +31,8 @@ class NativeClockView(
   private var clockSize = 128f
   private var dateSize = 30f
   private var alignment = Paint.Align.LEFT
+  private var orientation = "vertical"
+  private var horizontalGap = 0f
 
   init {
     setWillNotDraw(false)
@@ -104,6 +106,20 @@ class NativeClockView(
     }
   }
 
+  fun setOrientation(value: String) {
+    if (orientation != value) {
+      orientation = value
+      invalidate()
+    }
+  }
+
+  fun setHorizontalGap(value: Float) {
+    if (horizontalGap != value) {
+      horizontalGap = value
+      invalidate()
+    }
+  }
+
   fun setDateColor(value: String) {
     val color = runCatching { Color.parseColor(value) }.getOrDefault(Color.LTGRAY)
     if (datePaint.color != color) {
@@ -119,7 +135,7 @@ class NativeClockView(
     datePaint.textSize = dateSize * density
 
     val clockBaseline = clockSize * 1.13f * density
-    val dateBaseline = (clockSize * 1.13f + dateSize * 1.25f) * density
+    val dateBaseline = if (orientation == "horizontal") clockBaseline else (clockSize * 1.13f + dateSize * 1.25f) * density
     val x = when (alignment) {
       Paint.Align.CENTER -> width / 2f
       Paint.Align.RIGHT -> width.toFloat()
@@ -127,6 +143,9 @@ class NativeClockView(
     }
 
     canvas.drawText(time, x, clockBaseline, clockPaint)
-    if (date.isNotEmpty()) canvas.drawText(date, x, dateBaseline, datePaint)
+    if (date.isNotEmpty()) {
+      val dateX = if (orientation == "horizontal") clockPaint.measureText(time) + horizontalGap * density else x
+      canvas.drawText(date, dateX, dateBaseline, datePaint)
+    }
   }
 }
