@@ -149,8 +149,7 @@ export const LAYOUTS = [
   { id: "minimo", name: "Minimalista", note: "Relógio grande, música em uma linha, atalhos em barra" },
   { id: "painel", name: "Painel", note: "Barra lateral, atalhos em blocos, estilo CarPlay" },
   { id: "vertice", name: "Vértice", note: "Atalhos em destaque e central de música vertical" },
-  { id: "chevrolet", name: "Chevrolet", note: "Painel automotivo com atalhos em grade e player lateral" },
-  { id: "mylink", name: "MyLink", note: "Interface Chevrolet com blocos de acesso, áudio e detalhes em vermelho" },
+  { id: "drive", name: "Nexor Drive", note: "Painel automotivo com atalhos em grade e player lateral" },
 ] as const;
 
 export type LayoutId = (typeof LAYOUTS)[number]["id"];
@@ -208,7 +207,7 @@ export function restorePersonalization(raw: unknown): Personalization {
     vehicleGeneration: typeof saved.vehicleGeneration === "string" ? saved.vehicleGeneration : DEFAULT_PERSONALIZATION.vehicleGeneration,
     theme: THEMES.some((theme) => theme.id === saved.theme) ? (saved.theme as ThemeId) : DEFAULT_PERSONALIZATION.theme,
     mode: saved.mode === "claro" ? "claro" : "escuro",
-    layout: LAYOUTS.some((layout) => layout.id === saved.layout) ? (saved.layout as LayoutId) : DEFAULT_PERSONALIZATION.layout,
+    layout: saved.layout === "mylink" || saved.layout === "chevrolet" ? "drive" : LAYOUTS.some((layout) => layout.id === saved.layout) ? (saved.layout as LayoutId) : DEFAULT_PERSONALIZATION.layout,
     photo,
     photoOn: photo !== null && saved.photoOn === true,
   };
