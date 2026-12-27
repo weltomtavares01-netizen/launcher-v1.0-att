@@ -14,6 +14,7 @@ import { HomeChevrolet } from "./HomeChevrolet";
 import { HomeConsole } from "./HomeConsole";
 import { HomeDash } from "./HomeDash";
 import { HomeMinimal } from "./HomeMinimal";
+import { HomeMyLink } from "./HomeMyLink";
 import { HomeVertex } from "./HomeVertex";
 import type { HomeProps } from "./home";
 
@@ -80,6 +81,7 @@ function frozenDate() {
 }
 
 function homeForLayout(layout: LayoutId) {
+  if (layout === "mylink") return HomeMyLink;
   if (layout === "chevrolet") return HomeChevrolet;
   if (layout === "vertice") return HomeVertex;
   if (layout === "console") return HomeConsole;
