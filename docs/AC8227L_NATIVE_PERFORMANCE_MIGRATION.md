@@ -72,3 +72,10 @@ Compare the same release build on the WJ_01 unit: cold start, return from anothe
 ## Layout MyLink
 
 Foi adicionado o layout opcional `MyLink`, inspirado na organização visual das centrais Chevrolet MyLink, sem reutilizar serviços proprietários da central. Ele mantém os atalhos configuráveis, player integrado, controles de volume, relógio, tema claro/escuro e pré-visualização na galeria. O layout Chevrolet anterior permanece disponível separadamente.
+
+### MyLink tile dashboard update
+
+- The MyLink home now uses its own nine-tile dashboard rather than the shared Chevrolet shortcut grid. Each tile shows its shortcut icon, label and chevron, with a restrained red accent.
+- The existing nine slot positions, long-press replacement, custom app icons and fixed Applications shortcut are preserved.
+- The music panel, playback actions, mute/volume controls, theme switch, vehicle identity and static gallery preview remain connected to the existing Nexor state and actions.
+- The MyLink-specific tile view is still React Native; this update does not claim that the entire HOME is native.
