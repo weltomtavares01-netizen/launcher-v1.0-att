@@ -46,6 +46,8 @@ class DeviceProfileModule : Module() {
       Prop("dateSize") { view: NativeClockView, value: Float -> view.setDateSize(value) }
       Prop("clockColor") { view: NativeClockView, value: String -> view.setClockColor(value) }
       Prop("dateColor") { view: NativeClockView, value: String -> view.setDateColor(value) }
+      Prop("clockWeight") { view: NativeClockView, value: String -> view.setClockWeight(value) }
+      Prop("alignment") { view: NativeClockView, value: String -> view.setAlignment(value) }
     }
   }
 }
