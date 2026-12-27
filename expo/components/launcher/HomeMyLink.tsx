@@ -6,7 +6,8 @@ import { NativeClock } from "./NativeClock";
 import { BrandMark } from "./BrandMark";
 import type { HomeProps } from "./home";
 import { Progress } from "./Progress";
-import { ShortcutGrid } from "./Shortcuts";
+import type { InstalledApp } from "@/lib/launcher";
+import { BUILTINS, slotLabel, type Slot } from "@/lib/shortcuts";
 import { useScale } from "./scale";
 import { Icon, ModeButton } from "./ui";
 import { tick } from "@/lib/haptics";
@@ -14,6 +15,58 @@ import { trackTitle } from "@/lib/media-files";
 import { VOLUME_MAX } from "@/lib/player-queue";
 import { useThemeColors } from "@/lib/theme";
 
+type MyLinkTilesProps = {
+  slots: Slot[];
+  apps: Map<string, InstalledApp>;
+  onOpen: (slot: Slot, index: number) => void;
+  onHold: (slot: Slot, index: number) => void;
+};
+
+function MyLinkTiles({ slots, apps, onOpen, onHold }: MyLinkTilesProps) {
+  const s = useScale();
+  const colors = useThemeColors();
+  return (
+    <View className="flex-1" style={{ gap: s.px(12) }}>
+      {[0, 1, 2].map((row) => (
+        <View key={row} className="flex-1 flex-row" style={{ gap: s.px(12) }}>
+          {slots.slice(row * 3, row * 3 + 3).map((slot, column) => {
+            const index = row * 3 + column;
+            const appIcon = slot.kind === "app" ? apps.get(slot.packageName)?.icon : undefined;
+            const builtin = slot.kind === "builtin" ? BUILTINS[slot.id] : null;
+            return (
+              <Pressable
+                key={index}
+                className="flex-1 flex-row items-center bg-card active:opacity-65"
+                style={{ minWidth: 0, borderRadius: s.px(12), borderWidth: 1, borderColor: colors.border, overflow: "hidden", paddingHorizontal: s.px(12), gap: s.px(12) }}
+                accessibilityRole="button"
+                accessibilityLabel={slotLabel(slot)}
+                accessibilityHint={index === 8 ? "Atalho Aplicativos fixo" : "Segure para substituir o aplicativo"}
+                onPress={() => onOpen(slot, index)}
+                onLongPress={() => onHold(slot, index)}
+              >
+                <View style={{ width: s.px(4), alignSelf: "stretch", backgroundColor: "#D9272E" }} />
+                <View className="items-center justify-center bg-secondary" style={{ width: s.px(58), height: s.px(58), borderRadius: s.px(10), overflow: "hidden" }}>
+                  {appIcon ? (
+                    <Image source={{ uri: appIcon }} contentFit="contain" cachePolicy="memory-disk" transition={0} style={{ width: s.px(40), height: s.px(40) }} />
+                  ) : builtin ? (
+                    <Icon name={builtin.icon} android={builtin.android} size={s.px(31)} color="#D9272E" />
+                  ) : (
+                    <Icon name={slot.kind === "empty" ? "plus" : "square.grid.2x2"} size={s.px(31)} color={colors.mutedForeground} />
+                  )}
+                </View>
+                <View className="flex-1" style={{ minWidth: 0, gap: s.px(3) }}>
+                  <Text className="font-semibold text-foreground" numberOfLines={1} style={{ fontSize: s.type(18, 10) }}>{slotLabel(slot)}</Text>
+                  <Text className="text-muted-foreground" numberOfLines={1} style={{ fontSize: s.type(12, 8) }}>{slot.kind === "empty" ? "Adicionar atalho" : slot.kind === "builtin" && slot.target ? "Aplicativo personalizado" : "Toque para abrir"}</Text>
+                </View>
+                <Icon name="chevron.right" size={s.type(18, 10)} color={colors.mutedForeground} />
+              </Pressable>
+            );
+          })}
+        </View>
+      ))}
+    </View>
+  );
+}
 /** Optional MyLink-inspired layout using Nexor's own slots, navigation and player actions. */
 export const HomeMyLink = memo(function HomeMyLink({
   hidden, staticPreview = false, width, time, date, brand, vehicle, music, art, onBrokenCover,
@@ -26,10 +79,6 @@ export const HomeMyLink = memo(function HomeMyLink({
   const idle = !track;
   const gap = s.px(16);
   const inset = s.px(20);
-  const tileGap = s.px(12);
-  const gridWidth = Math.max(s.px(420), width * 0.62);
-  const labelSize = s.type(20, 11);
-  const tileSize = Math.max(s.px(72), Math.min(s.px(112), (gridWidth - tileGap * 2) / 3 * 0.55));
   const cover = s.px(154);
   const key = s.tap(64);
   const repeatLabel = player.repeat === "off" ? "Repetição desligada" : player.repeat === "all" ? "Repetir a fila" : "Repetir a faixa";
@@ -62,7 +111,7 @@ export const HomeMyLink = memo(function HomeMyLink({
       <View style={{ height: 1, backgroundColor: "#D9272E", opacity: 0.9 }} />
       <View className="flex-1 flex-row" style={{ gap }}>
         <View className="flex-1 justify-center">
-          <ShortcutGrid slots={slots} apps={apps} onOpen={onOpenSlot} onHold={onHoldSlot} box={tileSize} gap={tileGap} labelSize={labelSize} rectangular />
+          <MyLinkTiles slots={slots} apps={apps} onOpen={onOpenSlot} onHold={onHoldSlot} />
         </View>
         <View className="border-hairline border-border bg-card" style={[{ width: Math.max(s.px(300), width * 0.29), borderRadius: s.px(12), padding: inset, borderColor: "#D9272E", justifyContent: "space-between", overflow: "hidden" }, cardStyle]}>
           <View className="flex-row items-center justify-between">
