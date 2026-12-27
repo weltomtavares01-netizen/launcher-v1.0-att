@@ -411,6 +411,49 @@ function LayoutSketch({ layout, width, selected }: { layout: LayoutId; width: nu
           </View>
         </>
 
+      ) : layout === "mylink" ? (
+        <>
+          <View className="flex-row items-center justify-between">
+            <View className="flex-row items-center" style={{ gap: 7 * u }}>
+              {line(48, 11, colors.foreground)}
+              {line(48, 4, colors.mutedForeground)}
+            </View>
+            {line(34, 5, colors.primary)}
+          </View>
+          <View className="flex-1 flex-row" style={{ gap: 7 * u }}>
+            <View className="flex-1 justify-around" style={{ gap: 6 * u }}>
+              {[0, 1].map((row) => (
+                <View key={row} className="flex-1 flex-row justify-around" style={{ gap: 6 * u }}>
+                  {[0, 1, 2].map((column) => tile(row * 3 + column, 25))}
+                </View>
+              ))}
+              <View className="flex-row items-center justify-around" style={{ gap: 6 * u }}>
+                {[0, 1, 2].map((column) => tile(column + 6, 18))}
+              </View>
+            </View>
+            <View className="items-center justify-between" style={[card, { width: 86 * u, padding: 8 * u }]}>
+              {line(42, 4, colors.mutedForeground)}
+              <View className="flex-1 items-center justify-center" style={{ gap: 6 * u }}>
+                <View style={{ width: 38 * u, height: 38 * u, borderRadius: 8 * u, backgroundColor: colors.secondary }} />
+                {line(48, 5, colors.foreground)}
+                {line(32, 4, colors.mutedForeground)}
+              </View>
+              <View className="flex-row items-center" style={{ gap: 9 * u }}>
+                {line(8, 8, colors.mutedForeground)}
+                {line(12, 12, colors.primary)}
+                {line(8, 8, colors.mutedForeground)}
+              </View>
+            </View>
+          </View>
+          <View className="flex-row items-center justify-between">
+            {line(52, 4, colors.mutedForeground)}
+            <View className="flex-row" style={{ gap: 7 * u }}>
+              {tile(0, 10)}
+              {tile(1, 10)}
+              {tile(2, 10)}
+            </View>
+          </View>
+        </>
       ) : layout === "chevrolet" ? (
         <>
           <View className="flex-row items-center justify-between">
