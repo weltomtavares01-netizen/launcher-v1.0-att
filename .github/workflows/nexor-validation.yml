@@ -1,16 +1,12 @@
 name: Nexor Launcher validation
 
 on:
-  # Validate pull requests automatically; avoid sending an email for every
-  # intermediate commit pushed directly to main during active development.
   pull_request:
     paths:
       - "expo/**"
       - ".github/workflows/nexor-validation.yml"
-  # Run the full validation on demand from the Actions tab.
   workflow_dispatch:
 
-# Keep only the newest validation for each branch/PR.
 concurrency:
   group: nexor-validation-${{ github.ref }}
   cancel-in-progress: true
@@ -20,7 +16,7 @@ permissions:
 
 jobs:
   validate:
-    name: Typecheck, lint and unit tests
+    name: Typecheck, lint, tests and Android Kotlin compile
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -33,6 +29,12 @@ jobs:
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -51,3 +53,10 @@ jobs:
 
       - name: Bundle Android production JavaScript
         run: bunx expo export --platform android --output-dir /tmp/nexor-android-export
+
+      - name: Generate Android native project
+        run: bunx expo prebuild --platform android --no-install --non-interactive
+
+      - name: Compile Android Kotlin sources
+        run: ./gradlew :app:compileDebugKotlin --no-daemon
+        working-directory: expo/android
