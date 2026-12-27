@@ -45,8 +45,8 @@ export const HomeMyLink = memo(function HomeMyLink({
           <NativeClock time={time} date={date} clockSize={s.px(58)} dateSize={s.type(17, 10)} clockColor={colors.foreground} dateColor={colors.mutedForeground} orientation="horizontal" horizontalGap={s.px(16)} height={s.px(72)} />
           <View style={{ width: 1, height: s.px(42), backgroundColor: colors.border }} />
           <View style={{ gap: s.px(3) }}>
-            <Text className="font-semibold text-foreground" style={{ fontSize: s.type(19, 11), letterSpacing: 1.4 }}>MYLINK</Text>
-            <Text className="text-muted-foreground" style={{ fontSize: s.type(14, 9), letterSpacing: 0.7 }}>SISTEMA MULTIMÍDIA</Text>
+            <Text className="font-semibold text-foreground" style={{ fontSize: s.type(20, 11), letterSpacing: 1.8, color: "#D9272E" }}>CHEVROLET MYLINK</Text>
+            <Text className="text-muted-foreground" style={{ fontSize: s.type(14, 9), letterSpacing: 0.7 }}>INFORMAÇÃO E ENTRETENIMENTO</Text>
           </View>
         </View>
         <View className="flex-row items-center" style={{ gap: s.px(22) }}>
@@ -59,15 +59,15 @@ export const HomeMyLink = memo(function HomeMyLink({
           <BrandMark brand={brand} vehicle={vehicle} />
         </View>
       </View>
-      <View style={{ height: 1, backgroundColor: colors.border, opacity: 0.8 }} />
+      <View style={{ height: 1, backgroundColor: "#D9272E", opacity: 0.9 }} />
       <View className="flex-1 flex-row" style={{ gap }}>
         <View className="flex-1 justify-center">
           <ShortcutGrid slots={slots} apps={apps} onOpen={onOpenSlot} onHold={onHoldSlot} box={tileSize} gap={tileGap} labelSize={labelSize} rectangular />
         </View>
-        <View className="border-hairline border-border bg-card" style={[{ width: Math.max(s.px(300), width * 0.29), borderRadius: s.px(22), padding: inset, justifyContent: "space-between", overflow: "hidden" }, cardStyle]}>
+        <View className="border-hairline border-border bg-card" style={[{ width: Math.max(s.px(300), width * 0.29), borderRadius: s.px(12), padding: inset, borderColor: "#D9272E", justifyContent: "space-between", overflow: "hidden" }, cardStyle]}>
           <View className="flex-row items-center justify-between">
             <Text className="text-muted-foreground" style={{ fontSize: s.type(15, 9), letterSpacing: 1.2 }}>REPRODUZINDO AGORA</Text>
-            <Icon name="waveform" size={s.type(22, 13)} color={colors.primary} />
+            <Icon name="waveform" size={s.type(22, 13)} color="#D9272E" />
           </View>
           <Pressable className="flex-1 justify-center active:opacity-70" accessibilityRole="button" accessibilityLabel="Abrir reprodutor de música" onPress={() => { tick(); onPlayer(); }}>
             <View className="items-center justify-center self-center overflow-hidden bg-secondary" style={{ width: cover, height: cover, borderRadius: s.px(12), borderWidth: 1, borderColor: colors.border }}>
@@ -79,8 +79,8 @@ export const HomeMyLink = memo(function HomeMyLink({
           <Progress frozen={staticPreview} />
           <View className="flex-row items-center justify-between">
             {control("backward.end.fill", "Faixa anterior", music.back, idle)}
-            <Pressable className="items-center justify-center bg-primary active:opacity-80" style={{ width: s.tap(76), height: s.tap(76), borderRadius: s.tap(76) / 2 }} accessibilityRole="button" accessibilityLabel={player.playing ? "Pausar" : "Tocar"} onPress={onPlay}>
-              <Icon name={player.playing ? "pause.fill" : "play.fill"} size={s.type(38, 21)} color={colors.primaryForeground} />
+            <Pressable className="items-center justify-center bg-primary active:opacity-80" style={{ width: s.tap(76), height: s.tap(76), borderRadius: s.px(12), borderWidth: 1, borderColor: "#D9272E" }} accessibilityRole="button" accessibilityLabel={player.playing ? "Pausar" : "Tocar"} onPress={onPlay}>
+              <Icon name={player.playing ? "pause.fill" : "play.fill"} size={s.type(38, 21)} color="#FFFFFF" />
             </Pressable>
             {control("forward.end.fill", "Próxima faixa", music.skip, idle)}
           </View>
@@ -94,7 +94,7 @@ export const HomeMyLink = memo(function HomeMyLink({
       <View className="flex-row items-center justify-between" style={{ minHeight: s.px(48), borderTopWidth: 1, borderTopColor: colors.border, paddingHorizontal: s.px(8) }}>
         <View className="flex-row items-center" style={{ gap: s.px(10) }}>
           <Icon name="car.side" size={s.type(22, 13)} color={colors.mutedForeground} />
-          <Text className="text-muted-foreground" style={{ fontSize: s.type(14, 9), letterSpacing: 0.8 }}>CENTRAL DE COMANDO</Text>
+          <Text className="text-muted-foreground" style={{ fontSize: s.type(14, 9), letterSpacing: 0.8 }}>MYLINK · CENTRAL DE COMANDO</Text>
         </View>
         <View className="flex-row items-center" style={{ gap: s.px(10) }}>
           {control("minus", "Diminuir volume", () => music.changeVolume(-1), volume === 0)}
