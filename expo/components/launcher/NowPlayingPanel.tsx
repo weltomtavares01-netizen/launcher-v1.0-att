@@ -32,7 +32,7 @@ export function NowPlayingPanel({ music, onBack }: { music: Music; onBack: () =>
   return (
     <Panel title="Música" onBack={onBack}>
       <View className="flex-1 flex-row" style={{ gap: s.px(14), minHeight: 0 }}>
-        <View className="flex-1 bg-card border-hairline border-border overflow-hidden" style={{ flex: 0.94, minWidth: 0, borderRadius: s.px(26) }}>
+        <View className="flex-1 bg-card border-hairline border-border overflow-hidden" style={{ flex: 0.98, minWidth: 0, borderRadius: s.px(28) }}>
           <View className="flex-row items-center justify-between" style={{ paddingHorizontal: s.px(20), paddingTop: s.px(15), paddingBottom: s.px(8) }}>
             <View style={{ gap: 2 }}>
               <Text className="font-bold text-foreground" style={{ fontSize: s.type(23, 13), letterSpacing: 1 }}>REPRODUTOR</Text>
@@ -42,9 +42,9 @@ export function NowPlayingPanel({ music, onBack }: { music: Music; onBack: () =>
           </View>
 
           {track ? (
-            <View className="flex-1 justify-between" style={{ paddingHorizontal: s.px(20), paddingBottom: s.px(15), minHeight: 0 }}>
+            <View className="flex-1 justify-between" style={{ paddingHorizontal: s.px(22), paddingBottom: s.px(17), minHeight: 0 }}>
               <View className="flex-1 items-center justify-center" style={{ minHeight: 0, gap: s.px(10) }}>
-                <View className="items-center justify-center bg-secondary border-hairline border-border overflow-hidden" style={{ width: "64%", maxWidth: 300, aspectRatio: 1, maxHeight: "58%", borderRadius: s.px(24), elevation: 7 }}>
+                <View className="items-center justify-center bg-secondary border-hairline border-border overflow-hidden" style={{ width: "78%", maxWidth: 390, aspectRatio: 1, maxHeight: "68%", borderRadius: s.px(28), elevation: 9 }}>
                   {art ? <Image source={{ uri: art }} contentFit="cover" style={{ width: "100%", height: "100%" }} onError={() => setBrokenCover(art)} /> : (
                     <View className="flex-1 items-center justify-center" style={{ width: "100%", height: "100%", backgroundColor: colors.secondary }}>
                       <Icon name="waveform" size={s.px(76)} color={colors.primary} />
@@ -89,7 +89,7 @@ export function NowPlayingPanel({ music, onBack }: { music: Music; onBack: () =>
           )}
         </View>
 
-        <View style={{ flex: 1.06, minWidth: 0 }}>
+        <View style={{ flex: 1.22, minWidth: 0 }}>
           <MusicPanel music={music} initialTab="pastas" onBack={() => {}} onSettings={() => {}} onPlayer={() => {}} embedded />
         </View>
       </View>
