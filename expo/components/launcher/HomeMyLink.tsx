@@ -52,7 +52,7 @@ export const HomeMyLink = memo(function HomeMyLink({
         <View className="flex-row items-center" style={{ gap: s.px(22) }}>
           {offerDefault ? <Pressable className="justify-center active:opacity-60" style={{ minHeight: 44 }} accessibilityRole="button" onPress={onSetDefault}><Text className="font-medium text-primary" style={{ fontSize: s.type(17, 10) }}>Definir como tela inicial</Text></Pressable> : null}
           <View className="flex-row items-center" style={{ gap: s.px(12) }}>
-            <Icon name="bluetooth" size={s.type(22, 13)} color={colors.mutedForeground} />
+            <Icon name="antenna.radiowaves.left.and.right" size={s.type(22, 13)} color={colors.mutedForeground} />
             <Icon name="wifi" size={s.type(22, 13)} color={colors.mutedForeground} />
           </View>
           <ModeButton light={light} size={58} onPress={() => { tick(); onToggleMode(); }} />
