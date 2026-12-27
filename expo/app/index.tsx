@@ -395,8 +395,29 @@ export default function Painel() {
   }), [W, H, window.width, window.height, turned, side, pad.top, pad.bottom, topPad, px]);
   const homeForLayout = (layout: LayoutId) => layout === "vertice" ? HomeVertex : layout === "console" ? HomeConsole : layout === "painel" ? HomeDash : layout === "minimo" ? HomeMinimal : HomeClassic;
   const Home = homeForLayout(look.layout);
-  // HOME, its wallpaper and widgets are mounted only while the launcher is actually visible.
-  const homeVisible = isForeground && !panel && !opening;
+  // The home screen is drawn under the opening, a moment after the mark has lit up, so it is already there when
+  // the opening lifts instead of starting to be drawn then.
+  const openingShown = opening ? lookReady && opening.awake : false;
+  const openingRun = opening?.run;
+  const [warm, setWarm] = useState(false);
+  useEffect(() => {
+    if (!openingShown) return setWarm(false);
+    const timer = setTimeout(() => setWarm(true), 400);
+    return () => clearTimeout(timer);
+  }, [openingShown, openingRun]);
+  // Behind another app the home screen and its pictures are let go. Under a panel it stays as it is, only not
+  // drawn, so closing the panel shows it at once; under Personalização it is let go too, since every choice made
+  // there would draw it again unseen.
+  const homeVisible = isForeground && (!opening || warm) && panel?.kind !== "personalize";
+  const homeHidden = panel !== null;
+  // The wallpaper of the other mode is opened once the home screen has been showing for a moment.
+  const homeShowing = homeVisible && !opening;
+  const [spare, setSpare] = useState(false);
+  useEffect(() => {
+    if (!homeShowing) return setSpare(false);
+    const timer = setTimeout(() => setSpare(true), 1500);
+    return () => clearTimeout(timer);
+  }, [homeShowing]);
   // A cover that cannot be opened gives way to the note.
   const [brokenCover, setBrokenCover] = useState<string | null>(null);
   const art = music.cover && music.cover !== brokenCover ? music.cover : null;
@@ -429,17 +450,27 @@ export default function Painel() {
       >
         {/* Stretched to the panel, never cropped: the whole wallpaper shows on the 16:9 head unit and on wider phones alike.
             A photo comes in any shape, so it fills the panel and loses its edges instead of being distorted. */}
+        <View style={[StyleSheet.absoluteFill, { display: homeHidden ? "none" : "flex" }]} pointerEvents="none">
         {homeVisible && photo ? <Image source={wallpaper} contentFit="cover" cachePolicy="memory-disk" transition={0} style={StyleSheet.absoluteFill} accessible={false} /> : undefined}
-        {/* Decode only the active wallpaper. The alternate day/night version is loaded when selected,
-            avoiding a second full-screen decoded image sitting in memory and being composited underneath. */}
+        {/* Both pictures of the theme, by night and by day, each in its own view: the mode button only shows the
+            other one, already opened, instead of opening it while the colors have changed and the old picture
+            still shows. The one not in use comes a moment after the home screen, so the start does not wait for it. */}
         {homeVisible && !photo && wallpaper ? (
-          <Image source={wallpaper} contentFit="fill" style={StyleSheet.absoluteFill} cachePolicy="memory-disk" transition={0} accessible={false} />
+          <>
+            {(!light || spare) && WALLPAPERS[theme.id] ? (
+              <Image key="escuro" source={WALLPAPERS[theme.id]} contentFit="fill" style={[StyleSheet.absoluteFill, { opacity: light ? 0 : 1 }]} cachePolicy="memory-disk" transition={0} accessible={false} />
+            ) : undefined}
+            {(light || spare) && WALLPAPERS_LIGHT[theme.id] ? (
+              <Image key="claro" source={WALLPAPERS_LIGHT[theme.id]} contentFit="fill" style={[StyleSheet.absoluteFill, { opacity: light ? 1 : 0 }]} cachePolicy="memory-disk" transition={0} accessible={false} />
+            ) : undefined}
+          </>
         ) : undefined}
         {/* Dims the wallpaper so the clock, the date and the labels stay readable at a glance; a photo can be bright, so it is dimmed more. */}
         {homeVisible && wallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: photo ? withAlpha(colors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(colors.background, 0.2) }]} /> : undefined}
+        </View>
         {homeVisible ? (
           <Home
-            hidden={false}
+            hidden={homeHidden}
             width={W}
             time={`${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`}
             date={`${WEEKDAYS[now.getDay()]}, ${now.getDate()} de ${MONTHS[now.getMonth()]}`}

@@ -1,11 +1,11 @@
 import { Asset } from "expo-asset";
 import { Image } from "expo-image";
-import { memo, useEffect, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions, type ViewStyle } from "react-native";
 
 import { startErrand } from "@/lib/away";
 import { BRANDS } from "@/lib/brands";
-import { brandOf, cleanVehicle, DEFAULT_PERSONALIZATION, type LayoutId, LAYOUTS, type Personalization, showsPhoto, THEMES, VEHICLE_MAX } from "@/lib/personalization";
+import { brandOf, cleanVehicle, DEFAULT_PERSONALIZATION, type LayoutId, LAYOUTS, type Personalization, showsPhoto, type ThemeId, THEMES, VEHICLE_MAX } from "@/lib/personalization";
 import { photoAvailable, pickPhoto } from "@/lib/photo";
 import { useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -18,6 +18,9 @@ import type { InstalledApp } from "@/lib/launcher";
 import type { Slot } from "@/lib/shortcuts";
 import { WALLPAPER_THUMBS, WALLPAPER_THUMBS_LIGHT } from "./wallpapers";
 
+
+/** How long the gallery arrows rest before the choice is made. */
+const SETTLE_MS = 220;
 
 /** The maker's mark and the vehicle's name at the foot of the home screen, and the theme with its wallpaper. */
 export const PersonalizationPanel = memo(function PersonalizationPanel({
@@ -60,8 +63,41 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   // A prévia reaproveita o layout real da HOME com dados congelados e sem interação.
   const [gallery, setGallery] = useState<"layout" | "wallpaper" | "photo" | null>(section === "home" ? "layout" : null);
   const [galleryColumnWidth, setGalleryColumnWidth] = useState(0);
-  const currentLayoutIndex = Math.max(0, LAYOUTS.findIndex((item) => item.id === value.layout));
-  const currentWallpaperIndex = Math.max(0, THEMES.findIndex((item) => item.id === value.theme));
+  // Going through the galleries moves only the small picture and its name at once. The choice itself, which recolors
+  // the whole screen and draws the preview again, is made once the arrows rest: five quick touches cost one drawing
+  // on the head unit, not five.
+  const [browsing, setBrowsing] = useState<{ theme?: ThemeId; layout?: LayoutId } | null>(null);
+  const browsingRef = useRef(browsing);
+  browsingRef.current = browsing;
+  const latest = useRef({ value, onChange });
+  latest.current = { value, onChange };
+  const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Makes the choice being browsed, if any, and returns what is now chosen. */
+  const commitBrowsing = () => {
+    if (settle.current) clearTimeout(settle.current);
+    settle.current = null;
+    const picked = browsingRef.current;
+    const current = latest.current.value;
+    if (!picked) return current;
+    const next = { ...current, ...(picked.layout ? { layout: picked.layout } : undefined), ...(picked.theme ? { theme: picked.theme, photoOn: false } : undefined) };
+    browsingRef.current = null;
+    setBrowsing(null);
+    latest.current.onChange(next);
+    return next;
+  };
+  const browse = (step: { theme?: ThemeId; layout?: LayoutId }) => {
+    const picked = { ...browsingRef.current, ...step };
+    browsingRef.current = picked;
+    setBrowsing(picked);
+    if (settle.current) clearTimeout(settle.current);
+    settle.current = setTimeout(commitBrowsing, SETTLE_MS);
+  };
+  // Leaving the screen keeps what was last shown.
+  useEffect(() => () => void commitBrowsing(), []);
+  const shownLayout = browsing?.layout ?? value.layout;
+  const shownTheme = browsing?.theme ?? value.theme;
+  const currentLayoutIndex = Math.max(0, LAYOUTS.findIndex((item) => item.id === shownLayout));
+  const currentWallpaperIndex = Math.max(0, THEMES.findIndex((item) => item.id === shownTheme));
   // Warm the eight small bundled thumbnails once when the wallpaper gallery opens.
   // This keeps taps local and avoids decoding a full-resolution wallpaper on low-RAM head units.
   useEffect(() => {
@@ -93,24 +129,21 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   );
   const changeLayout = (nextIndex: number) => {
     const item = LAYOUTS[nextIndex];
-    if (item) {
-      onChange({ ...value, layout: item.id });
-    }
+    if (item) browse({ layout: item.id });
   };
   const changeWallpaper = (nextIndex: number) => {
     const item = THEMES[nextIndex];
-    if (item) {
-      onChange({ ...value, theme: item.id, photoOn: false });
-    }
+    if (item) browse({ theme: item.id });
   };
 
   const choosePhoto = async () => {
     // The picker is one of the system's own screens: the launcher comes back here, not to the start.
     startErrand();
+    const chosen = commitBrowsing();
     const picked = await pickPhoto();
     setPhotoFailed(picked === "failed");
     if (picked && picked !== "failed") {
-      onChange({ ...value, photo: picked.uri, photoOn: true });
+      onChange({ ...chosen, photo: picked.uri, photoOn: true });
       setGallery("photo");
     }
   };
@@ -283,14 +316,14 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
                     <Text accessible={false} style={{ color: colors.foreground, fontSize: s.px(34), lineHeight: s.px(38), fontWeight: "700", includeFontPadding: false }}>‹</Text>
                   </Pressable>
                   <View style={{ flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center" }}>
-                    <View style={{ width: "100%", maxWidth: Math.max(s.px(64), Math.min(s.px(240), galleryColumnWidth > 0 ? galleryColumnWidth - s.px(92) : viewport.width * 0.18)), aspectRatio: 16 / 9, maxHeight: s.px(150), borderRadius: s.px(10), overflow: "hidden", borderWidth: 2, borderColor: !photoOn ? colors.primary : colors.border, backgroundColor: colors.background }}>
+                    <View style={{ width: "100%", maxWidth: Math.max(s.px(64), Math.min(s.px(240), galleryColumnWidth > 0 ? galleryColumnWidth - s.px(92) : viewport.width * 0.18)), aspectRatio: 16 / 9, maxHeight: s.px(150), borderRadius: s.px(10), overflow: "hidden", borderWidth: 2, borderColor: !photoOn || browsing?.theme ? colors.primary : colors.border, backgroundColor: colors.background }}>
                       {(value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[THEMES[currentWallpaperIndex].id]
                         ? <Image key={THEMES[currentWallpaperIndex].id} source={(value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[THEMES[currentWallpaperIndex].id]} contentFit="cover" transition={0} cachePolicy="memory-disk" priority="low" recyclingKey={THEMES[currentWallpaperIndex].id} style={{ width: "100%", height: "100%" }} />
                         : null}
                     </View>
                     <Text className="font-semibold text-foreground" numberOfLines={1} style={{ fontSize: s.type(15, 10), marginTop: s.px(7) }}>{THEMES[currentWallpaperIndex].name}</Text>
                     {value.photo ? (
-                      <Pressable onPress={() => onChange({ ...value, photoOn: true })} style={{ marginTop: s.px(4), paddingHorizontal: s.px(8), paddingVertical: s.px(3), borderRadius: s.px(8), backgroundColor: photoOn ? colors.primary : colors.secondary }}>
+                      <Pressable onPress={() => onChange({ ...commitBrowsing(), photoOn: true })} style={{ marginTop: s.px(4), paddingHorizontal: s.px(8), paddingVertical: s.px(3), borderRadius: s.px(8), backgroundColor: photoOn ? colors.primary : colors.secondary }}>
                         <Text style={{ fontSize: s.type(10, 8), color: photoOn ? colors.background : colors.foreground }}>Usar minha foto</Text>
                       </Pressable>
                     ) : null}
@@ -315,7 +348,7 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
             </View>
           </View>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "flex-end", paddingTop: s.px(4) }}>
-            <TextButton label="Concluir personalização" primary onPress={onBack} />
+            <TextButton label="Concluir personalização" primary onPress={() => { commitBrowsing(); onBack(); }} />
           </View>
         </View>
       </Modal>
