@@ -13,7 +13,6 @@ import { HomeMyLink } from "@/components/launcher/HomeMyLink";
 import { HomeDash } from "@/components/launcher/HomeDash";
 import { HomeConsole } from "@/components/launcher/HomeConsole";
 import { HomeMinimal } from "@/components/launcher/HomeMinimal";
-import { HomeMyLink } from "@/components/launcher/HomeMyLink";
 import { HomeVertex } from "@/components/launcher/HomeVertex";
 import { MusicPanel, type MusicTab } from "@/components/launcher/MusicPanel";
 import { NowPlayingPanel } from "@/components/launcher/NowPlayingPanel";
