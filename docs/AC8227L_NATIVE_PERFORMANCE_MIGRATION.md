@@ -61,10 +61,10 @@ Compare the same release build on the WJ_01 unit: cold start, return from anothe
 - Performance claims are based on measurements on the WJ_01 hardware, not only emulator or CI results.
 
 
-## Implemented first native HOME slice
+## Implemented native HOME slice
 
-- The Classic layout now renders its clock and date in a single Android custom View using Canvas and cached Paint/Typeface instances.
-- Time/date and theme colors are passed as view props; the view redraws only when a displayed value changes.
-- The React Native Text implementation remains as a fallback for web, Expo Go, and builds without the local native module.
-- The first slice intentionally leaves the player, shortcut grid, volume controls, and all panels on their existing implementation. They will move only after each native surface preserves the current callbacks and state behavior.
-- CI now generates the Android project and compiles Kotlin, in addition to the existing JS/typecheck/lint/tests. This catches native source and autolinking failures, but does not replace installation and performance testing on the WJ_01.
+- All five HOME layouts (Classic, Dash, Console, Minimal and Vertex) now render their clock/date through the shared Android custom View when the local native module is present.
+- The native view draws text with Canvas and reuses Paint/Typeface objects. It supports vertical and horizontal clock/date arrangements, alignment, weight and theme colors.
+- React Native keeps a visual fallback for web, Expo Go and builds without the local native module. Existing time/date state remains owned by the app, so no timer or clock state was duplicated in Kotlin.
+- The player, shortcut grid, volume controls, vehicle mark and panels remain on their existing React Native components. They are not being replaced until their existing actions and accessibility behavior can be preserved by the native surface.
+- CI now generates the Android project and compiles Kotlin, in addition to JS export, typecheck, lint and tests. This catches native source and autolinking failures, but does not replace installation and performance testing on the WJ_01.
