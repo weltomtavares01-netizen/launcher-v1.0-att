@@ -30,6 +30,7 @@ class NativeClockView(
   private var date = ""
   private var clockSize = 128f
   private var dateSize = 30f
+  private var alignment = Paint.Align.LEFT
 
   init {
     setWillNotDraw(false)
@@ -74,6 +75,35 @@ class NativeClockView(
     }
   }
 
+  fun setClockWeight(value: String) {
+    val style = when (value) {
+      "normal" -> Typeface.NORMAL
+      "medium" -> Typeface.create("sans-serif-medium", Typeface.NORMAL).style
+      "semibold" -> Typeface.create("sans-serif", Typeface.BOLD).style
+      else -> Typeface.NORMAL
+    }
+    val family = if (value == "thin") "sans-serif-thin" else "sans-serif"
+    val typeface = Typeface.create(family, style)
+    if (clockPaint.typeface != typeface) {
+      clockPaint.typeface = typeface
+      invalidate()
+    }
+  }
+
+  fun setAlignment(value: String) {
+    val next = when (value) {
+      "center" -> Paint.Align.CENTER
+      "right" -> Paint.Align.RIGHT
+      else -> Paint.Align.LEFT
+    }
+    if (alignment != next) {
+      alignment = next
+      clockPaint.textAlign = next
+      datePaint.textAlign = next
+      invalidate()
+    }
+  }
+
   fun setDateColor(value: String) {
     val color = runCatching { Color.parseColor(value) }.getOrDefault(Color.LTGRAY)
     if (datePaint.color != color) {
@@ -90,8 +120,13 @@ class NativeClockView(
 
     val clockBaseline = clockSize * 1.13f * density
     val dateBaseline = (clockSize * 1.13f + dateSize * 1.25f) * density
+    val x = when (alignment) {
+      Paint.Align.CENTER -> width / 2f
+      Paint.Align.RIGHT -> width.toFloat()
+      else -> 0f
+    }
 
-    canvas.drawText(time, 0f, clockBaseline, clockPaint)
-    canvas.drawText(date, 0f, dateBaseline, datePaint)
+    canvas.drawText(time, x, clockBaseline, clockPaint)
+    if (date.isNotEmpty()) canvas.drawText(date, x, dateBaseline, datePaint)
   }
 }
