@@ -5,6 +5,12 @@ on:
     paths:
       - "expo/**"
       - ".github/workflows/nexor-validation.yml"
+  push:
+    branches:
+      - "feature/ac8227l-native-performance"
+    paths:
+      - "expo/**"
+      - ".github/workflows/nexor-validation.yml"
   workflow_dispatch:
 
 concurrency:
