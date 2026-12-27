@@ -450,6 +450,7 @@ function LayoutSketch({ layout, width, selected }: { layout: LayoutId; width: nu
               {tile(2, 10)}
             </View>
           </View>
+        </>
       ) : layout === "vertice" ? (
         <View className="flex-1 flex-row" style={{ gap: 8 * u }}>
           <View className="flex-1 justify-between" style={{ paddingVertical: 5 * u }}>
