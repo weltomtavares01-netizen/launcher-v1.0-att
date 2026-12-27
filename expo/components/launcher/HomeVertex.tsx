@@ -3,6 +3,7 @@ import type { SFSymbol } from "expo-symbols";
 import { memo } from "react";
 import { Pressable, Text, View } from "react-native";
 
+import { NativeClock } from "./NativeClock";
 import { tick } from "@/lib/haptics";
 import { trackTitle } from "@/lib/media-files";
 import { VOLUME_MAX } from "@/lib/player-queue";
@@ -41,10 +42,18 @@ export const HomeVertex = memo(function HomeVertex({ hidden, staticPreview = fal
   return (
     <View className="flex-1" style={{ gap, display: hidden ? "none" : "flex" }}>
       <View className="flex-row items-center justify-between" style={{ minHeight: s.px(58) }}>
-        <View className="flex-row items-end" style={{ gap: s.px(22) }}>
-          <Text className="font-light text-foreground" accessibilityRole="header" style={{ fontSize: s.type(48, 25), lineHeight: s.type(48, 25) * 1.05, fontVariant: ["tabular-nums"], letterSpacing: -s.px(2) }}>{time}</Text>
-          <Text className="text-muted-foreground" numberOfLines={1} style={{ fontSize: s.type(22, 12), marginBottom: s.px(5) }}>{date}</Text>
-        </View>
+        <NativeClock
+          time={time}
+          date={date}
+          clockSize={s.type(48, 25)}
+          dateSize={s.type(22, 12)}
+          clockColor={colors.foreground}
+          dateColor={colors.mutedForeground}
+          orientation="horizontal"
+          horizontalGap={s.px(22)}
+          height={s.px(58)}
+          width={s.px(360)}
+        />
         <View className="flex-row items-center" style={{ gap: s.px(26) }}>
           {offerDefault ? <Pressable className="justify-center active:opacity-60" style={{ minHeight: 44 }} accessibilityRole="button" onPress={onSetDefault}><Text className="font-medium text-primary" style={{ fontSize: s.type(19, 11) }}>Definir como tela inicial</Text></Pressable> : undefined}
           <BrandMark brand={brand} vehicle={vehicle} />
