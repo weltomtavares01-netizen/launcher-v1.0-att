@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppsPanel } from "@/components/launcher/AppsPanel";
 import { HomeClassic } from "@/components/launcher/HomeClassic";
+import { HomeChevrolet } from "@/components/launcher/HomeChevrolet";
 import { HomeDash } from "@/components/launcher/HomeDash";
 import { HomeConsole } from "@/components/launcher/HomeConsole";
 import { HomeMinimal } from "@/components/launcher/HomeMinimal";
@@ -393,7 +394,7 @@ export default function Painel() {
       paddingBottom: pad.bottom + px(16),
     },
   }), [W, H, window.width, window.height, turned, side, pad.top, pad.bottom, topPad, px]);
-  const homeForLayout = (layout: LayoutId) => layout === "vertice" ? HomeVertex : layout === "console" ? HomeConsole : layout === "painel" ? HomeDash : layout === "minimo" ? HomeMinimal : HomeClassic;
+  const homeForLayout = (layout: LayoutId) => layout === "chevrolet" ? HomeChevrolet : layout === "vertice" ? HomeVertex : layout === "console" ? HomeConsole : layout === "painel" ? HomeDash : layout === "minimo" ? HomeMinimal : HomeClassic;
   const Home = homeForLayout(look.layout);
   // HOME, its wallpaper and widgets are mounted only while the launcher is actually visible.
   const homeVisible = isForeground && !panel && !opening;
