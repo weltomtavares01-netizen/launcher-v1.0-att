@@ -26,9 +26,9 @@ function MyLinkTiles({ slots, apps, onOpen, onHold }: MyLinkTilesProps) {
   const s = useScale();
   const colors = useThemeColors();
   return (
-    <View className="flex-1" style={{ gap: s.px(12) }}>
+    <View className="flex-1" style={{ gap: s.px(9) }}>
       {[0, 1, 2].map((row) => (
-        <View key={row} className="flex-1 flex-row" style={{ gap: s.px(12) }}>
+        <View key={row} className="flex-1 flex-row" style={{ gap: s.px(9) }}>
           {slots.slice(row * 3, row * 3 + 3).map((slot, column) => {
             const index = row * 3 + column;
             const appIcon = slot.kind === "app" ? apps.get(slot.packageName)?.icon : undefined;
@@ -37,7 +37,7 @@ function MyLinkTiles({ slots, apps, onOpen, onHold }: MyLinkTilesProps) {
               <Pressable
                 key={index}
                 className="flex-1 flex-row items-center bg-card active:opacity-65"
-                style={{ minWidth: 0, borderRadius: s.px(12), borderWidth: 1, borderColor: colors.border, overflow: "hidden", paddingHorizontal: s.px(12), gap: s.px(12) }}
+                style={{ minWidth: 0, borderRadius: s.px(12), borderWidth: 1, borderColor: colors.border, overflow: "hidden", paddingHorizontal: s.px(10), gap: s.px(9) }}
                 accessibilityRole="button"
                 accessibilityLabel={slotLabel(slot)}
                 accessibilityHint={index === 8 ? "Atalho Aplicativos fixo" : "Segure para substituir o aplicativo"}
@@ -45,9 +45,9 @@ function MyLinkTiles({ slots, apps, onOpen, onHold }: MyLinkTilesProps) {
                 onLongPress={() => onHold(slot, index)}
               >
                 <View style={{ width: s.px(4), alignSelf: "stretch", backgroundColor: "#D9272E" }} />
-                <View className="items-center justify-center bg-secondary" style={{ width: s.px(58), height: s.px(58), borderRadius: s.px(10), overflow: "hidden" }}>
+                <View className="items-center justify-center bg-secondary" style={{ width: s.px(50), height: s.px(50), borderRadius: s.px(10), overflow: "hidden" }}>
                   {appIcon ? (
-                    <Image source={{ uri: appIcon }} contentFit="contain" cachePolicy="memory-disk" transition={0} style={{ width: s.px(40), height: s.px(40) }} />
+                    <Image source={{ uri: appIcon }} contentFit="contain" cachePolicy="memory-disk" transition={0} style={{ width: s.px(36), height: s.px(36) }} />
                   ) : builtin ? (
                     <Icon name={builtin.icon} android={builtin.android} size={s.px(31)} color="#D9272E" />
                   ) : (
@@ -55,7 +55,7 @@ function MyLinkTiles({ slots, apps, onOpen, onHold }: MyLinkTilesProps) {
                   )}
                 </View>
                 <View className="flex-1" style={{ minWidth: 0, gap: s.px(3) }}>
-                  <Text className="font-semibold text-foreground" numberOfLines={1} style={{ fontSize: s.type(18, 10) }}>{slotLabel(slot)}</Text>
+                  <Text className="font-semibold text-foreground" numberOfLines={1} style={{ fontSize: s.type(17, 10) }}>{slotLabel(slot)}</Text>
                   <Text className="text-muted-foreground" numberOfLines={1} style={{ fontSize: s.type(12, 8) }}>{slot.kind === "empty" ? "Adicionar atalho" : slot.kind === "builtin" && slot.target ? "Aplicativo personalizado" : "Toque para abrir"}</Text>
                 </View>
                 <Icon name="chevron.right" size={s.type(18, 10)} color={colors.mutedForeground} />
@@ -77,10 +77,10 @@ export const HomeMyLink = memo(function HomeMyLink({
   const colors = useThemeColors();
   const { track, state: player, volume } = music;
   const idle = !track;
-  const gap = s.px(16);
-  const inset = s.px(20);
-  const cover = s.px(154);
-  const key = s.tap(64);
+  const gap = s.px(12);
+  const inset = s.px(14);
+  const cover = s.px(132);
+  const key = s.tap(54);
   const repeatLabel = player.repeat === "off" ? "Repetição desligada" : player.repeat === "all" ? "Repetir a fila" : "Repetir a faixa";
   const control = (name: SFSymbol, label: string, action: () => void, disabled = false) => (
     <Pressable className="items-center justify-center active:opacity-60" style={{ width: key, height: key, opacity: disabled ? 0.35 : 1 }} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={() => { tick(); action(); }}>
@@ -89,13 +89,13 @@ export const HomeMyLink = memo(function HomeMyLink({
   );
   return (
     <View className="flex-1" style={{ gap, display: hidden ? "none" : "flex" }}>
-      <View className="flex-row items-center justify-between" style={{ minHeight: s.px(82), paddingHorizontal: s.px(8) }}>
+      <View className="flex-row items-center justify-between" style={{ minHeight: s.px(72), paddingHorizontal: s.px(8) }}>
         <View className="flex-row items-center" style={{ gap: s.px(24) }}>
           <NativeClock time={time} date={date} clockSize={s.px(58)} dateSize={s.type(17, 10)} clockColor={colors.foreground} dateColor={colors.mutedForeground} orientation="horizontal" horizontalGap={s.px(16)} height={s.px(72)} />
           <View style={{ width: 1, height: s.px(42), backgroundColor: colors.border }} />
           <View style={{ gap: s.px(3) }}>
-            <Text className="font-semibold text-foreground" style={{ fontSize: s.type(20, 11), letterSpacing: 1.8, color: "#D9272E" }}>CHEVROLET MYLINK</Text>
-            <Text className="text-muted-foreground" style={{ fontSize: s.type(14, 9), letterSpacing: 0.7 }}>INFORMAÇÃO E ENTRETENIMENTO</Text>
+            <Text className="font-semibold text-foreground" style={{ fontSize: s.type(21, 12), letterSpacing: 1.8, color: colors.foreground }}>NEXOR</Text>
+            <Text className="text-muted-foreground" style={{ fontSize: s.type(13, 9), letterSpacing: 0.7 }}>CENTRAL MULTIMÍDIA</Text>
           </View>
         </View>
         <View className="flex-row items-center" style={{ gap: s.px(22) }}>
@@ -113,7 +113,7 @@ export const HomeMyLink = memo(function HomeMyLink({
         <View className="flex-1 justify-center">
           <MyLinkTiles slots={slots} apps={apps} onOpen={onOpenSlot} onHold={onHoldSlot} />
         </View>
-        <View className="border-hairline border-border bg-card" style={[{ width: Math.max(s.px(300), width * 0.29), borderRadius: s.px(12), padding: inset, borderColor: "#D9272E", justifyContent: "space-between", overflow: "hidden" }, cardStyle]}>
+        <View className="border-hairline border-border bg-card" style={[{ width: Math.min(width * 0.34, Math.max(s.px(260), width * 0.28)), borderRadius: s.px(12), padding: inset, borderColor: "#D9272E", justifyContent: "space-between", overflow: "hidden" }, cardStyle]}>
           <View className="flex-row items-center justify-between">
             <Text className="text-muted-foreground" style={{ fontSize: s.type(15, 9), letterSpacing: 1.2 }}>REPRODUZINDO AGORA</Text>
             <Icon name="waveform" size={s.type(22, 13)} color="#D9272E" />
@@ -140,10 +140,10 @@ export const HomeMyLink = memo(function HomeMyLink({
           </View>
         </View>
       </View>
-      <View className="flex-row items-center justify-between" style={{ minHeight: s.px(48), borderTopWidth: 1, borderTopColor: colors.border, paddingHorizontal: s.px(8) }}>
+      <View className="flex-row items-center justify-between" style={{ minHeight: s.px(42), borderTopWidth: 1, borderTopColor: colors.border, paddingHorizontal: s.px(8) }}>
         <View className="flex-row items-center" style={{ gap: s.px(10) }}>
           <Icon name="car.side" size={s.type(22, 13)} color={colors.mutedForeground} />
-          <Text className="text-muted-foreground" style={{ fontSize: s.type(14, 9), letterSpacing: 0.8 }}>MYLINK · CENTRAL DE COMANDO</Text>
+          <Text className="text-muted-foreground" style={{ fontSize: s.type(14, 9), letterSpacing: 0.8 }}>NEXOR · CENTRAL MULTIMÍDIA</Text>
         </View>
         <View className="flex-row items-center" style={{ gap: s.px(10) }}>
           {control("minus", "Diminuir volume", () => music.changeVolume(-1), volume === 0)}
