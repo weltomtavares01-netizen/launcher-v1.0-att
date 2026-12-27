@@ -68,3 +68,7 @@ Compare the same release build on the WJ_01 unit: cold start, return from anothe
 - React Native keeps a visual fallback for web, Expo Go and builds without the local native module. Existing time/date state remains owned by the app, so no timer or clock state was duplicated in Kotlin.
 - The player, shortcut grid, volume controls, vehicle mark and panels remain on their existing React Native components. They are not being replaced until their existing actions and accessibility behavior can be preserved by the native surface.
 - CI now generates the Android project and compiles Kotlin, in addition to JS export, typecheck, lint and tests. This catches native source and autolinking failures, but does not replace installation and performance testing on the WJ_01.
+
+## Layout MyLink
+
+Foi adicionado o layout opcional `MyLink`, inspirado na organização visual das centrais Chevrolet MyLink, sem reutilizar serviços proprietários da central. Ele mantém os atalhos configuráveis, player integrado, controles de volume, relógio, tema claro/escuro e pré-visualização na galeria. O layout Chevrolet anterior permanece disponível separadamente.
