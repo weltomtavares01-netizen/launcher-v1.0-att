@@ -78,14 +78,12 @@ class NativeClockView(
   }
 
   fun setClockWeight(value: String) {
-    val style = when (value) {
-      "normal" -> Typeface.NORMAL
-      "medium" -> Typeface.create("sans-serif-medium", Typeface.NORMAL).style
-      "semibold" -> Typeface.create("sans-serif", Typeface.BOLD).style
-      else -> Typeface.NORMAL
+    val typeface = when (value) {
+      "thin" -> Typeface.create("sans-serif-thin", Typeface.NORMAL)
+      "medium", "semibold" -> Typeface.create("sans-serif-medium", Typeface.NORMAL)
+      "normal" -> Typeface.create("sans-serif", Typeface.NORMAL)
+      else -> Typeface.create("sans-serif-thin", Typeface.NORMAL)
     }
-    val family = if (value == "thin") "sans-serif-thin" else "sans-serif"
-    val typeface = Typeface.create(family, style)
     if (clockPaint.typeface != typeface) {
       clockPaint.typeface = typeface
       invalidate()
@@ -134,7 +132,7 @@ class NativeClockView(
     clockPaint.textSize = clockSize * density
     datePaint.textSize = dateSize * density
 
-    val clockBaseline = clockSize * 1.13f * density
+    val clockBaseline = clockSize * (if (orientation == "horizontal") 0.95f else 1.13f) * density
     val dateBaseline = if (orientation == "horizontal") clockBaseline else (clockSize * 1.13f + dateSize * 1.25f) * density
     val x = when (alignment) {
       Paint.Align.CENTER -> width / 2f
