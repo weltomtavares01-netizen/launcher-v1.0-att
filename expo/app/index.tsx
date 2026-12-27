@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppsPanel } from "@/components/launcher/AppsPanel";
 import { HomeClassic } from "@/components/launcher/HomeClassic";
 import { HomeChevrolet } from "@/components/launcher/HomeChevrolet";
+import { HomeMyLink } from "@/components/launcher/HomeMyLink";
 import { HomeDash } from "@/components/launcher/HomeDash";
 import { HomeConsole } from "@/components/launcher/HomeConsole";
 import { HomeMinimal } from "@/components/launcher/HomeMinimal";
