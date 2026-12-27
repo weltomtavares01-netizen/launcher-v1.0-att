@@ -49,8 +49,8 @@ test("every theme has its own colors, and an unknown theme falls back to the fir
   expect(withAlpha("#0b121c", 0.5)).toBe("#0b121c80");
 });
 
-test("all five home layouts are kept, with classic as the default and the chosen one restored after a restart", () => {
-  expect(LAYOUTS.map((layout) => layout.id)).toEqual(["classico", "console", "minimo", "painel", "vertice"]);
+test("all seven home layouts are kept, with classic as the default and the chosen one restored after a restart", () => {
+  expect(LAYOUTS.map((layout) => layout.id)).toEqual(["classico", "console", "minimo", "painel", "vertice", "chevrolet", "mylink"]);
   expect(DEFAULT_PERSONALIZATION.layout).toBe("classico");
   // Saved before the second layout existed.
   expect(restorePersonalization({ brand: "fiat", vehicle: "UNO", theme: "preto" }).layout).toBe("classico");
@@ -58,6 +58,8 @@ test("all five home layouts are kept, with classic as the default and the chosen
   expect(restorePersonalization({ layout: "minimo" }).layout).toBe("minimo");
   expect(restorePersonalization({ layout: "painel" }).layout).toBe("painel");
   expect(restorePersonalization({ layout: "vertice" }).layout).toBe("vertice");
+  expect(restorePersonalization({ layout: "chevrolet" }).layout).toBe("chevrolet");
+  expect(restorePersonalization({ layout: "mylink" }).layout).toBe("mylink");
   expect(restorePersonalization({ layout: "outro" }).layout).toBe("classico");
 });
 

@@ -3,6 +3,7 @@ import type { SFSymbol } from "expo-symbols";
 import { memo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
+import { NativeClock } from "./NativeClock";
 import { tick } from "@/lib/haptics";
 import { trackTitle } from "@/lib/media-files";
 import { VOLUME_MAX } from "@/lib/player-queue";
@@ -62,18 +63,17 @@ export const HomeConsole = memo(function HomeConsole({ hidden, staticPreview = f
     <View className="flex-1" style={{ gap: s.px(20), display: hidden ? "none" : "flex" }}>
       {/* Clock and date on one baseline, the maker's mark across from them */}
       <View className="flex-row items-center justify-between" style={{ gap: s.px(32) }}>
-        <View className="flex-1 flex-row items-baseline" style={{ gap: s.px(28) }}>
-          <Text
-            className="text-foreground"
-            accessibilityRole="header"
-            style={{ fontSize: s.px(88), lineHeight: s.px(104), fontWeight: "200", letterSpacing: -s.px(2), fontVariant: ["tabular-nums"] }}
-          >
-            {time}
-          </Text>
-          <Text className="flex-1 text-muted-foreground" numberOfLines={1} style={{ fontSize: s.type(28, 13), lineHeight: s.type(28, 13) * 1.3 }}>
-            {date}
-          </Text>
-        </View>
+        <NativeClock
+          time={time}
+          date={date}
+          clockSize={s.px(88)}
+          dateSize={s.type(28, 13)}
+          clockColor={colors.foreground}
+          dateColor={colors.mutedForeground}
+          orientation="horizontal"
+          horizontalGap={s.px(28)}
+          height={s.px(104)}
+        />
         {offerDefault ? (
           <Pressable className="justify-center active:opacity-60" style={{ minHeight: s.tap(44), minWidth: s.tap(44) }} accessibilityRole="button" onPress={onSetDefault}>
             <Text className="font-medium text-primary" numberOfLines={1} style={{ fontSize: s.type(22, 12) }}>

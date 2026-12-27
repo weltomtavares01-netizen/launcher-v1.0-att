@@ -10,6 +10,8 @@ import type { Music } from "@/lib/use-music";
 import { useThemeColors } from "@/lib/theme";
 
 import { HomeClassic } from "./HomeClassic";
+import { HomeChevrolet } from "./HomeChevrolet";
+import { HomeMyLink } from "./HomeMyLink";
 import { HomeConsole } from "./HomeConsole";
 import { HomeDash } from "./HomeDash";
 import { HomeMinimal } from "./HomeMinimal";
@@ -79,6 +81,8 @@ function frozenDate() {
 }
 
 function homeForLayout(layout: LayoutId) {
+  if (layout === "mylink") return HomeMyLink;
+  if (layout === "chevrolet") return HomeChevrolet;
   if (layout === "vertice") return HomeVertex;
   if (layout === "console") return HomeConsole;
   if (layout === "painel") return HomeDash;

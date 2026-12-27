@@ -3,6 +3,7 @@ import type { SFSymbol } from "expo-symbols";
 import { memo } from "react";
 import { Pressable, Text, View } from "react-native";
 
+import { NativeClock } from "./NativeClock";
 import { tick } from "@/lib/haptics";
 import { trackTitle } from "@/lib/media-files";
 import { VOLUME_MAX } from "@/lib/player-queue";
@@ -67,14 +68,17 @@ export const HomeDash = memo(function HomeDash({ hidden, staticPreview = false, 
         className="items-center justify-between border-hairline border-border bg-card"
         style={[{ width: dockW, borderRadius: radius, paddingVertical: px(20) }, cardStyle]}
       >
-        <Text
-          className="font-semibold text-foreground"
-          accessibilityRole="header"
-          numberOfLines={1}
-          style={{ fontSize: type(34, 15), lineHeight: type(34, 15) * 1.25, fontVariant: ["tabular-nums"] }}
-        >
-          {time}
-        </Text>
+        <NativeClock
+          time={time}
+          date=""
+          clockSize={type(34, 15)}
+          dateSize={0}
+          clockColor={colors.foreground}
+          dateColor={colors.mutedForeground}
+          clockWeight="semibold"
+          alignment="center"
+          height={type(43, 19)}
+        />
         <ModeButton light={light} onPress={command(onToggleMode)} size={72} />
         <View className="items-center">
           <Pressable

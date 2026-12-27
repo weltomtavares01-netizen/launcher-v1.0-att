@@ -149,6 +149,8 @@ export const LAYOUTS = [
   { id: "minimo", name: "Minimalista", note: "Relógio grande, música em uma linha, atalhos em barra" },
   { id: "painel", name: "Painel", note: "Barra lateral, atalhos em blocos, estilo CarPlay" },
   { id: "vertice", name: "Vértice", note: "Atalhos em destaque e central de música vertical" },
+  { id: "chevrolet", name: "Chevrolet", note: "Painel automotivo com atalhos em grade e player lateral" },
+  { id: "mylink", name: "MyLink", note: "Interface Chevrolet com blocos de acesso, áudio e detalhes em vermelho" },
 ] as const;
 
 export type LayoutId = (typeof LAYOUTS)[number]["id"];
