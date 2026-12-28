@@ -1,5 +1,3 @@
-import { Asset } from "expo-asset";
-import { Image } from "expo-image";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions, type ViewStyle } from "react-native";
 
@@ -16,7 +14,7 @@ import { Icon, Panel, Pill, SectionTitle, TextButton } from "./ui";
 import { StaticHomePreview, type HomePreviewFrame } from "./StaticHomePreview";
 import type { InstalledApp } from "@/lib/launcher";
 import type { Slot } from "@/lib/shortcuts";
-import { WALLPAPER_THUMBS, WALLPAPER_THUMBS_LIGHT } from "./wallpapers";
+import { ProceduralWallpaper } from "./ProceduralWallpaper";
 
 
 /** How long the gallery arrows rest before the preview is drawn again: longer than the pause between two touches of
@@ -98,47 +96,21 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   const shownTheme = browsing?.theme ?? value.theme;
   const currentLayoutIndex = Math.max(0, LAYOUTS.findIndex((item) => item.id === shownLayout));
   const currentWallpaperIndex = Math.max(0, THEMES.findIndex((item) => item.id === shownTheme));
-  // Warm the eight small bundled thumbnails once when the wallpaper gallery opens.
-  // This keeps taps local and avoids decoding a full-resolution wallpaper on low-RAM head units.
-  useEffect(() => {
-    if (section !== "home") return;
-    let cancelled = false;
-    const sources = value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS;
-    const modules = THEMES
-      .map((theme) => sources[theme.id])
-      .filter((source): source is number => typeof source === "number");
-    if (modules.length === 0) return;
-    Asset.loadAsync(modules)
-      .then((assets) => {
-        if (cancelled) return;
-        const uris = assets
-          .map((asset) => asset.localUri ?? asset.uri)
-          .filter((uri): uri is string => Boolean(uri));
-        if (uris.length > 0) return Image.prefetch(uris, "memory-disk");
-        return undefined;
-      })
-      .catch(() => {});
-    return () => { cancelled = true; };
-  }, [section, value.mode]);
   // Use the small bundled thumbnail in the preview; the full-resolution wallpaper is only used on HOME.
   // A wallpaper being browsed shows behind the preview at once; its colors follow when the arrows rest.
   const previewPhoto = photoOn && !browsing?.theme;
-  const previewWallpaper = useMemo(
-    () => previewPhoto && value.photo
-      ? { uri: value.photo }
-      : (value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[shownTheme] ?? null,
-    [previewPhoto, value.photo, value.mode, shownTheme],
-  );
+  const previewThemeWallpaper = !previewPhoto && themeOf(shownTheme).wallpaper;
+  const hasPreviewWallpaper = previewPhoto || previewThemeWallpaper;
   const previewLayout = rested?.layout ?? value.layout;
   const previewColors = useMemo(
     () => colorsWithButtonColor(colorsOf(themeOf(rested?.theme ?? value.theme), value.mode), value.buttonColor),
     [rested?.theme, value.theme, value.mode, value.buttonColor],
   );
   // The same dimming and see-through card as the home screen, in the previewed theme's colors.
-  const previewOverlay = !previewWallpaper ? undefined : previewPhoto ? withAlpha(previewColors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(previewColors.background, 0.2);
+  const previewOverlay = !hasPreviewWallpaper ? undefined : previewPhoto ? withAlpha(previewColors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(previewColors.background, 0.2);
   const previewCard = useMemo<ViewStyle | undefined>(
-    () => (previewWallpaper ? { backgroundColor: withAlpha(previewColors.card, light ? 0.92 : 0.78) } : undefined),
-    [Boolean(previewWallpaper), previewColors, light],
+    () => (hasPreviewWallpaper ? { backgroundColor: withAlpha(previewColors.card, light ? 0.92 : 0.78) } : undefined),
+    [hasPreviewWallpaper, previewColors, light],
   );
   const changeLayout = (nextIndex: number) => {
     const item = LAYOUTS[nextIndex];
@@ -265,8 +237,9 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
               <View style={{ width: "100%", flex: 1, minWidth: 0, minHeight: 0, alignItems: "center", justifyContent: "center", backgroundColor: colors.background, borderRadius: s.px(10), padding: s.px(8), overflow: "hidden" }}>
                 <StaticHomePreview
                   layout={previewLayout}
-                  wallpaper={previewWallpaper}
-                  wallpaperFit={previewPhoto ? "cover" : "fill"}
+                  wallpaperTheme={previewThemeWallpaper ? shownTheme : null}
+                  photo={previewPhoto ? value.photo : null}
+                  mode={value.mode}
                   overlayColor={previewOverlay}
                   colors={previewColors}
                   frame={previewFrame}
@@ -330,10 +303,10 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
                     <Text accessible={false} style={{ color: colors.foreground, fontSize: s.px(34), lineHeight: s.px(38), fontWeight: "700", includeFontPadding: false }}>‹</Text>
                   </Pressable>
                   <View style={{ flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center" }}>
-                    <View style={{ width: "100%", maxWidth: Math.max(s.px(64), Math.min(s.px(240), galleryColumnWidth > 0 ? galleryColumnWidth - s.px(92) : viewport.width * 0.18)), aspectRatio: 16 / 9, maxHeight: s.px(150), borderRadius: s.px(10), overflow: "hidden", borderWidth: 2, borderColor: !photoOn || browsing?.theme ? colors.primary : colors.border, backgroundColor: colors.background }}>
-                      {(value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[THEMES[currentWallpaperIndex].id]
-                        ? <Image key={THEMES[currentWallpaperIndex].id} source={(value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[THEMES[currentWallpaperIndex].id]} contentFit="cover" transition={0} cachePolicy="memory-disk" priority="low" recyclingKey={THEMES[currentWallpaperIndex].id} style={{ width: "100%", height: "100%" }} />
-                        : null}
+                    <View style={{ width: "100%", maxWidth: Math.max(s.px(64), Math.min(s.px(240), galleryColumnWidth > 0 ? galleryColumnWidth - s.px(92) : viewport.width * 0.18)), aspectRatio: 16 / 9, maxHeight: s.px(150), borderRadius: s.px(10), overflow: "hidden", borderWidth: 2, borderColor: !photoOn || browsing?.theme ? colors.primary : colors.border, backgroundColor: colorsOf(themeOf(THEMES[currentWallpaperIndex].id), value.mode).background }}>
+                      {THEMES[currentWallpaperIndex].wallpaper
+                        ? <ProceduralWallpaper theme={THEMES[currentWallpaperIndex].id} mode={value.mode} />
+                        : <View style={{ flex: 1, backgroundColor: colorsOf(themeOf(THEMES[currentWallpaperIndex].id), value.mode).background }} />}
                     </View>
                     <Text className="font-semibold text-foreground" numberOfLines={1} style={{ fontSize: s.type(15, 10), marginTop: s.px(7) }}>{THEMES[currentWallpaperIndex].name}</Text>
                     {value.photo ? (
