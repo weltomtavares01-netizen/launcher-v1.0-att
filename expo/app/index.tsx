@@ -356,9 +356,9 @@ export default function Painel() {
   // During customization the single, live HOME instance is scaled into the left workspace.
   // This keeps its real player, shortcuts and state; no second preview tree is mounted.
   const editingHome = panel?.kind === "personalize";
-  // A true side-by-side workspace: render the one live HOME at the left pane's actual width.
+  // A true side-by-side workspace: render the one live HOME at 60% width and the editor at 40%.
   // No overlay and no transform that could shrink the HOME under the controls.
-  const homePaneW = W * 0.56;
+  const homePaneW = W * 0.60;
   const homeW = editingHome ? homePaneW : W * 0.94;
 
   // Fit component measurements to both actual window axes, with a 12% safety margin
