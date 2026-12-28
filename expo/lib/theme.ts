@@ -74,9 +74,9 @@ export function useAppColorScheme(): ColorScheme {
   return useColorScheme().colorScheme === "dark" ? "dark" : "light";
 }
 
-// Colors for one part of the screen only: the preview of a theme that has not been chosen yet.
+// Colors scoped to one part of the screen; pair each scope with its matching themeVarsOf values.
 const Scope = createContext<ThemeColors | null>(null);
-/** Everything inside reads `value` from `useThemeColors` instead of the chosen theme; pair it with `themeVarsOf`. */
+/** Everything inside reads `value` from `useThemeColors` instead of the global theme. */
 export const ThemeColorsScope = Scope.Provider;
 
 export function useThemeColors(): ThemeColors {
