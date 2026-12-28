@@ -14,14 +14,14 @@ import type { HomeProps } from "./home";
 import { Progress } from "./Progress";
 import { ShortcutGrid } from "./Shortcuts";
 import { useScale } from "./scale";
-import { Icon, ModeButton } from "./ui";
+import { HomeCustomizeButton, Icon, ModeButton } from "./ui";
 
 /**
  * The fourth home screen, arranged like a car's dashboard screen: a narrow dock down the left side with the clock,
  * the day and night button and the volume; the nine shortcuts as large blocks in the middle; the player in a card
  * on the right, under the date. The same parts as the other home screens, doing the same work.
  */
-export const HomeDash = memo(function HomeDash({ hidden, staticPreview = false, width, time, date, brand, vehicle, music, art, onBrokenCover, slots, apps, cardStyle, light, onToggleMode, offerDefault, onSetDefault, onPlay, onPlayer, onOpenSlot, onHoldSlot }: HomeProps) {
+export const HomeDash = memo(function HomeDash({ hidden, staticPreview = false, width, time, date, brand, vehicle, music, art, onBrokenCover, slots, apps, cardStyle, light, onToggleMode, onCustomize, offerDefault, onSetDefault, onPlay, onPlayer, onOpenSlot, onHoldSlot }: HomeProps) {
   const s = useScale();
   const colors = useThemeColors();
   const { px, type, tap, side } = s;
@@ -80,6 +80,7 @@ export const HomeDash = memo(function HomeDash({ hidden, staticPreview = false, 
           height={type(43, 19)}
         />
         <ModeButton light={light} onPress={command(onToggleMode)} size={72} />
+        <HomeCustomizeButton onPress={onCustomize} size={60} />
         <View className="items-center">
           <Pressable
             className="items-center justify-center active:opacity-60"
