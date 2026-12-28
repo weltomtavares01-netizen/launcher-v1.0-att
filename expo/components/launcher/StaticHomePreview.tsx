@@ -30,6 +30,7 @@ type Props = {
   wallpaperTheme: ThemeId | null;
   photo: string | null;
   mode: Mode;
+  wallpaperAccent: string;
   overlayColor?: string;
   /** The colors of the theme being previewed, which need not be the launcher's own yet. */
   colors: ThemeColors;
@@ -99,6 +100,7 @@ function StaticHomePreviewView({
   wallpaperTheme,
   photo,
   mode,
+  wallpaperAccent,
   overlayColor,
   colors,
   frame,
@@ -176,7 +178,7 @@ function StaticHomePreviewView({
           style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }}
           accessible={false}
         />
-      ) : wallpaperTheme ? <ProceduralWallpaper theme={wallpaperTheme} mode={mode} /> : null}
+      ) : wallpaperTheme ? <ProceduralWallpaper theme={wallpaperTheme} mode={mode} accentColor={wallpaperAccent} /> : null}
       {overlayColor ? (
         <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: overlayColor }} />
       ) : null}
