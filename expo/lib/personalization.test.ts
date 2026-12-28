@@ -55,7 +55,8 @@ test("home button colors are saved, restored and safely fall back to the theme a
   expect(restorePersonalization({ buttonColor: "neon" }).buttonColor).toBe("tema");
   const base = colorsOf(themeOf("colmeia"), "escuro");
   expect(colorsWithButtonColor(base, "tema")).toBe(base);
-  expect(colorsWithButtonColor(base, "azul")).toMatchObject({ primary: "#1769D2", primaryForeground: "#FFFFFF" });
+  expect(colorsWithButtonColor(base, "tema").customButtons).toBeUndefined();
+  expect(colorsWithButtonColor(base, "azul")).toMatchObject({ primary: "#1769D2", primaryForeground: "#FFFFFF", customButtons: true });
   expect(BUTTON_COLORS).toHaveLength(9);
 });
 
