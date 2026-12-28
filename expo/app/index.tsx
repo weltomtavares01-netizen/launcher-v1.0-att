@@ -3,7 +3,6 @@ import { Image } from "expo-image";
 import { setStatusBarHidden, StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, BackHandler, Platform, StyleSheet, useWindowDimensions, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppsPanel } from "@/components/launcher/AppsPanel";
 import { HomeClassic } from "@/components/launcher/HomeClassic";
@@ -64,7 +63,6 @@ type PanelState =
 
 export default function Painel() {
   const window = useWindowDimensions();
-  const insets = useSafeAreaInsets();
   const toast = useToast();
   const now = useNow("minute");
   const music = useMusic((message) => toast.show({ message }));
@@ -368,19 +366,20 @@ export default function Painel() {
   const turned = window.width < window.height;
   const W = turned ? window.height : window.width;
   const H = turned ? window.width : window.height;
-  const pad = turned
-    ? { left: insets.top, right: insets.bottom, top: insets.right, bottom: insets.left }
-    : { left: insets.left, right: insets.right, top: insets.top, bottom: insets.bottom };
+  // The launcher owns the whole landscape window. Safe-area insets are deliberately not
+  // applied: Android system bars are hidden in immersive mode, so no side or bottom strip
+  // should be reserved from the home screen on any head-unit resolution.
+  const pad = { left: 0, right: 0, top: 0, bottom: 0 };
 
-  // Fit the 1280 × 720 design canvas inside the complete available screen.
-  // Use the tighter axis so a 1024 × 600 display never overflows horizontally or vertically.
-  const u = (H - pad.top - pad.bottom) / 720;
-  const sideInset = Math.max(pad.left, pad.right);
+  // Keep the 1280 × 720 design proportions, but fit them inside BOTH real window axes.
+  // The HOME itself still fills W × H; only component measurements adapt to the available size.
+  const u = Math.min(W / 1280, H / 720);
   const scale: Scale = useMemo(() => {
     const px = (n: number) => Math.round(n * u);
-    return { px, type: (n: number, min: number) => Math.max(min, px(n)), tap: (n: number) => Math.max(44, px(n)), side: sideInset, top: pad.top, bottom: pad.bottom };
-  }, [u, sideInset, pad.top, pad.bottom]);
-  const { px, side } = scale;
+    return { px, type: (n: number, min: number) => Math.max(min, px(n)), tap: (n: number) => Math.max(44, px(n)), side: 0, top: 0, bottom: 0 };
+  }, [u]);
+  const { px } = scale;
+  const side = 0;
   const topPad = 0;
   const previewFrame = useMemo<HomePreviewFrame>(() => ({
     width: W,
@@ -392,10 +391,10 @@ export default function Painel() {
       left: (window.width - W) / 2,
       top: (window.height - H) / 2,
       transform: [{ rotate: turned ? "90deg" : "0deg" }],
-      paddingLeft: side,
-      paddingRight: side,
-      paddingTop: pad.top + topPad,
-      paddingBottom: pad.bottom,
+      paddingLeft: 0,
+      paddingRight: 0,
+      paddingTop: 0,
+      paddingBottom: 0,
     },
   }), [W, H, window.width, window.height, turned, side, pad.top, pad.bottom, topPad, px]);
   const homeForLayout = (layout: LayoutId) => layout === "drive" ? HomeDrive : layout === "vertice" ? HomeVertex : layout === "console" ? HomeConsole : layout === "painel" ? HomeDash : layout === "minimo" ? HomeMinimal : HomeClassic;
