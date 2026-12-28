@@ -19,8 +19,9 @@ import type { Slot } from "@/lib/shortcuts";
 import { WALLPAPER_THUMBS, WALLPAPER_THUMBS_LIGHT } from "./wallpapers";
 
 
-/** How long the gallery arrows rest before the choice is made. */
-const SETTLE_MS = 220;
+/** How long the gallery arrows rest before the choice is made: longer than the pause between two touches of someone
+ * going through the gallery, so the heavy drawing never lands between them on the head unit. */
+const SETTLE_MS = 500;
 
 /** The maker's mark and the vehicle's name at the foot of the home screen, and the theme with its wallpaper. */
 export const PersonalizationPanel = memo(function PersonalizationPanel({
@@ -63,9 +64,9 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   // A prévia reaproveita o layout real da HOME com dados congelados e sem interação.
   const [gallery, setGallery] = useState<"layout" | "wallpaper" | "photo" | null>(section === "home" ? "layout" : null);
   const [galleryColumnWidth, setGalleryColumnWidth] = useState(0);
-  // Going through the galleries moves only the small picture and its name at once. The choice itself, which recolors
-  // the whole screen and draws the preview again, is made once the arrows rest: five quick touches cost one drawing
-  // on the head unit, not five.
+  // Going through the galleries swaps only pictures at once: the small one with its name, and the wallpaper behind
+  // the preview. The choice itself, which recolors the whole screen and draws the preview's layout again, is made
+  // once the arrows rest: five touches cost one drawing on the head unit, not five.
   const [browsing, setBrowsing] = useState<{ theme?: ThemeId; layout?: LayoutId } | null>(null);
   const browsingRef = useRef(browsing);
   browsingRef.current = browsing;
@@ -101,7 +102,7 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   // Warm the eight small bundled thumbnails once when the wallpaper gallery opens.
   // This keeps taps local and avoids decoding a full-resolution wallpaper on low-RAM head units.
   useEffect(() => {
-    if (section !== "home" || gallery !== "wallpaper") return;
+    if (section !== "home") return;
     let cancelled = false;
     const sources = value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS;
     const modules = THEMES
@@ -119,13 +120,15 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
       })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, [section, gallery, value.mode]);
+  }, [section, value.mode]);
   // Use the small bundled thumbnail in the preview; the full-resolution wallpaper is only used on HOME.
+  // A wallpaper being browsed shows behind the preview at once; its colors follow when the arrows rest.
+  const previewPhoto = photoOn && !browsing?.theme;
   const previewWallpaper = useMemo(
-    () => photoOn && value.photo
+    () => previewPhoto && value.photo
       ? { uri: value.photo }
-      : (value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[value.theme] ?? null,
-    [photoOn, value.photo, value.mode, value.theme],
+      : (value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[shownTheme] ?? null,
+    [previewPhoto, value.photo, value.mode, shownTheme],
   );
   const changeLayout = (nextIndex: number) => {
     const item = LAYOUTS[nextIndex];
@@ -247,13 +250,13 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
             <View style={{ flex: 2.25, minWidth: 0, minHeight: 0, borderRadius: s.px(14), backgroundColor: colors.card, padding: s.px(8), borderWidth: 1, borderColor: colors.border, overflow: "hidden", zIndex: 0, elevation: 0 }}>
               <View style={{ width: "100%", flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: s.px(6) }}>
                 <Text className="font-semibold text-foreground" style={{ fontSize: s.type(16, 10), letterSpacing: 0.8 }}>PRÉVIA DA HOME</Text>
-                <Text className="text-muted-foreground" style={{ fontSize: s.type(13, 8) }}>{LAYOUTS.find((item) => item.id === value.layout)?.name} · {photoOn ? "Minha foto" : THEMES.find((item) => item.id === value.theme)?.name}</Text>
+                <Text className="text-muted-foreground" style={{ fontSize: s.type(13, 8) }}>{LAYOUTS[currentLayoutIndex].name} · {previewPhoto ? "Minha foto" : THEMES[currentWallpaperIndex].name}</Text>
               </View>
               <View style={{ width: "100%", flex: 1, minWidth: 0, minHeight: 0, alignItems: "center", justifyContent: "center", backgroundColor: colors.background, borderRadius: s.px(10), padding: s.px(8), overflow: "hidden" }}>
                 <StaticHomePreview
                   layout={value.layout}
                   wallpaper={previewWallpaper}
-                  wallpaperFit={photoOn ? "cover" : "fill"}
+                  wallpaperFit={previewPhoto ? "cover" : "fill"}
                   overlayColor={previewOverlayColor}
                   frame={previewFrame}
                   brand={brand}
