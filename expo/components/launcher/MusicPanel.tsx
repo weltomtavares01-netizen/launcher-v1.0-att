@@ -270,7 +270,7 @@ export function MusicPanel({
       actions={
         <View className="flex-row items-center" style={{ gap: s.px(12) }}>
           {TABS.map((item) => (
-            <Pill key={item.id} label={item.label} selected={tab === item.id} onPress={() => setTab(item.id)} />
+            <Pill key={item.id} label={item.label} selected={tab === item.id} onPress={() => changeTab(item.id)} />
           ))}
           <RoundButton icon="gearshape" label="Pastas de música" onPress={onSettings} />
         </View>
