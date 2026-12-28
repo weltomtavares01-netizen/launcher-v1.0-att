@@ -14,7 +14,6 @@ import { HomeVertex } from "@/components/launcher/HomeVertex";
 import { MusicPanel, type MusicTab } from "@/components/launcher/MusicPanel";
 import { NowPlayingPanel } from "@/components/launcher/NowPlayingPanel";
 import { PersonalizationPanel } from "@/components/launcher/PersonalizationPanel";
-import type { HomePreviewFrame } from "@/components/launcher/StaticHomePreview";
 import { type Scale, ScaleContext } from "@/components/launcher/scale";
 import { SettingsPanel } from "@/components/launcher/SettingsPanel";
 import { SlotMenu } from "@/components/launcher/SlotMenu";
@@ -354,8 +353,12 @@ export default function Painel() {
   const turned = window.width < window.height;
   const W = turned ? window.height : window.width;
   const H = turned ? window.width : window.height;
-  // Keep the background full-screen, while giving the home layout a little room at both sides.
-  const homeW = W * 0.94;
+  // During customization the single, live HOME instance is scaled into the left workspace.
+  // This keeps its real player, shortcuts and state; no second preview tree is mounted.
+  const editingHome = panel?.kind === "personalize";
+  const homePaneW = W * 0.60;
+  const homeDisplayScale = homePaneW / W;
+  const homeW = editingHome ? W : W * 0.94;
 
   // Fit component measurements to both actual window axes, with a 12% safety margin
   // to further reduce the overall UI scale while keeping the HOME canvas exactly W × H.
@@ -372,18 +375,6 @@ export default function Painel() {
     };
   }, [u]);
 
-  const previewFrame = useMemo<HomePreviewFrame>(() => ({
-    width: W,
-    height: H,
-    style: {
-      position: "absolute",
-      width: W,
-      height: H,
-      left: (window.width - W) / 2,
-      top: (window.height - H) / 2,
-      transform: [{ rotate: turned ? "90deg" : "0deg" }],
-    },
-  }), [W, H, window.width, window.height, turned]);
   const homeForLayout = (layout: LayoutId) => layout === "drive" ? HomeDrive : layout === "vertice" ? HomeVertex : layout === "console" ? HomeConsole : layout === "painel" ? HomeDash : layout === "minimo" ? HomeMinimal : HomeClassic;
   const Home = homeForLayout(look.layout);
   // The home screen is drawn under the opening, a moment after the mark has lit up, so it is already there when
@@ -396,11 +387,10 @@ export default function Painel() {
     const timer = setTimeout(() => setWarm(true), 400);
     return () => clearTimeout(timer);
   }, [openingShown, openingRun]);
-  // Behind another app the home screen and its pictures are let go. Under a panel it stays as it is, only not
-  // drawn, so closing the panel shows it at once; under Personalização it is let go too, since every choice made
-  // there would draw it again unseen.
-  const homeVisible = isForeground && (!opening || warm) && panel?.kind !== "personalize";
-  const homeHidden = panel !== null;
+  // Keep the actual HOME mounted and visible while its appearance is being edited.
+  // Other full-screen panels still hide it without unmounting its live state.
+  const homeVisible = isForeground && (!opening || warm);
+  const homeHidden = panel !== null && !editingHome;
   // A cover that cannot be opened gives way to the note.
   const [brokenCover, setBrokenCover] = useState<string | null>(null);
   const art = music.cover && music.cover !== brokenCover ? music.cover : null;
@@ -427,42 +417,72 @@ export default function Painel() {
           transform: [{ rotate: turned ? "90deg" : "0deg" }],
         }}
       >
-        {homeVisible ? (
-          <ThemeColorsScope value={homeColors}>
-            <View style={[{ flex: 1 }, homeThemeVars]}>
-              <View style={[StyleSheet.absoluteFill, { display: homeHidden ? "none" : "flex" }]} pointerEvents="none">
-                {photo ? <Image source={{ uri: photo }} contentFit="cover" cachePolicy="memory-disk" transition={0} style={StyleSheet.absoluteFill} accessible={false} /> : undefined}
-                {!photo && theme.wallpaper ? <ProceduralWallpaper theme={theme.id} mode={look.mode} accentColor={wallpaperAccent} /> : undefined}
-                {hasWallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: photo ? withAlpha(colors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(colors.background, 0.2) }]} /> : undefined}
-              </View>
-              <View style={{ width: homeW, flex: 1, alignSelf: "center" }}>
-                <Home
-                  hidden={homeHidden}
-                  width={homeW}
-                  time={`${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`}
-                  date={`${WEEKDAYS[now.getDay()]}, ${now.getDate()} de ${MONTHS[now.getMonth()]}`}
-                  brand={brandOf(look.brand)}
-                  vehicle={look.vehicle}
-                  music={homeMusic}
-                  art={art}
-                  onBrokenCover={setBrokenCover}
-                  slots={slots}
-                  apps={appsByPackage}
-                  cardStyle={cardStyle}
-                  light={light}
-                  onToggleMode={onToggleMode}
-                  onCustomize={onCustomize}
-                  offerDefault={launcherAvailable && !isDefault}
-                  onSetDefault={onSetDefault}
-                  onPlay={onPlay}
-                  onPlayer={onPlayer}
-                  onOpenSlot={onOpenSlot}
-                  onHoldSlot={onHoldSlot}
-                />
-              </View>
+        <View style={{ flex: 1, flexDirection: editingHome ? "row" : "column" }}>
+          <View
+            style={{
+              width: editingHome ? homePaneW : "100%",
+              flex: editingHome ? 0 : 1,
+              height: H,
+              overflow: "hidden",
+            }}
+          >
+            <View
+              style={{
+                position: editingHome ? "absolute" : "relative",
+                width: W,
+                height: H,
+                left: editingHome ? -(W - homePaneW) / 2 : 0,
+                transform: editingHome ? [{ scale: homeDisplayScale }] : undefined,
+              }}
+            >
+              {homeVisible ? (
+                <ThemeColorsScope value={homeColors}>
+                  <View style={[{ flex: 1 }, homeThemeVars]}>
+                    <View style={[StyleSheet.absoluteFill, { display: homeHidden ? "none" : "flex" }]} pointerEvents="none">
+                      {photo ? <Image source={{ uri: photo }} contentFit="cover" cachePolicy="memory-disk" transition={0} style={StyleSheet.absoluteFill} accessible={false} /> : undefined}
+                      {!photo && theme.wallpaper ? <ProceduralWallpaper theme={theme.id} mode={look.mode} accentColor={wallpaperAccent} /> : undefined}
+                      {hasWallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: photo ? withAlpha(colors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(colors.background, 0.2) }]} /> : undefined}
+                    </View>
+                    <View style={{ width: homeW, flex: 1, alignSelf: "center" }}>
+                      <Home
+                        hidden={homeHidden}
+                        width={homeW}
+                        time={`${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`}
+                        date={`${WEEKDAYS[now.getDay()]}, ${now.getDate()} de ${MONTHS[now.getMonth()]}`}
+                        brand={brandOf(look.brand)}
+                        vehicle={look.vehicle}
+                        music={homeMusic}
+                        art={art}
+                        onBrokenCover={setBrokenCover}
+                        slots={slots}
+                        apps={appsByPackage}
+                        cardStyle={cardStyle}
+                        light={light}
+                        onToggleMode={onToggleMode}
+                        onCustomize={onCustomize}
+                        offerDefault={launcherAvailable && !isDefault}
+                        onSetDefault={onSetDefault}
+                        onPlay={onPlay}
+                        onPlayer={onPlayer}
+                        onOpenSlot={onOpenSlot}
+                        onHoldSlot={onHoldSlot}
+                      />
+                    </View>
+                  </View>
+                </ThemeColorsScope>
+              ) : null}
             </View>
-          </ThemeColorsScope>
-        ) : null}
+          </View>
+          {editingHome ? (
+            <View style={{ flex: 1, minWidth: 0, height: H }}>
+              <PersonalizationPanel
+                value={look}
+                onChange={saveLook}
+                onBack={() => setPanel(null)}
+              />
+            </View>
+          ) : null}
+        </View>
 
         {menu !== null && held && !panel ? (
           <SlotMenu
@@ -547,18 +567,6 @@ export default function Painel() {
               saveSlots(DEFAULT_SLOTS);
               toast.show({ message: "Atalhos restaurados", action: { label: "Desfazer", onPress: () => saveSlots(before) } });
             }}
-          />
-        ) : undefined}
-        {panel?.kind === "personalize" ? (
-          <PersonalizationPanel
-            value={look}
-            onChange={saveLook}
-            onBack={() => setPanel(panel.from)}
-            previewFrame={previewFrame}
-            slots={slots}
-            apps={appsByPackage}
-            light={light}
-            offerDefault={launcherAvailable && !isDefault}
           />
         ) : undefined}
         {opening ? (
