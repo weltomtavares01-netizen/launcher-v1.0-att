@@ -145,6 +145,7 @@ function StaticHomePreviewView({
     cardStyle,
     light,
     onToggleMode: NO_ACTION,
+    onCustomize: NO_ACTION,
     offerDefault,
     onSetDefault: NO_ACTION,
     onPlay: NO_ACTION,
