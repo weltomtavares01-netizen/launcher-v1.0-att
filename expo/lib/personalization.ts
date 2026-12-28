@@ -65,8 +65,8 @@ function lightColors(c: { background: string; card: string; secondary: string; b
 }
 
 /**
- * Each theme carries its wallpaper (by the same id, where it has one) and two sets of colors: `colors` for the
- * dark mode, `light` for the light mode used by day.
+ * Each theme carries a procedural-wallpaper flag and two sets of colors: `colors` for dark mode and `light`
+ * for day mode. Procedural backgrounds are drawn in `ProceduralWallpaper.tsx`, without bundled image files.
  */
 export const THEMES = [
   {
