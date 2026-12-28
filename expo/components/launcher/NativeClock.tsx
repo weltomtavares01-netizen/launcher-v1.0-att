@@ -2,7 +2,7 @@ import { requireNativeViewManager } from "expo-modules-core";
 import { useMemo, type ComponentType } from "react";
 import { getNativeDeviceProfile } from "@/lib/device-profile";
 import { Platform, View, type ViewProps } from "react-native";
-import { Text } from "./LauncherText";
+import { Text, useLauncherFont } from "./LauncherText";
 
 type NativeClockProps = ViewProps & {
   time: string;
@@ -44,6 +44,7 @@ type Props = {
 export function NativeClock({ time, date, clockSize, dateSize, clockColor, dateColor, height, clockWeight = "thin", alignment = "left", orientation = "vertical", horizontalGap = 0, width }: Props) {
   const style = useMemo(() => ({ height, width, flex: orientation === "horizontal" && width === undefined ? 1 : undefined }), [height, width, orientation]);
   const nativeProfile = useMemo(() => getNativeDeviceProfile(), []);
+  const font = useLauncherFont();
 
   if (NativeClockView && nativeProfile) {
     return (
@@ -51,8 +52,8 @@ export function NativeClock({ time, date, clockSize, dateSize, clockColor, dateC
         accessibilityLabel={`${time}, ${date}`}
         time={time}
         date={date}
-        clockSize={clockSize}
-        dateSize={dateSize}
+        clockSize={clockSize * font.scale}
+        dateSize={dateSize * font.scale}
         clockColor={clockColor}
         dateColor={dateColor}
         clockWeight={clockWeight}
