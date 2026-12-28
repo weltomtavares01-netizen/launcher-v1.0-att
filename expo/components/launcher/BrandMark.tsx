@@ -25,7 +25,7 @@ export function BrandMark({ brand, vehicle }: { brand: Brand | null; vehicle: st
       {brand ? <BrandLogo brand={brand} size={s.px(60)} color={colors.foreground} /> : undefined}
       {brand && vehicle ? <View style={{ width: Math.max(1, hairline * 2), height: s.px(44), backgroundColor: colors.mutedForeground }} /> : undefined}
       {vehicle ? (
-        <Text className="font-medium text-foreground" numberOfLines={1} style={{ fontSize: size, lineHeight: size * 1.3, letterSpacing: size * 0.28 }}>
+        <Text className="font-medium text-foreground" numberOfLines={1} style={{ color: colors.customButtons ? colors.primary : colors.foreground, fontSize: size, lineHeight: size * 1.3, letterSpacing: size * 0.28 }}>
           {vehicle}
         </Text>
       ) : undefined}
