@@ -11,8 +11,6 @@ import type { Music } from "@/lib/use-music";
  */
 export type HomeProps = {
   hidden: boolean;
-  /** Draw a frozen, non-interactive snapshot for personalization. */
-  staticPreview?: boolean;
   /** The panel's width, sideways. */
   width: number;
   time: string;
@@ -29,7 +27,7 @@ export type HomeProps = {
   /** The light mode is in use: the day and night button shows what it changes to. */
   light: boolean;
   onToggleMode: () => void;
-  /** Opens the live quick-customization panel above HOME. */
+  /** Opens the full home customization workspace. */
   onCustomize: () => void;
   offerDefault: boolean;
   onSetDefault: () => void;
