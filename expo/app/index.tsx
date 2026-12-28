@@ -381,7 +381,6 @@ export default function Painel() {
       bottom: 0,
     };
   }, [u]);
-  const { px } = scale;
 
   const previewFrame = useMemo<HomePreviewFrame>(() => ({
     width: W,
