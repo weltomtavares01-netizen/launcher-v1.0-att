@@ -58,9 +58,8 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   // A prévia reaproveita o layout real da HOME com dados congelados e sem interação.
   const [gallery, setGallery] = useState<"layout" | "wallpaper" | "photo" | null>(section === "home" ? "layout" : null);
   const [galleryColumnWidth, setGalleryColumnWidth] = useState(0);
-  // Going through the galleries swaps only pictures at once: the small one with its name, and the wallpaper behind
-  // the preview. Once the arrows rest the preview alone takes the theme's colors and the layout. The launcher itself
-  // is recolored once, on leaving: recoloring it at every wallpaper is what made the gallery slow on the head unit.
+  // Browsing themes and layouts updates only the selected values. Their previews are drawn from native gradients,
+  // without loading or decoding wallpaper image files. The launcher itself is recolored once, on leaving.
   const [browsing, setBrowsing] = useState<{ theme?: ThemeId; layout?: LayoutId } | null>(null);
   const browsingRef = useRef(browsing);
   browsingRef.current = browsing;
@@ -96,8 +95,7 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   const shownTheme = browsing?.theme ?? value.theme;
   const currentLayoutIndex = Math.max(0, LAYOUTS.findIndex((item) => item.id === shownLayout));
   const currentWallpaperIndex = Math.max(0, THEMES.findIndex((item) => item.id === shownTheme));
-  // Use the small bundled thumbnail in the preview; the full-resolution wallpaper is only used on HOME.
-  // A wallpaper being browsed shows behind the preview at once; its colors follow when the arrows rest.
+  // The same procedural background is used in the home preview and in the selected theme tile.
   const previewPhoto = photoOn && !browsing?.theme;
   const previewThemeWallpaper = !previewPhoto && themeOf(shownTheme).wallpaper;
   const hasPreviewWallpaper = previewPhoto || previewThemeWallpaper;
