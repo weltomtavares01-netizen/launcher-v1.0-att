@@ -14,6 +14,8 @@ export const LAUNCHER_FONTS = [
 
 const FontContext = createContext<{ family: LauncherFontId; scale: number }>({ family: "sans-serif", scale: 1 });
 
+export function useLauncherFont() { return useContext(FontContext); }
+
 export function LauncherFontScope({ family, scale, children }: { family: LauncherFontId; scale: number; children: ReactNode }) {
   return <FontContext.Provider value={{ family, scale }}>{children}</FontContext.Provider>;
 }
