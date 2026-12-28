@@ -74,7 +74,7 @@ export const HomeDrive = memo(function HomeDrive({
             <View className="items-center justify-center self-center overflow-hidden bg-secondary" style={{ width: cover, height: cover, borderRadius: s.px(12), borderWidth: 1, borderColor: colors.border }}>
               {art ? <Image source={{ uri: art }} contentFit="cover" style={{ width: "100%", height: "100%" }} accessibilityLabel="Capa da música" onError={() => onBrokenCover(art)} /> : <Icon name="music.note" size={s.type(64, 34)} color={colors.primary} />}
             </View>
-            <Text className="font-semibold text-foreground" numberOfLines={1} style={{ fontSize: s.type(21, 12), textAlign: "center", marginTop: s.px(14) }}>{track ? trackTitle(track.name) : "Nenhuma música"}</Text>
+            <Text className="font-semibold text-foreground" numberOfLines={1} style={{ color: colors.customButtons ? colors.primary : colors.foreground, fontSize: s.type(21, 12), textAlign: "center", marginTop: s.px(14) }}>{track ? trackTitle(track.name) : "Nenhuma música"}</Text>
             <Text className="text-muted-foreground" numberOfLines={1} style={{ fontSize: s.type(15, 9), textAlign: "center", marginTop: s.px(5) }}>{track ? track.folderName : music.tracks.length ? "Toque para escolher uma faixa" : "Conecte seu pendrive"}</Text>
           </Pressable>
           <Progress />
