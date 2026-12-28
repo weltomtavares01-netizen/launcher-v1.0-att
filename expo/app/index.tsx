@@ -382,14 +382,6 @@ export default function Painel() {
   }, [u, sideInset, pad.top, pad.bottom]);
   const { px, side } = scale;
   const topPad = px(36);
-  // When quick customization is open, reserve a right-side column for controls and scale the real HOME
-  // into the remaining left area. Wallpaper and HOME share the same transform, so the preview stays aligned.
-  const homeContentWidth = Math.max(1, W - side * 2);
-  const homeContentHeight = Math.max(1, H - pad.top - topPad - pad.bottom - px(16));
-  const quickPanelWidth = Math.min(px(420), homeContentWidth * 0.44);
-  const quickGap = px(14);
-  const quickHomeWidth = Math.max(1, homeContentWidth - quickPanelWidth - quickGap);
-  const quickHomeScale = quickHomeWidth / homeContentWidth;
   const previewFrame = useMemo<HomePreviewFrame>(() => ({
     width: W,
     height: H,
@@ -454,18 +446,8 @@ export default function Painel() {
         }}
       >
         {homeVisible ? (
-          <View
-            pointerEvents={quickCustomizeOpen ? "none" : "auto"}
-            style={quickCustomizeOpen ? {
-              position: "absolute",
-              left: side + (quickHomeWidth - homeContentWidth) / 2,
-              top: pad.top + topPad,
-              width: homeContentWidth,
-              height: homeContentHeight,
-              transform: [{ scale: quickHomeScale }],
-            } : { flex: 1 }}
-          >
-            {/* Wallpaper and live HOME are kept in one stage, so they shrink together while editing. */}
+          <View style={{ flex: 1 }}>
+            {/* Wallpaper and HOME remain at their normal full-screen size while the dock is open. */}
             <View style={[StyleSheet.absoluteFill, { display: homeHidden ? "none" : "flex" }]} pointerEvents="none">
               {photo ? <Image source={{ uri: photo }} contentFit="cover" cachePolicy="memory-disk" transition={0} style={StyleSheet.absoluteFill} accessible={false} /> : undefined}
               {!photo && theme.wallpaper ? <ProceduralWallpaper theme={theme.id} mode={look.mode} accentColor={wallpaperAccent} /> : undefined}
@@ -507,7 +489,6 @@ export default function Painel() {
               value={look}
               onChange={saveLook}
               onClose={() => setQuickCustomizeOpen(false)}
-              width={quickPanelWidth}
             />
           </ThemeColorsScope>
         ) : null}
