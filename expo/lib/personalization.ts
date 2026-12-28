@@ -157,9 +157,31 @@ export type LayoutId = (typeof LAYOUTS)[number]["id"];
 /** Dark is the look by night; light is for the day, when a dark screen is hard to read in the sun. */
 export type Mode = "escuro" | "claro";
 
+/** Accent colors for the home-screen buttons. "tema" keeps the wallpaper/theme's original accent. */
+export const BUTTON_COLORS = [
+  { id: "tema", name: "Padrão", color: null, foreground: null },
+  { id: "azul", name: "Azul", color: "#1769D2", foreground: "#FFFFFF" },
+  { id: "vermelho", name: "Vermelho", color: "#C62836", foreground: "#FFFFFF" },
+  { id: "verde", name: "Verde", color: "#177A43", foreground: "#FFFFFF" },
+  { id: "roxo", name: "Roxo", color: "#6941C6", foreground: "#FFFFFF" },
+  { id: "laranja", name: "Laranja", color: "#B84A0E", foreground: "#FFFFFF" },
+  { id: "rosa", name: "Rosa", color: "#B42368", foreground: "#FFFFFF" },
+  { id: "ciano", name: "Ciano", color: "#087E8B", foreground: "#FFFFFF" },
+  { id: "branco", name: "Branco", color: "#E7EAF0", foreground: "#171B22" },
+] as const;
+
+export type ButtonColorId = (typeof BUTTON_COLORS)[number]["id"];
+
 /** The colors of a theme in the mode in use. */
 export function colorsOf(theme: Theme, mode: Mode): ThemeColors {
   return mode === "claro" ? theme.light : theme.colors;
+}
+
+/** Applies the saved button accent without changing the rest of the selected theme. */
+export function colorsWithButtonColor(colors: ThemeColors, id: ButtonColorId): ThemeColors {
+  const selected = BUTTON_COLORS.find((choice) => choice.id === id);
+  if (!selected || selected.id === "tema") return colors;
+  return { ...colors, primary: selected.color, primaryForeground: selected.foreground };
 }
 
 /** What the day and night button on the home screen changes to. */
@@ -171,9 +193,9 @@ export function otherMode(mode: Mode): Mode {
  * `brand` is null when the owner wants no mark beside the name. `photo` is the owner's own picture, kept on the
  * device; while `photoOn` it takes the place of the theme's wallpaper, and the theme still gives the colors.
  */
-export type Personalization = { brand: string | null; vehicle: string; vehicleModel: string; vehicleGeneration: string; theme: ThemeId; mode: Mode; layout: LayoutId; photo: string | null; photoOn: boolean };
+export type Personalization = { brand: string | null; vehicle: string; vehicleModel: string; vehicleGeneration: string; theme: ThemeId; mode: Mode; layout: LayoutId; buttonColor: ButtonColorId; photo: string | null; photoOn: boolean };
 
-export const DEFAULT_PERSONALIZATION: Personalization = { brand: "renault", vehicle: "LOGAN", vehicleModel: "Logan", vehicleGeneration: "2011–2013", theme: "colmeia", mode: "escuro", layout: "classico", photo: null, photoOn: false };
+export const DEFAULT_PERSONALIZATION: Personalization = { brand: "renault", vehicle: "LOGAN", vehicleModel: "Logan", vehicleGeneration: "2011–2013", theme: "colmeia", mode: "escuro", layout: "classico", buttonColor: "tema", photo: null, photoOn: false };
 
 /** The owner's picture is the background only while there is one and it is switched on. */
 export function showsPhoto(look: Pick<Personalization, "photo" | "photoOn">): boolean {
@@ -208,6 +230,7 @@ export function restorePersonalization(raw: unknown): Personalization {
     theme: THEMES.some((theme) => theme.id === saved.theme) ? (saved.theme as ThemeId) : DEFAULT_PERSONALIZATION.theme,
     mode: saved.mode === "claro" ? "claro" : "escuro",
     layout: saved.layout === "mylink" || saved.layout === "chevrolet" ? "drive" : LAYOUTS.some((layout) => layout.id === saved.layout) ? (saved.layout as LayoutId) : DEFAULT_PERSONALIZATION.layout,
+    buttonColor: BUTTON_COLORS.some((choice) => choice.id === saved.buttonColor) ? (saved.buttonColor as ButtonColorId) : DEFAULT_PERSONALIZATION.buttonColor,
     photo,
     photoOn: photo !== null && saved.photoOn === true,
   };
