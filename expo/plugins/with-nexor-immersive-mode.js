@@ -47,6 +47,7 @@ module.exports = function withNexorImmersiveMode(config) {
 
       const immersiveMethods = `
 ${focusMethod}
+  @Suppress("DEPRECATION")
   private fun applyNexorImmersiveMode() {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
       window.setDecorFitsSystemWindows(false)
@@ -56,7 +57,6 @@ ${focusMethod}
           WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
       }
     } else {
-      @Suppress("DEPRECATION")
       window.decorView.systemUiVisibility = (
         View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
           View.SYSTEM_UI_FLAG_FULLSCREEN or
