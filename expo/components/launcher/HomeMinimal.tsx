@@ -12,14 +12,14 @@ import { BrandMark } from "./BrandMark";
 import type { HomeProps } from "./home";
 import { ShortcutBar } from "./Shortcuts";
 import { useScale } from "./scale";
-import { Icon, ModeButton } from "./ui";
+import { HomeCustomizeButton, Icon, ModeButton } from "./ui";
 
 /**
  * The third home screen, and the lightest: the clock alone in the middle, the song and its controls on one line,
  * the nine shortcuts in a bar with no surface behind them. It shows no cover and no progress bar, so nothing on it
  * is drawn again while a song plays; both are one touch away, in the large player.
  */
-export const HomeMinimal = memo(function HomeMinimal({ hidden, staticPreview = false, time, date, brand, vehicle, music, slots, apps, light, onToggleMode, offerDefault, onSetDefault, onPlay, onPlayer, onOpenSlot, onHoldSlot }: HomeProps) {
+export const HomeMinimal = memo(function HomeMinimal({ hidden, staticPreview = false, time, date, brand, vehicle, music, slots, apps, light, onToggleMode, onCustomize, offerDefault, onSetDefault, onPlay, onPlayer, onOpenSlot, onHoldSlot }: HomeProps) {
   const s = useScale();
   const colors = useThemeColors();
   const { track, state: player, volume } = music;
@@ -56,6 +56,7 @@ export const HomeMinimal = memo(function HomeMinimal({ hidden, staticPreview = f
               </Text>
             </Pressable>
           ) : undefined}
+          <HomeCustomizeButton onPress={onCustomize} size={58} />
           <ModeButton
             light={light}
             size={72}
