@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View, type ViewStyle } from "react-native";
+import { Modal, Pressable, ScrollView, Text, TextInput, View, type ViewStyle } from "react-native";
 
 import { startErrand } from "@/lib/away";
 import { BRANDS } from "@/lib/brands";
@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 import { BrandLogo, BrandMark } from "./BrandMark";
 import { useScale } from "./scale";
-import { Icon, Panel, Pill, SectionTitle, TextButton } from "./ui";
+import { Icon, Panel, Pill, TextButton } from "./ui";
 import { StaticHomePreview, type HomePreviewFrame } from "./StaticHomePreview";
 import type { InstalledApp } from "@/lib/launcher";
 import type { Slot } from "@/lib/shortcuts";
@@ -23,7 +23,6 @@ const SETTLE_MS = 400;
 
 /** The maker's mark and the vehicle's name at the foot of the home screen, and the theme with its wallpaper. */
 export const PersonalizationPanel = memo(function PersonalizationPanel({
-  section,
   value,
   onChange,
   onBack,
@@ -33,7 +32,6 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   light,
   offerDefault,
 }: {
-  section: "home" | "vehicle";
   value: Personalization;
   onChange: (next: Personalization) => void;
   onBack: () => void;
@@ -48,10 +46,6 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   // What is being typed keeps its spaces; what is saved is the cleaned name.
   const [text, setText] = useState(value.vehicle);
   const brand = brandOf(value.brand);
-  const isDefault =
-    value.brand === DEFAULT_PERSONALIZATION.brand && value.vehicle === DEFAULT_PERSONALIZATION.vehicle && value.theme === DEFAULT_PERSONALIZATION.theme &&
-    value.layout === DEFAULT_PERSONALIZATION.layout && value.buttonColor === DEFAULT_PERSONALIZATION.buttonColor &&
-    value.wallpaperColor === DEFAULT_PERSONALIZATION.wallpaperColor && value.photo === null;
   const photoOn = showsPhoto(value);
   // Said under the photo when the last one chosen could not be kept.
   const [photoFailed, setPhotoFailed] = useState(false);
@@ -130,85 +124,9 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
     onChange({ ...value, vehicle: cleanVehicle(upper) });
   };
 
-  const tileW = s.px(150);
-  const label = s.type(20, 12);
   return (
-    <Panel title={section === "home" ? "Personalizar tela inicial" : "Personalizar veículo"} onBack={onBack} actions={<BrandMark brand={brand} vehicle={value.vehicle} />}>
-      {section === "vehicle" ? (
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: s.px(32) }}>
-          <SectionTitle>Nome do veículo</SectionTitle>
-          <TextInput
-            className="bg-input font-medium text-foreground"
-            style={{
-              minHeight: s.tap(80),
-              borderRadius: s.px(24),
-              paddingHorizontal: s.px(28),
-              marginTop: s.px(12),
-              fontSize: s.type(28, 15),
-              letterSpacing: s.type(28, 15) * 0.12,
-            }}
-            value={text}
-            onChangeText={rename}
-            placeholder="Nome que aparece na tela inicial"
-            placeholderTextColor={colors.mutedForeground}
-            accessibilityLabel="Nome do veículo"
-            autoCapitalize="characters"
-            autoCorrect={false}
-            maxLength={VEHICLE_MAX}
-            returnKeyType="done"
-          />
-          {brand ? (
-            <View className="flex-row flex-wrap" style={{ gap: s.px(12), marginTop: s.px(16) }}>
-              {brand.models.map((model) => (
-                <Pill key={model} label={model} selected={value.vehicle === model} onPress={() => rename(model)} />
-              ))}
-            </View>
-          ) : undefined}
-
-          <SectionTitle>Montadora</SectionTitle>
-          <View className="flex-row flex-wrap" style={{ gap: s.px(12), marginTop: s.px(12) }}>
-            {[...BRANDS, null].map((item) => {
-              const selected = (item?.id ?? null) === value.brand;
-              return (
-                <Pressable
-                  key={item?.id ?? "nenhuma"}
-                  className={cn("items-center justify-center border-2 bg-secondary active:opacity-60", selected ? "border-primary" : "border-secondary")}
-                  style={{ width: tileW, minHeight: s.tap(132), borderRadius: s.px(24), gap: s.px(10), paddingVertical: s.px(12) }}
-                  accessibilityRole="button"
-                  accessibilityLabel={item?.name ?? "Sem logo"}
-                  accessibilityState={{ selected }}
-                  onPress={() => onChange({ ...value, brand: item?.id ?? null })}
-                >
-                  {item ? (
-                    <BrandLogo brand={item} size={s.type(56, 26)} color={selected ? colors.primary : colors.foreground} />
-                  ) : (
-                    <Icon name="xmark" android="close" size={s.type(40, 22)} color={colors.mutedForeground} />
-                  )}
-                  <Text className={selected ? "text-primary" : "text-muted-foreground"} numberOfLines={1} style={{ fontSize: label, lineHeight: label * 1.3 }}>
-                    {item?.name ?? "Sem logo"}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-
-
-
-          <View className="flex-row" style={{ marginTop: s.px(32) }}>
-            <TextButton
-              label="Voltar ao padrão"
-              disabled={isDefault}
-              onPress={() => {
-                setText(DEFAULT_PERSONALIZATION.vehicle);
-                onChange({ ...DEFAULT_PERSONALIZATION, mode: value.mode });
-              }}
-            />
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-      ) : null}
-      <Modal visible={section === "home" && gallery !== null} animationType="fade" presentationStyle="fullScreen" onRequestClose={() => { /* A personalização só termina pelo botão Concluir. */ }}>
+    <Panel title="Personalizar tela inicial" onBack={onBack} actions={<BrandMark brand={brand} vehicle={value.vehicle} />}>
+      <Modal visible={gallery !== null} animationType="fade" presentationStyle="fullScreen" onRequestClose={() => { /* A personalização só termina pelo botão Concluir. */ }}>
         <View style={{ flex: 1, backgroundColor: colors.background, paddingHorizontal: s.px(12), paddingTop: s.px(8), paddingBottom: s.px(8) }}>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: s.px(8) }}>
             <View style={{ flex: 1, minWidth: 0 }}>
