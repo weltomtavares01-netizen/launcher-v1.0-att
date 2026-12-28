@@ -31,7 +31,7 @@ export const HomeDash = memo(function HomeDash({ hidden, staticPreview = false, 
 
   const gap = px(24);
   const key = tap(80);
-  const dockW = Math.max(key + px(24), px(124));
+  const dockW = Math.max(key + px(28), px(144));
   // The blocks are as large as the three columns and the three rows both allow.
   const gridW = ((width - side * 2 - dockW - gap * 2) * 14) / 24;
   const cellGap = px(20);
@@ -71,13 +71,13 @@ export const HomeDash = memo(function HomeDash({ hidden, staticPreview = false, 
         <NativeClock
           time={time}
           date=""
-          clockSize={type(34, 15)}
+          clockSize={type(40, 18)}
           dateSize={0}
           clockColor={colors.foreground}
           dateColor={colors.mutedForeground}
           clockWeight="semibold"
           alignment="center"
-          height={type(43, 19)}
+          height={type(50, 22)}
         />
         <ModeButton light={light} onPress={command(onToggleMode)} size={72} />
         <HomeCustomizeButton onPress={onCustomize} size={60} />
