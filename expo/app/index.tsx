@@ -366,21 +366,23 @@ export default function Painel() {
   const turned = window.width < window.height;
   const W = turned ? window.height : window.width;
   const H = turned ? window.width : window.height;
-  // The launcher owns the whole landscape window. Safe-area insets are deliberately not
-  // applied: Android system bars are hidden in immersive mode, so no side or bottom strip
-  // should be reserved from the home screen on any head-unit resolution.
-  const pad = { left: 0, right: 0, top: 0, bottom: 0 };
 
-  // Keep the 1280 × 720 design proportions, but fit them inside BOTH real window axes.
-  // The HOME itself still fills W × H; only component measurements adapt to the available size.
+  // Fit component measurements to both actual window axes. The HOME canvas itself
+  // remains exactly W × H with no safe-area, side, top, or bottom padding.
   const u = Math.min(W / 1280, H / 720);
   const scale: Scale = useMemo(() => {
     const px = (n: number) => Math.round(n * u);
-    return { px, type: (n: number, min: number) => Math.max(min, px(n)), tap: (n: number) => Math.max(44, px(n)), side: 0, top: 0, bottom: 0 };
+    return {
+      px,
+      type: (n: number, min: number) => Math.max(min, px(n)),
+      tap: (n: number) => Math.max(44, px(n)),
+      side: 0,
+      top: 0,
+      bottom: 0,
+    };
   }, [u]);
   const { px } = scale;
-  const side = 0;
-  const topPad = 0;
+
   const previewFrame = useMemo<HomePreviewFrame>(() => ({
     width: W,
     height: H,
@@ -391,12 +393,8 @@ export default function Painel() {
       left: (window.width - W) / 2,
       top: (window.height - H) / 2,
       transform: [{ rotate: turned ? "90deg" : "0deg" }],
-      paddingLeft: 0,
-      paddingRight: 0,
-      paddingTop: 0,
-      paddingBottom: 0,
     },
-  }), [W, H, window.width, window.height, turned, side, pad.top, pad.bottom, topPad, px]);
+  }), [W, H, window.width, window.height, turned]);
   const homeForLayout = (layout: LayoutId) => layout === "drive" ? HomeDrive : layout === "vertice" ? HomeVertex : layout === "console" ? HomeConsole : layout === "painel" ? HomeDash : layout === "minimo" ? HomeMinimal : HomeClassic;
   const Home = homeForLayout(look.layout);
   // The home screen is drawn under the opening, a moment after the mark has lit up, so it is already there when
@@ -438,10 +436,6 @@ export default function Painel() {
           left: (window.width - W) / 2,
           top: (window.height - H) / 2,
           transform: [{ rotate: turned ? "90deg" : "0deg" }],
-          paddingLeft: side,
-          paddingRight: side,
-          paddingTop: pad.top + topPad,
-          paddingBottom: pad.bottom,
         }}
       >
         {homeVisible ? (
