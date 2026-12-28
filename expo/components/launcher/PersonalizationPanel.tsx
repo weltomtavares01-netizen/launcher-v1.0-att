@@ -281,7 +281,7 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
                     onPress={() => update({ fontFamily: font.id })}
                     style={{ width: "31.5%", minHeight: s.tap(48), padding: s.px(6), borderRadius: s.px(9), borderWidth: selected ? 2 : 1, borderColor: selected ? colors.primary : colors.border, backgroundColor: selected ? colors.secondary : colors.card, justifyContent: "center", gap: s.px(2) }}
                   >
-                    <Text numberOfLines={1} style={{ color: selected ? colors.primary : colors.foreground, fontFamily: font.id, fontSize: s.type(12, 9), fontWeight: "600" }}>{font.name}</Text>
+                    <Text numberOfLines={1} style={{ color: selected ? colors.primary : colors.foreground, fontFamily: font.family, fontSize: s.type(12, 9), fontWeight: "600" }}>{font.name}</Text>
                     <Text numberOfLines={1} style={{ color: colors.mutedForeground, fontSize: s.type(8, 7) }}>{font.note}</Text>
                     {selected ? <Icon name="checkmark.circle.fill" size={s.px(12)} color={colors.primary} /> : null}
                   </Pressable>
