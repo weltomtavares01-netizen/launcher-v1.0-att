@@ -1,5 +1,5 @@
 import { memo, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
 import {
   BUTTON_COLORS,
@@ -22,10 +22,9 @@ type Props = {
   value: Personalization;
   onChange: (next: Personalization) => void;
   onClose: () => void;
-  width: number;
 };
 
-export const HomeQuickCustomize = memo(function HomeQuickCustomize({ value, onChange, onClose, width }: Props) {
+export const HomeQuickCustomize = memo(function HomeQuickCustomize({ value, onChange, onClose }: Props) {
   const s = useScale();
   const colors = useThemeColors();
   const [section, setSection] = useState<Section>("layout");
@@ -40,38 +39,26 @@ export const HomeQuickCustomize = memo(function HomeQuickCustomize({ value, onCh
         accessibilityState={{ selected }}
         onPress={() => setSection(id)}
         style={{
-          flex: 1,
-          minHeight: s.tap(36),
+          minWidth: s.px(112),
+          minHeight: s.tap(38),
+          paddingHorizontal: s.px(13),
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "center",
-          gap: s.px(5),
-          borderRadius: s.px(9),
+          gap: s.px(6),
+          borderRadius: s.px(10),
           backgroundColor: selected ? colors.card : "transparent",
           borderWidth: selected ? 1 : 0,
           borderColor: selected ? colors.border : "transparent",
         }}
       >
-        <Icon name={icon} size={s.px(14)} color={selected ? colors.primary : colors.mutedForeground} />
-        <Text numberOfLines={1} style={{ color: selected ? colors.foreground : colors.mutedForeground, fontSize: s.type(11, 8), fontWeight: selected ? "700" : "500" }}>{label}</Text>
+        <Icon name={icon} size={s.px(15)} color={selected ? colors.primary : colors.mutedForeground} />
+        <Text style={{ color: selected ? colors.foreground : colors.mutedForeground, fontSize: s.type(12, 9), fontWeight: selected ? "700" : "500" }}>{label}</Text>
       </Pressable>
     );
   };
 
-  const title = section === "layout"
-    ? "Escolha o layout"
-    : section === "theme"
-      ? "Escolha o tema"
-      : "Personalize as cores";
-
-  const colorOption = (
-    key: string,
-    name: string,
-    swatch: string,
-    selected: boolean,
-    accessibilityLabel: string,
-    onPress: () => void,
-  ) => (
+  const option = (key: string, name: string, swatch: string, selected: boolean, accessibilityLabel: string, onPress: () => void, note?: string) => (
     <Pressable
       key={key}
       accessibilityRole="button"
@@ -79,20 +66,24 @@ export const HomeQuickCustomize = memo(function HomeQuickCustomize({ value, onCh
       accessibilityState={{ selected }}
       onPress={onPress}
       style={{
-        width: "31.5%",
-        minHeight: s.tap(36),
+        width: s.px(132),
+        minHeight: s.tap(54),
         flexDirection: "row",
         alignItems: "center",
-        gap: s.px(6),
-        paddingHorizontal: s.px(7),
-        borderRadius: s.px(9),
+        gap: s.px(8),
+        paddingHorizontal: s.px(10),
+        borderRadius: s.px(11),
         borderWidth: selected ? 2 : 1,
         borderColor: selected ? colors.primary : colors.border,
-        backgroundColor: selected ? colors.secondary : "transparent",
+        backgroundColor: selected ? colors.secondary : colors.card,
       }}
     >
-      <View style={{ width: s.px(15), height: s.px(15), borderRadius: s.px(8), backgroundColor: swatch, borderWidth: 1, borderColor: colors.border }} />
-      <Text numberOfLines={1} style={{ flex: 1, color: colors.foreground, fontSize: s.type(10, 8), fontWeight: selected ? "700" : "500" }}>{name}</Text>
+      <View style={{ width: s.px(21), height: s.px(21), borderRadius: s.px(11), backgroundColor: swatch, borderWidth: 1, borderColor: colors.border }} />
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text numberOfLines={1} style={{ color: colors.foreground, fontSize: s.type(11, 8), fontWeight: selected ? "700" : "500" }}>{name}</Text>
+        {note ? <Text numberOfLines={1} style={{ color: colors.mutedForeground, fontSize: s.type(9, 7), marginTop: 2 }}>{note}</Text> : null}
+      </View>
+      {selected ? <Icon name="checkmark.circle.fill" size={s.px(14)} color={colors.primary} /> : null}
     </Pressable>
   );
 
@@ -100,23 +91,26 @@ export const HomeQuickCustomize = memo(function HomeQuickCustomize({ value, onCh
     <View
       style={{
         position: "absolute",
-        top: s.top + s.px(36),
+        left: s.side,
         right: s.side,
-        bottom: s.bottom + s.px(16),
-        width,
+        bottom: s.bottom + s.px(10),
+        minHeight: s.px(132),
         borderRadius: s.px(16),
         backgroundColor: colors.card,
         borderColor: colors.border,
         borderWidth: 1,
-        padding: s.px(11),
+        paddingHorizontal: s.px(12),
+        paddingTop: s.px(9),
+        paddingBottom: s.px(8),
         zIndex: 30,
         elevation: 16,
       }}
     >
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: s.px(8), paddingBottom: s.px(8), borderBottomWidth: 1, borderBottomColor: colors.border }}>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={{ color: colors.foreground, fontSize: s.type(16, 11), fontWeight: "700" }}>Personalizar HOME</Text>
-          <Text style={{ color: colors.mutedForeground, fontSize: s.type(10, 8), marginTop: 2 }}>Veja as mudanças na tela ao lado</Text>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: s.px(8) }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: s.px(4), flex: 1 }}>
+          {tab("layout", "LAYOUT", "rectangle.grid.2x2")}
+          {tab("theme", "TEMA", "circle.lefthalf.filled")}
+          {tab("colors", "CORES", "paintpalette")}
         </View>
         <Pressable
           accessibilityRole="button"
@@ -128,108 +122,50 @@ export const HomeQuickCustomize = memo(function HomeQuickCustomize({ value, onCh
         </Pressable>
       </View>
 
-      <View style={{ flexDirection: "row", gap: s.px(4), marginTop: s.px(9), padding: s.px(3), borderRadius: s.px(11), backgroundColor: colors.secondary }}>
-        {tab("layout", "Layout", "rectangle.grid.2x2")}
-        {tab("theme", "Tema", "circle.lefthalf.filled")}
-        {tab("colors", "Cores", "paintpalette")}
-      </View>
+      {section === "colors" ? (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: s.px(5), marginTop: s.px(7) }}>
+          {(["buttons", "wallpaper"] as const).map((id) => {
+            const selected = colorSection === id;
+            return (
+              <Pressable key={id} accessibilityRole="button" accessibilityState={{ selected }} onPress={() => setColorSection(id)}
+                style={{ paddingHorizontal: s.px(11), minHeight: s.tap(28), justifyContent: "center", borderRadius: s.px(8), backgroundColor: selected ? colors.secondary : "transparent", borderWidth: selected ? 1 : 0, borderColor: colors.border }}>
+                <Text style={{ color: selected ? colors.foreground : colors.mutedForeground, fontSize: s.type(10, 8), fontWeight: selected ? "700" : "500" }}>{id === "buttons" ? "Botões" : "Papel de parede"}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      ) : null}
 
-      <View style={{ flex: 1, minHeight: 0, paddingTop: s.px(10) }}>
-        <Text style={{ color: colors.mutedForeground, fontSize: s.type(11, 8), fontWeight: "600", letterSpacing: 0.35, marginBottom: s.px(8) }}>{title.toUpperCase()}</Text>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ alignItems: "center", gap: s.px(8), paddingTop: s.px(8), paddingBottom: s.px(2), paddingRight: s.px(4) }}
+      >
+        {section === "layout" ? LAYOUTS.map((item) => option(
+          item.id, item.name, value.theme === "aurora" ? colorsOf(THEMES.find((theme) => theme.id === value.theme) ?? THEMES[0]!, value.mode).primary : colors.primary,
+          value.layout === item.id, `Usar layout ${item.name}`,
+          () => onChange({ ...value, layout: item.id }), item.note,
+        )) : null}
 
-        {section === "layout" ? (
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: s.px(7), alignContent: "flex-start" }}>
-            {LAYOUTS.map((item) => {
-              const selected = value.layout === item.id;
-              return (
-                <Pressable
-                  key={item.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Usar layout ${item.name}`}
-                  accessibilityState={{ selected }}
-                  onPress={() => onChange({ ...value, layout: item.id })}
-                  style={{
-                    width: "48.5%",
-                    minHeight: s.tap(48),
-                    justifyContent: "center",
-                    borderRadius: s.px(9),
-                    paddingHorizontal: s.px(8),
-                    paddingVertical: s.px(5),
-                    backgroundColor: selected ? colors.primary : colors.secondary,
-                    borderWidth: 1,
-                    borderColor: selected ? colors.primary : colors.border,
-                  }}
-                >
-                  <Text numberOfLines={1} style={{ color: selected ? colors.primaryForeground : colors.foreground, fontSize: s.type(11, 8), fontWeight: selected ? "700" : "500" }}>{item.name}</Text>
-                  <Text numberOfLines={1} style={{ color: selected ? colors.primaryForeground : colors.mutedForeground, opacity: selected ? 0.82 : 1, fontSize: s.type(9, 7), marginTop: 1 }}>{item.note}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        ) : null}
+        {section === "theme" ? THEMES.map((item) => option(
+          item.id, item.name, colorsOf(item, value.mode).primary,
+          value.theme === item.id, `Usar tema ${item.name}`,
+          () => onChange({ ...value, theme: item.id, photoOn: false }),
+        )) : null}
 
-        {section === "theme" ? (
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: s.px(6), alignContent: "flex-start" }}>
-            {THEMES.map((item) => {
-              const selected = value.theme === item.id;
-              const swatch = colorsOf(item, value.mode).primary;
-              return colorOption(
-                item.id,
-                item.name,
-                swatch,
-                selected,
-                `Usar tema ${item.name}`,
-                () => onChange({ ...value, theme: item.id, photoOn: false }),
-              );
-            })}
-          </View>
-        ) : null}
+        {section === "colors" && colorSection === "buttons" ? BUTTON_COLORS.map((item) => option(
+          item.id, item.name, item.color ?? colors.primary,
+          value.buttonColor === item.id, `Cor dos botões: ${item.name}`,
+          () => onChange({ ...value, buttonColor: item.id }),
+        )) : null}
 
-        {section === "colors" ? (
-          <>
-            <View style={{ flexDirection: "row", gap: s.px(5), padding: s.px(3), borderRadius: s.px(9), backgroundColor: colors.secondary, marginBottom: s.px(9) }}>
-              {([{ id: "buttons", label: "Botões" }, { id: "wallpaper", label: "Wallpaper" }] as const).map((item) => {
-                const selected = colorSection === item.id;
-                return (
-                  <Pressable
-                    key={item.id}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected }}
-                    onPress={() => setColorSection(item.id)}
-                    style={{ flex: 1, minHeight: s.tap(31), borderRadius: s.px(7), alignItems: "center", justifyContent: "center", backgroundColor: selected ? colors.card : "transparent" }}
-                  >
-                    <Text style={{ color: selected ? colors.foreground : colors.mutedForeground, fontSize: s.type(11, 8), fontWeight: selected ? "700" : "500" }}>{item.label}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: s.px(6), alignContent: "flex-start" }}>
-              {colorSection === "buttons"
-                ? BUTTON_COLORS.map((item) => colorOption(
-                    item.id,
-                    item.name,
-                    item.color ?? colors.primary,
-                    value.buttonColor === item.id,
-                    `Cor dos botões: ${item.name}`,
-                    () => onChange({ ...value, buttonColor: item.id }),
-                  ))
-                : WALLPAPER_COLORS.map((item) => colorOption(
-                    item.id,
-                    item.name,
-                    wallpaperColorOf(value.theme, item.id),
-                    value.wallpaperColor === item.id,
-                    `Cor do wallpaper: ${item.name}`,
-                    () => onChange({ ...value, wallpaperColor: item.id }),
-                  ))}
-            </View>
-          </>
-        ) : null}
-      </View>
-
-      <View style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingTop: s.px(8), marginTop: s.px(6), flexDirection: "row", alignItems: "center", gap: s.px(6) }}>
-        <Icon name="checkmark.circle.fill" size={s.px(14)} color={colors.primary} />
-        <Text style={{ color: colors.mutedForeground, fontSize: s.type(10, 8) }}>Alterações salvas automaticamente</Text>
-      </View>
+        {section === "colors" && colorSection === "wallpaper" ? WALLPAPER_COLORS.map((item) => option(
+          item.id, item.name, wallpaperColorOf(value.theme, item.id),
+          value.wallpaperColor === item.id, `Cor do papel de parede: ${item.name}`,
+          () => onChange({ ...value, wallpaperColor: item.id }),
+        )) : null}
+      </ScrollView>
+      <Text style={{ color: colors.mutedForeground, fontSize: s.type(9, 7), marginTop: s.px(3) }}>Toque em uma opção ou deslize para os lados • Salvo automaticamente</Text>
     </View>
   );
 });
