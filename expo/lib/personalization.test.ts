@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import { BRANDS } from "./brands";
-import { brandOf, channels, colorsOf, otherMode, LAYOUTS, cleanVehicle, DEFAULT_PERSONALIZATION, restorePersonalization, showsPhoto, THEMES, themeOf, withAlpha } from "./personalization";
+import { BUTTON_COLORS, brandOf, channels, colorsOf, colorsWithButtonColor, otherMode, LAYOUTS, cleanVehicle, DEFAULT_PERSONALIZATION, restorePersonalization, showsPhoto, THEMES, themeOf, withAlpha } from "./personalization";
 
 test("it starts with the Renault mark and the name LOGAN", () => {
   expect(brandOf(DEFAULT_PERSONALIZATION.brand)?.name).toBe("Renault");
@@ -47,6 +47,16 @@ test("every theme has its own colors, and an unknown theme falls back to the fir
   expect(themeOf("nada").id).toBe("colmeia");
   expect(channels("#0b121c")).toBe("11 18 28");
   expect(withAlpha("#0b121c", 0.5)).toBe("#0b121c80");
+});
+
+test("home button colors are saved, restored and safely fall back to the theme accent", () => {
+  expect(DEFAULT_PERSONALIZATION.buttonColor).toBe("tema");
+  expect(restorePersonalization({ ...DEFAULT_PERSONALIZATION, buttonColor: "azul" }).buttonColor).toBe("azul");
+  expect(restorePersonalization({ buttonColor: "neon" }).buttonColor).toBe("tema");
+  const base = colorsOf(themeOf("colmeia"), "escuro");
+  expect(colorsWithButtonColor(base, "tema")).toBe(base);
+  expect(colorsWithButtonColor(base, "azul")).toMatchObject({ primary: "#1769D2", primaryForeground: "#FFFFFF" });
+  expect(BUTTON_COLORS).toHaveLength(9);
 });
 
 test("all six home layouts are kept, with classic as the default and the chosen one restored after a restart", () => {
@@ -105,6 +115,12 @@ test("it starts in the dark mode, the day button switches to the light mode and 
   // Saved before the light mode existed, or damaged.
   expect(restorePersonalization({ theme: "brasa" }).mode).toBe("escuro");
   expect(restorePersonalization({ mode: "rosa" }).mode).toBe("escuro");
+});
+
+test("every custom button color keeps readable contrast", () => {
+  for (const choice of BUTTON_COLORS) {
+    if (choice.color && choice.foreground) expect(contrast(choice.color, choice.foreground)).toBeGreaterThan(4.5);
+  }
 });
 
 test("every theme has a light mode with a pale ground and dark lettering that reads by day, and keeps its dark mode", () => {
