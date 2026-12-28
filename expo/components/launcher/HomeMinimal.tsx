@@ -69,7 +69,7 @@ export const HomeMinimal = memo(function HomeMinimal({ hidden, time, date, brand
       </View>
 
       {/* The clock has the screen to itself */}
-      <View className="flex-1 items-center justify-center">
+      <View className="flex-1 items-center justify-center" style={{ transform: [{ translateY: -s.px(24) }] }}>
         <NativeClock
           time={time}
           date={date}
@@ -83,7 +83,7 @@ export const HomeMinimal = memo(function HomeMinimal({ hidden, time, date, brand
       </View>
 
       {/* The song, its three controls and the volume on one line */}
-      <View className="flex-row items-center" style={{ gap: s.px(24) }}>
+      <View className="flex-row items-center" style={{ gap: s.px(24), marginBottom: s.px(24) }}>
         <Pressable
           className="flex-1 justify-center active:opacity-60"
           style={{ minHeight: key }}
