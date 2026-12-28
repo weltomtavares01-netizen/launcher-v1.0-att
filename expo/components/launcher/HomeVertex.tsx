@@ -76,7 +76,7 @@ export const HomeVertex = memo(function HomeVertex({ hidden, width, time, date, 
             <View className="items-center justify-center overflow-hidden border-hairline border-border bg-secondary" style={{ width: Math.min(playerW * 0.60, s.px(148)), aspectRatio: 1, borderRadius: s.px(18) }}>
               {art ? <Image source={{ uri: art }} contentFit="cover" style={{ width: "100%", height: "100%" }} accessibilityLabel="Capa da música" onError={() => onBrokenCover(art)} /> : <Icon name="music.note" size={s.type(62, 32)} color={colors.primary} />}
             </View>
-            <Text className="font-semibold text-foreground" numberOfLines={1} style={{ width: "100%", flexShrink: 1, fontSize: s.type(19, 11), lineHeight: s.type(22, 13), textAlign: "center", marginTop: s.px(10), paddingHorizontal: s.px(4) }}>{title}</Text>
+            <Text className="font-semibold text-foreground" numberOfLines={1} style={{ color: colors.customButtons ? colors.primary : colors.foreground, width: "100%", flexShrink: 1, fontSize: s.type(19, 11), lineHeight: s.type(22, 13), textAlign: "center", marginTop: s.px(10), paddingHorizontal: s.px(4) }}>{title}</Text>
             <Text className="text-muted-foreground" numberOfLines={1} style={{ fontSize: s.type(14, 9), marginTop: s.px(4), width: "100%", textAlign: "center" }}>{track ? track.folderName : music.tracks.length ? "Escolha uma música" : "Abra Música para começar"}</Text>
           </Pressable>
           <Progress />
