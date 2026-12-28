@@ -37,7 +37,7 @@ import {
   openSystemScreen,
   requestDefaultLauncher,
 } from "@/lib/launcher";
-import { brandOf, colorsOf, DEFAULT_PERSONALIZATION, otherMode, type LayoutId, type Personalization, restorePersonalization, showsPhoto, themeOf, withAlpha } from "@/lib/personalization";
+import { brandOf, colorsOf, colorsWithButtonColor, DEFAULT_PERSONALIZATION, otherMode, type LayoutId, type Personalization, restorePersonalization, showsPhoto, themeOf, withAlpha } from "@/lib/personalization";
 import { forgetPhoto } from "@/lib/photo";
 import { addApp, assign, BUILTINS, DEFAULT_SLOTS, isFixed, keepOriginalLooks, matchApps, replaceApp, restoreSlots, preferredVideoApp, type Slot, slotLabel } from "@/lib/shortcuts";
 import { setThemeColors } from "@/lib/theme";
@@ -98,6 +98,8 @@ export default function Painel() {
   const light = look.mode === "claro";
   // The theme's colors by night or by day; the same object while the theme and the mode stay.
   const colors = colorsOf(theme, look.mode);
+  // Only HOME uses the selected accent; settings and other panels retain the theme's own colors.
+  const homeColors = useMemo(() => colorsWithButtonColor(colors, look.buttonColor), [colors, look.buttonColor]);
   // The opening covers the panel until the saved mark, name and theme are known, then shows them and lifts.
   const [lookReady, setLookReady] = useState(false);
   // It plays when the launcher starts and each time it comes back to the front, HOME above all: `awake` is false
@@ -139,6 +141,7 @@ export default function Painel() {
   }, []);
 
   const themeVars = useMemo(() => themeVarsOf(colors), [colors]);
+  const homeThemeVars = useMemo(() => themeVarsOf(homeColors), [homeColors]);
   // The owner's photo, while switched on, takes the place of the theme's wallpaper.
   const photo = showsPhoto(look) ? look.photo : null;
   // The same source from one render to the next, so the picture is not handed to the image view again each minute.
@@ -452,7 +455,9 @@ export default function Painel() {
         {homeVisible && wallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: photo ? withAlpha(colors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(colors.background, 0.2) }]} /> : undefined}
         </View>
         {homeVisible ? (
-          <Home
+          <ThemeColorsScope value={homeColors}>
+            <View style={[{ flex: 1 }, homeThemeVars]}>
+              <Home
             hidden={homeHidden}
             width={W}
             time={`${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`}
@@ -473,7 +478,9 @@ export default function Painel() {
             onPlayer={onPlayer}
             onOpenSlot={onOpenSlot}
             onHoldSlot={onHoldSlot}
-          />
+              />
+            </View>
+          </ThemeColorsScope>
         ) : null}
 
         {menu !== null && held && !panel ? (
