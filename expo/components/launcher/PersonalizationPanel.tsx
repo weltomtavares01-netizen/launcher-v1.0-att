@@ -57,7 +57,7 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   const [photoFailed, setPhotoFailed] = useState(false);
   // A prévia reaproveita o layout real da HOME com dados congelados e sem interação.
   const [gallery, setGallery] = useState<"layout" | "wallpaper" | "photo" | null>(section === "home" ? "layout" : null);
-  const [customizeTab, setCustomizeTab] = useState<"layout" | "theme" | "colors">("layout");
+  const [customizeTab, setCustomizeTab] = useState<"layout" | "theme" | "colors" | "vehicle">("layout");
   // Browsing themes and layouts updates only the selected values. Their previews are drawn from native gradients,
   // without loading or decoding wallpaper image files. The launcher itself is recolored once, on leaving.
   const [browsing, setBrowsing] = useState<{ theme?: ThemeId; layout?: LayoutId } | null>(null);
@@ -254,6 +254,7 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
                   { id: "layout", label: "Layouts", icon: "rectangle.grid.2x2" as const },
                   { id: "theme", label: "Temas", icon: "circle.lefthalf.filled" as const },
                   { id: "colors", label: "Cores", icon: "paintpalette" as const },
+                  { id: "vehicle", label: "Veículo", icon: "car" as const },
                 ] as const).map((tab) => {
                   const selected = customizeTab === tab.id;
                   return (
@@ -357,6 +358,69 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
                         </Pressable>
                       ) : null}
                       {photoFailed ? <Text className="text-muted-foreground" style={{ fontSize: s.type(9, 7) }}>Não foi possível carregar a foto.</Text> : null}
+                    </View>
+                  </>
+                ) : null}
+
+                {customizeTab === "vehicle" ? (
+                  <>
+                    <View style={{ marginBottom: s.px(2) }}>
+                      <Text className="font-semibold text-foreground" style={{ fontSize: s.type(14, 10) }}>Identidade do veículo</Text>
+                      <Text className="text-muted-foreground" style={{ fontSize: s.type(10, 8), marginTop: 2 }}>Personalize o nome e a marca exibidos na tela inicial.</Text>
+                    </View>
+                    <Text className="font-semibold text-foreground" style={{ fontSize: s.type(11, 8) }}>Nome exibido</Text>
+                    <TextInput
+                      value={text}
+                      onChangeText={rename}
+                      placeholder="Ex.: LOGAN"
+                      placeholderTextColor={colors.mutedForeground}
+                      accessibilityLabel="Nome do veículo"
+                      autoCapitalize="characters"
+                      autoCorrect={false}
+                      maxLength={VEHICLE_MAX}
+                      returnKeyType="done"
+                      style={{ minHeight: s.tap(42), borderRadius: s.px(9), paddingHorizontal: s.px(10), color: colors.foreground, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border, fontSize: s.type(15, 10) }}
+                    />
+                    {brand ? (
+                      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: s.px(6) }}>
+                        {brand.models.map((model) => (
+                          <Pill key={model} label={model} selected={value.vehicle === model} onPress={() => rename(model)} />
+                        ))}
+                      </View>
+                    ) : null}
+                    <Text className="font-semibold text-foreground" style={{ fontSize: s.type(11, 8), marginTop: s.px(3) }}>Montadora</Text>
+                    <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: s.px(7) }}>
+                      {[...BRANDS, null].map((item) => {
+                        const selected = (item?.id ?? null) === value.brand;
+                        return (
+                          <Pressable
+                            key={item?.id ?? "nenhuma"}
+                            accessibilityRole="button"
+                            accessibilityState={{ selected }}
+                            accessibilityLabel={item?.name ?? "Sem logo"}
+                            onPress={() => onChange({ ...value, brand: item?.id ?? null })}
+                            style={{ width: "48.5%", minHeight: s.tap(58), padding: s.px(7), borderRadius: s.px(9), borderWidth: selected ? 2 : 1, borderColor: selected ? colors.primary : colors.border, backgroundColor: selected ? colors.secondary : colors.background, flexDirection: "row", alignItems: "center", gap: s.px(8) }}
+                          >
+                            {item ? (
+                              <BrandLogo brand={item} size={s.type(28, 18)} color={selected ? colors.primary : colors.foreground} />
+                            ) : (
+                              <Icon name="xmark" android="close" size={s.type(23, 16)} color={colors.mutedForeground} />
+                            )}
+                            <Text className={selected ? "font-semibold text-primary" : "font-medium text-foreground"} numberOfLines={1} style={{ flex: 1, fontSize: s.type(11, 8) }}>{item?.name ?? "Sem logo"}</Text>
+                            {selected ? <Icon name="checkmark.circle.fill" size={s.px(13)} color={colors.primary} /> : null}
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                    <View style={{ flexDirection: "row", justifyContent: "flex-end", marginTop: s.px(4) }}>
+                      <TextButton
+                        label="Restaurar identidade"
+                        disabled={value.brand === DEFAULT_PERSONALIZATION.brand && value.vehicle === DEFAULT_PERSONALIZATION.vehicle}
+                        onPress={() => {
+                          setText(DEFAULT_PERSONALIZATION.vehicle);
+                          onChange({ ...value, brand: DEFAULT_PERSONALIZATION.brand, vehicle: DEFAULT_PERSONALIZATION.vehicle });
+                        }}
+                      />
                     </View>
                   </>
                 ) : null}
