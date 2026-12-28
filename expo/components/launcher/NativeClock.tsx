@@ -46,7 +46,7 @@ export function NativeClock({ time, date, clockSize, dateSize, clockColor, dateC
   const nativeProfile = useMemo(() => getNativeDeviceProfile(), []);
   const font = useLauncherFont();
 
-  if (NativeClockView && nativeProfile) {
+  if (NativeClockView && nativeProfile && !font.loaded) {
     return (
       <NativeClockView
         accessibilityLabel={`${time}, ${date}`}
