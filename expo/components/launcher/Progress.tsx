@@ -34,11 +34,7 @@ const LiveProgress = memo(function LiveProgress() {
   return <ProgressBar position={progress.position} duration={progress.duration} />;
 });
 
-const FrozenProgress = memo(function FrozenProgress() {
-  return <ProgressBar position={0} duration={0} />;
-});
-
-/** The live HOME follows playback; its personalization preview keeps the same bar frozen. */
-export const Progress = memo(function Progress({ frozen = false }: { frozen?: boolean }) {
-  return frozen ? <FrozenProgress /> : <LiveProgress />;
+/** The HOME progress bar always follows the live playback state. */
+export const Progress = memo(function Progress() {
+  return <LiveProgress />;
 });
