@@ -75,6 +75,13 @@ export function MusicPanel({
     if (!up()) onBack();
   };
 
+  // Returning to a tab always returns to its top-level list. In particular,
+  // tapping Álbuns again must leave an opened album and show every album.
+  const changeTab = (next: MusicTab) => {
+    setTab(next);
+    setAlbumUri(null);
+  };
+
   useEffect(() => {
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
       back();
@@ -215,7 +222,14 @@ export function MusicPanel({
             </Text>
           </View>
           <View className="flex-row items-center" style={{ gap: s.px(6) }}>
-            {path.length > 0 ? <RoundButton size={48} icon="chevron.left" label="Voltar à pasta anterior" onPress={() => setPath((current) => current.slice(0, -1))} /> : null}
+            {path.length > 0 || (tab === "albuns" && albumUri !== null) ? (
+              <RoundButton
+                size={48}
+                icon="chevron.left"
+                label={tab === "albuns" && albumUri !== null ? "Voltar à lista de álbuns" : "Voltar à pasta anterior"}
+                onPress={up}
+              />
+            ) : null}
             <RoundButton size={48} icon="arrow.clockwise" label="Atualizar biblioteca" onPress={() => { setReload((count) => count + 1); void music.rescan(); }} />
             <RoundButton size={48} icon="folder.badge.plus" label="Adicionar pasta ou pendrive" onPress={() => void music.addFolder()} />
           </View>
@@ -238,7 +252,7 @@ export function MusicPanel({
         />
         <View className="flex-row items-center justify-around border-hairline border-border bg-secondary" style={{ borderRadius: s.px(16), paddingVertical: s.px(5), marginTop: s.px(6), flexShrink: 0 }}>
           {TABS.map((item) => (
-            <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected: tab === item.id }} onPress={() => setTab(item.id)} className="flex-1 items-center justify-center active:opacity-60" style={{ minHeight: s.tap(42), gap: 2 }}>
+            <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected: tab === item.id }} onPress={() => changeTab(item.id)} className="flex-1 items-center justify-center active:opacity-60" style={{ minHeight: s.tap(42), gap: 2 }}>
               <Icon name={item.id === "pastas" ? "folder" : item.id === "albuns" ? "opticaldisc" : "music.note.list"} size={s.px(19)} color={tab === item.id ? colors.primary : colors.muted} />
               <Text style={{ color: tab === item.id ? colors.primary : colors.muted, fontSize: s.type(13, 9), fontWeight: tab === item.id ? "700" : "500" }}>{item.label}</Text>
             </Pressable>
