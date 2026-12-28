@@ -24,13 +24,14 @@ type Common = {
 const Glyph = memo(function Glyph({ slot, icon, size, glyph }: { slot: Slot; icon: string | undefined; size: number; glyph: number }) {
   const colors = useThemeColors();
   if (icon) return <Image source={{ uri: icon }} contentFit="contain" cachePolicy="memory-disk" transition={0} recyclingKey={icon} style={{ width: size, height: size }} />;
-  if (slot.kind === "builtin") return <Icon name={BUILTINS[slot.id].icon} android={BUILTINS[slot.id].android} size={glyph} color={colors.foreground} />;
-  return <Icon name={slot.kind === "app" ? "square.grid.2x2" : "plus"} size={glyph} color={colors.mutedForeground} />;
+  if (slot.kind === "builtin") return <Icon name={BUILTINS[slot.id].icon} android={BUILTINS[slot.id].android} size={glyph} color={colors.primaryForeground} />;
+  return <Icon name={slot.kind === "app" ? "square.grid.2x2" : "plus"} size={glyph} color={slot.kind === "app" ? colors.primaryForeground : colors.mutedForeground} />;
 });
 
 /** The nine shortcuts of the classic home screen, three by three. */
 export const ShortcutGrid = memo(function ShortcutGrid({ slots, apps, onOpen, onHold, box, gap, labelSize, rectangular = false }: Common & { box: number; gap: number; labelSize: number; rectangular?: boolean }) {
   const s = useScale();
+  const colors = useThemeColors();
   return (
     <View style={{ flex: 14, gap }}>
       {[0, 1, 2].map((row) => (
@@ -48,7 +49,16 @@ export const ShortcutGrid = memo(function ShortcutGrid({ slots, apps, onOpen, on
                 onPress={() => onOpen(slot, index)}
                 onLongPress={() => onHold(slot, index)}
               >
-                <View className="items-center justify-center border-hairline border-border bg-secondary" style={{ width: rectangular ? box * 1.46 : box, height: rectangular ? box * 0.86 : box, borderRadius: rectangular ? box * 0.15 : box * 0.24 }}>
+                <View
+                  className="items-center justify-center border-hairline"
+                  style={{
+                    width: rectangular ? box * 1.46 : box,
+                    height: rectangular ? box * 0.86 : box,
+                    borderRadius: rectangular ? box * 0.15 : box * 0.24,
+                    backgroundColor: slot.kind === "empty" ? colors.secondary : colors.primary,
+                    borderColor: slot.kind === "empty" ? colors.border : colors.primary,
+                  }}
+                >
                   <Glyph slot={slot} icon={slot.kind === "app" ? apps.get(slot.packageName)?.icon : undefined} size={rectangular ? box * 0.52 : box * 0.66} glyph={rectangular ? box * 0.48 : box * 0.42} />
                 </View>
                 <Text
@@ -70,6 +80,7 @@ export const ShortcutGrid = memo(function ShortcutGrid({ slots, apps, onOpen, on
 /** The same nine shortcuts in one bar along the foot of the other home screens; `bare` draws no surface behind them. */
 export const ShortcutBar = memo(function ShortcutBar({ slots, apps, onOpen, onHold, cardStyle, bare }: Common & { cardStyle: ViewStyle | undefined; bare?: boolean }) {
   const s = useScale();
+  const colors = useThemeColors();
   const glyph = s.type(60, 28);
   const label = s.type(20, 11);
   return (
@@ -90,8 +101,17 @@ export const ShortcutBar = memo(function ShortcutBar({ slots, apps, onOpen, onHo
             onPress={() => onOpen(slot, index)}
             onLongPress={() => onHold(slot, index)}
           >
-            <View className="items-center justify-center" style={{ width: glyph, height: glyph }}>
-              <Glyph slot={slot} icon={slot.kind === "app" ? apps.get(slot.packageName)?.icon : undefined} size={glyph} glyph={glyph * 0.72} />
+            <View
+              className="items-center justify-center border-hairline"
+              style={{
+                width: glyph,
+                height: glyph,
+                borderRadius: s.px(14),
+                backgroundColor: slot.kind === "empty" ? colors.secondary : colors.primary,
+                borderColor: slot.kind === "empty" ? colors.border : colors.primary,
+              }}
+            >
+              <Glyph slot={slot} icon={slot.kind === "app" ? apps.get(slot.packageName)?.icon : undefined} size={glyph * 0.76} glyph={glyph * 0.72} />
             </View>
             <Text
               className={slot.kind === "empty" ? "text-muted-foreground" : "text-foreground"}
