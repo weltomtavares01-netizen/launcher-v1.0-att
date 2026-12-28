@@ -48,6 +48,11 @@ export function RoundButton({
   );
 }
 
+/** A fixed header shortcut to tune the real home screen without opening the full settings panel. */
+export function HomeCustomizeButton({ onPress, size = 58 }: { onPress: () => void; size?: number }) {
+  return <RoundButton icon="slider.horizontal.3" android="tune" label="Personalizar tela inicial" onPress={onPress} size={size} />;
+}
+
 /** The dedicated button of the home screen that changes between the light mode, for the day, and the dark mode. */
 export function ModeButton({ light, onPress, size = 80 }: { light: boolean; onPress: () => void; size?: number }) {
   return <RoundButton icon={light ? "moon" : "sun.max"} label={light ? "Mudar para o modo escuro" : "Mudar para o modo claro"} onPress={onPress} size={size} />;
