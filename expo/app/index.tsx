@@ -451,6 +451,7 @@ export default function Painel() {
                       transform: editingHome ? [{ scale: homeScale }] : undefined,
                     }}
                   >
+                    <LauncherFontScope family={look.fontFamily} scale={look.fontScale}>
                     <Home
                       hidden={homeHidden}
                       width={homeW}
@@ -474,6 +475,7 @@ export default function Painel() {
                       onOpenSlot={onOpenSlot}
                       onHoldSlot={onHoldSlot}
                     />
+                    </LauncherFontScope>
                   </View>
                 </View>
               </ThemeColorsScope>
