@@ -61,8 +61,6 @@ export const ProceduralWallpaper = memo(function ProceduralWallpaper({
   mode: Mode;
 }) {
   const light = mode === "claro";
-  const accent = light ? "#294F78" : "#79B9F5";
-
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <LinearGradient
@@ -92,7 +90,7 @@ export const ProceduralWallpaper = memo(function ProceduralWallpaper({
         <>
           <View style={{ position: "absolute", width: "58%", aspectRatio: 1, right: "-14%", top: "-34%", borderRadius: 999, borderWidth: 1, borderColor: light ? "#6471801D" : "#D7E0EA12" }} />
           <View style={{ position: "absolute", width: "42%", aspectRatio: 1, right: "-6%", top: "-20%", borderRadius: 999, borderWidth: 1, borderColor: light ? "#64718018" : "#D7E0EA0E" }} />
-          <View style={{ position: "absolute", width: "72%", height: "1px", left: "14%", bottom: "25%", backgroundColor: light ? "#65717F18" : "#D7E0EA0D" }} />
+          <View style={{ position: "absolute", width: "72%", height: 1, left: "14%", bottom: "25%", backgroundColor: light ? "#65717F18" : "#D7E0EA0D" }} />
         </>
       ) : null}
 
@@ -107,7 +105,7 @@ export const ProceduralWallpaper = memo(function ProceduralWallpaper({
         <>
           <View style={{ position: "absolute", width: "52%", aspectRatio: 1, left: "-16%", bottom: "-38%", borderRadius: 999, borderWidth: 2, borderColor: light ? "#B94B3022" : "#FF704326" }} />
           <View style={{ position: "absolute", width: "35%", aspectRatio: 1, left: "-7%", bottom: "-24%", borderRadius: 999, borderWidth: 1, borderColor: light ? "#B94B301C" : "#FF70431D" }} />
-          <View style={{ position: "absolute", width: "75%", height: "1px", right: "-12%", top: "30%", backgroundColor: light ? "#B94B301A" : "#FF704318", transform: [{ rotate: "-20deg" }] }} />
+          <View style={{ position: "absolute", width: "75%", height: 1, right: "-12%", top: "30%", backgroundColor: light ? "#B94B301A" : "#FF704318", transform: [{ rotate: "-20deg" }] }} />
         </>
       ) : null}
 
@@ -115,7 +113,7 @@ export const ProceduralWallpaper = memo(function ProceduralWallpaper({
         <>
           <View style={{ position: "absolute", width: "62%", aspectRatio: 1, right: "-18%", bottom: "-42%", borderRadius: 999, borderWidth: 2, borderColor: light ? "#9B6B1926" : "#F5BC5526" }} />
           <View style={{ position: "absolute", width: "44%", aspectRatio: 1, right: "-8%", bottom: "-29%", borderRadius: 999, borderWidth: 1, borderColor: light ? "#9B6B191D" : "#F5BC551C" }} />
-          <View style={{ position: "absolute", width: "48%", height: "1px", left: "8%", top: "28%", backgroundColor: light ? "#9B6B191A" : "#F5BC5518" }} />
+          <View style={{ position: "absolute", width: "48%", height: 1, left: "8%", top: "28%", backgroundColor: light ? "#9B6B191A" : "#F5BC5518" }} />
         </>
       ) : null}
 
@@ -131,7 +129,7 @@ export const ProceduralWallpaper = memo(function ProceduralWallpaper({
         <>
           <View style={{ position: "absolute", width: "64%", aspectRatio: 1, left: "-22%", top: "-40%", borderRadius: 999, borderWidth: 2, borderColor: light ? "#7655B51F" : "#B99BFF20" }} />
           <View style={{ position: "absolute", width: "46%", aspectRatio: 1, left: "-12%", top: "-27%", borderRadius: 999, borderWidth: 1, borderColor: light ? "#7655B518" : "#B99BFF17" }} />
-          <View style={{ position: "absolute", width: "135%", height: "1px", right: "-18%", bottom: "24%", backgroundColor: light ? "#7655B51A" : "#B99BFF12", transform: [{ rotate: "13deg" }] }} />
+          <View style={{ position: "absolute", width: "135%", height: 1, right: "-18%", bottom: "24%", backgroundColor: light ? "#7655B51A" : "#B99BFF12", transform: [{ rotate: "13deg" }] }} />
         </>
       ) : null}
     </View>
