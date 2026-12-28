@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppsPanel } from "@/components/launcher/AppsPanel";
 import { HomeClassic } from "@/components/launcher/HomeClassic";
+import { HomeQuickCustomize } from "@/components/launcher/HomeQuickCustomize";
 import { HomeDrive } from "@/components/launcher/HomeDrive";
 import { HomeDash } from "@/components/launcher/HomeDash";
 import { HomeConsole } from "@/components/launcher/HomeConsole";
@@ -76,6 +77,7 @@ export default function Painel() {
 
   const [panel, setPanel] = useState<PanelState | null>(null);
   const [menu, setMenu] = useState<number | null>(null);
+  const [quickCustomizeOpen, setQuickCustomizeOpen] = useState(false);
   const [slots, setSlots] = useState<Slot[]>(DEFAULT_SLOTS);
   const [apps, setApps] = useState<InstalledApp[]>([]);
   const [appsLoading, setAppsLoading] = useState(launcherAvailable);
@@ -206,6 +208,7 @@ export default function Painel() {
         if (leavingOnErrand()) return;
         setMenu(null);
         setPanel(null);
+        setQuickCustomizeOpen(false);
         setOpening((current) => ({ run: (current?.run ?? 0) + 1, awake: false }));
         return;
       }
@@ -224,15 +227,24 @@ export default function Painel() {
     if (listOpen) refreshApps(120_000);
   }, [listOpen]);
 
-  // A home screen has nowhere to go back to: the back button closes what is open and otherwise stays here.
+  // A home screen has nowhere to go back to: back closes the quick editor first, then regular panels.
   useEffect(() => {
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (quickCustomizeOpen) {
+        setQuickCustomizeOpen(false);
+        return true;
+      }
       setMenu(null);
       setPanel((open) => (open?.kind === "settings" || open?.kind === "personalize" ? open.from : null));
       return true;
     });
     return () => subscription.remove();
-  }, []);
+  }, [quickCustomizeOpen]);
+
+  // Opening another full-screen panel closes the quick editor instead of leaving it waiting underneath.
+  useEffect(() => {
+    if (panel && quickCustomizeOpen) setQuickCustomizeOpen(false);
+  }, [panel, quickCustomizeOpen]);
 
   const appsByPackage = useMemo(() => new Map(apps.map((app) => [app.packageName, app])), [apps]);
 
@@ -339,9 +351,15 @@ export default function Painel() {
   // A biblioteca de pastas e músicas fica no botão próprio dentro do player.
   const openPlayer = () => setPanel({ kind: "playing" });
   const toggleMode = () => saveLook({ ...look, mode: otherMode(look.mode) });
-  const homeActions = useRef({ play, setDefault, openPlayer, toggleMode });
-  homeActions.current = { play, setDefault, openPlayer, toggleMode };
+  const openQuickCustomize = () => {
+    tick();
+    setMenu(null);
+    setQuickCustomizeOpen(true);
+  };
+  const homeActions = useRef({ play, setDefault, openPlayer, toggleMode, openQuickCustomize });
+  homeActions.current = { play, setDefault, openPlayer, toggleMode, openQuickCustomize };
   const onToggleMode = useCallback(() => homeActions.current.toggleMode(), []);
+  const onCustomize = useCallback(() => homeActions.current.openQuickCustomize(), []);
   const onPlay = useCallback(() => homeActions.current.play(), []);
   const onSetDefault = useCallback(() => void homeActions.current.setDefault(), []);
   const onPlayer = useCallback(() => homeActions.current.openPlayer(), []);
@@ -453,6 +471,7 @@ export default function Painel() {
                 cardStyle={cardStyle}
                 light={light}
                 onToggleMode={onToggleMode}
+                onCustomize={onCustomize}
                 offerDefault={launcherAvailable && !isDefault}
                 onSetDefault={onSetDefault}
                 onPlay={onPlay}
@@ -461,6 +480,16 @@ export default function Painel() {
                 onHoldSlot={onHoldSlot}
               />
             </View>
+          </ThemeColorsScope>
+        ) : null}
+
+        {quickCustomizeOpen && homeVisible && !panel ? (
+          <ThemeColorsScope value={homeColors}>
+            <HomeQuickCustomize
+              value={look}
+              onChange={saveLook}
+              onClose={() => setQuickCustomizeOpen(false)}
+            />
           </ThemeColorsScope>
         ) : null}
 
