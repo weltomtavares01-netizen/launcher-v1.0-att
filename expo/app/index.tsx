@@ -58,7 +58,7 @@ type PanelState =
   | { kind: "apps" }
   | { kind: "pick"; slot: number }
   | { kind: "settings"; from: PanelState | null }
-  | { kind: "personalize"; from: PanelState | null; section: "home" };
+  | { kind: "personalize"; from: PanelState | null };
 
 export default function Painel() {
   const window = useWindowDimensions();
@@ -340,7 +340,7 @@ export default function Painel() {
   const openPersonalization = () => {
     tick();
     setMenu(null);
-    setPanel({ kind: "personalize", from: null, section: "home" });
+    setPanel({ kind: "personalize", from: null });
   };
   const homeActions = useRef({ play, setDefault, openPlayer, toggleMode, openPersonalization });
   homeActions.current = { play, setDefault, openPlayer, toggleMode, openPersonalization };
