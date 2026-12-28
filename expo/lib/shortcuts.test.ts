@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { addApp, keepOriginalLooks, replaceApp, APPS_INDEX, assign, BUILTINS, DEFAULT_SLOTS, isDefaultSlot, matchApps, restoreSlots, type Slot, slotLabel } from "./shortcuts";
+import { addApp, keepOriginalLooks, replaceApp, APPS_INDEX, assign, BUILTINS, DEFAULT_SLOTS, isDefaultSlot, matchApps, preferredVideoApp, restoreSlots, type Slot, slotLabel } from "./shortcuts";
 
 const maps = { packageName: "com.google.android.apps.maps", label: "Maps" };
 const app: Slot = { kind: "app", ...maps };
@@ -74,6 +74,15 @@ test("a default shortcut finds its app by whole words of the name, whatever the 
   // Vídeo has no player of its own in the launcher: it opens the device's video app.
   expect(matchApps([...installed, { label: "Vídeo" }, { label: "Música" }], BUILTINS.video.find!)).toEqual([{ label: "Vídeo" }]);
   expect(matchApps([{ label: "MX Player" }, { label: "Music Player" }], BUILTINS.video.find!)).toEqual([{ label: "MX Player" }]);
+});
+
+test("Vídeo prefers the multimedia's native player over third-party video apps", () => {
+  const native = { packageName: "com.headunit.video", label: "Vídeo" };
+  const vlc = { packageName: "org.videolan.vlc", label: "VLC" };
+  const mx = { packageName: "com.mxtech.videoplayer", label: "MX Player" };
+  expect(preferredVideoApp([vlc, native, mx])).toEqual(native);
+  expect(preferredVideoApp([vlc])).toEqual(vlc);
+  expect(preferredVideoApp([vlc, mx])).toBeNull();
 });
 
 test("replacing the app of a shortcut keeps its icon and name and changes only what it opens", () => {
