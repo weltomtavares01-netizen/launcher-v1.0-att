@@ -49,7 +49,7 @@ export const palette = {
 } as const;
 
 export type ColorScheme = keyof typeof palette;
-export type ThemeColors = { [Key in keyof (typeof palette)[ColorScheme]]: string };
+export type ThemeColors = { [Key in keyof (typeof palette)[ColorScheme]]: string } & { customButtons?: boolean };
 
 // The theme the owner chose in Personalização; null until one is applied, when the palette above is used.
 let chosen: ThemeColors | null = null;
