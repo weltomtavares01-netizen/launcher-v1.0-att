@@ -14,14 +14,14 @@ import type { HomeProps } from "./home";
 import { Progress } from "./Progress";
 import { ShortcutBar } from "./Shortcuts";
 import { useScale } from "./scale";
-import { Icon, ModeButton } from "./ui";
+import { HomeCustomizeButton, Icon, ModeButton } from "./ui";
 
 /**
  * The second home screen: the clock and the maker's mark on one line at the top, the player with a large cover in
  * the middle beside the volume, and the nine shortcuts in one bar along the foot. The same parts as the classic
  * home screen, doing the same work.
  */
-export const HomeConsole = memo(function HomeConsole({ hidden, staticPreview = false, time, date, brand, vehicle, music, art, onBrokenCover, slots, apps, cardStyle, light, onToggleMode, offerDefault, onSetDefault, onPlay, onPlayer, onOpenSlot, onHoldSlot }: HomeProps) {
+export const HomeConsole = memo(function HomeConsole({ hidden, staticPreview = false, time, date, brand, vehicle, music, art, onBrokenCover, slots, apps, cardStyle, light, onToggleMode, onCustomize, offerDefault, onSetDefault, onPlay, onPlayer, onOpenSlot, onHoldSlot }: HomeProps) {
   const s = useScale();
   const colors = useThemeColors();
   const { track, state: player, volume } = music;
@@ -81,6 +81,7 @@ export const HomeConsole = memo(function HomeConsole({ hidden, staticPreview = f
             </Text>
           </Pressable>
         ) : undefined}
+        <HomeCustomizeButton onPress={onCustomize} size={58} />
         <ModeButton light={light} onPress={command(onToggleMode)} size={72} />
         <BrandMark brand={brand} vehicle={vehicle} />
       </View>
