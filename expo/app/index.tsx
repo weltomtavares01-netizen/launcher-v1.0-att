@@ -367,9 +367,10 @@ export default function Painel() {
   const W = turned ? window.height : window.width;
   const H = turned ? window.width : window.height;
 
-  // Fit component measurements to both actual window axes, with a small 4% safety margin
-  // for head-unit overscan and rounding. The HOME canvas itself remains exactly W × H.
-  const u = Math.min(W / 1280, H / 720) * 0.96;
+  // Fit component measurements to both actual window axes, with an 8% safety margin
+  // to slightly reduce the overall UI scale and prevent the interface from feeling zoomed in.
+  // The HOME canvas itself remains exactly W × H.
+  const u = Math.min(W / 1280, H / 720) * 0.92;
   const scale: Scale = useMemo(() => {
     const px = (n: number) => Math.round(n * u);
     return {
