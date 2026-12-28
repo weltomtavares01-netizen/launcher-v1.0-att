@@ -37,7 +37,7 @@ import {
   openSystemScreen,
   requestDefaultLauncher,
 } from "@/lib/launcher";
-import { brandOf, colorsOf, colorsWithButtonColor, DEFAULT_PERSONALIZATION, otherMode, type LayoutId, type Personalization, restorePersonalization, showsPhoto, themeOf, withAlpha } from "@/lib/personalization";
+import { brandOf, colorsOf, colorsWithButtonColor, DEFAULT_PERSONALIZATION, otherMode, type LayoutId, type Personalization, restorePersonalization, showsPhoto, themeOf, wallpaperColorOf, withAlpha } from "@/lib/personalization";
 import { forgetPhoto } from "@/lib/photo";
 import { addApp, assign, BUILTINS, DEFAULT_SLOTS, isFixed, keepOriginalLooks, matchApps, replaceApp, restoreSlots, preferredVideoApp, type Slot, slotLabel } from "@/lib/shortcuts";
 import { setThemeColors, ThemeColorsScope } from "@/lib/theme";
@@ -147,6 +147,7 @@ export default function Painel() {
   // The same source from one render to the next, so the picture is not handed to the image view again each minute.
   // Built-in wallpapers are procedural; only an optional personal photo uses an image file.
   const hasWallpaper = Boolean(photo) || theme.wallpaper;
+  const wallpaperAccent = wallpaperColorOf(theme.id, look.wallpaperColor);
   // Over a wallpaper the player card lets it show through without decoding bundled wallpaper images.
   const cardStyle = useMemo(() => (hasWallpaper ? { backgroundColor: withAlpha(colors.card, light ? 0.92 : 0.78) } : undefined), [hasWallpaper, colors, light]);
 
@@ -430,7 +431,7 @@ export default function Painel() {
             A photo comes in any shape, so it fills the panel and loses its edges instead of being distorted. */}
         <View style={[StyleSheet.absoluteFill, { display: homeHidden ? "none" : "flex" }]} pointerEvents="none">
         {homeVisible && photo ? <Image source={{ uri: photo }} contentFit="cover" cachePolicy="memory-disk" transition={0} style={StyleSheet.absoluteFill} accessible={false} /> : undefined}
-        {homeVisible && !photo && theme.wallpaper ? <ProceduralWallpaper theme={theme.id} mode={look.mode} /> : undefined}
+        {homeVisible && !photo && theme.wallpaper ? <ProceduralWallpaper theme={theme.id} mode={look.mode} accentColor={wallpaperAccent} /> : undefined}
         {/* A light tint keeps labels readable over personal photos and procedural gradient backgrounds. */}
         {homeVisible && hasWallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: photo ? withAlpha(colors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(colors.background, 0.2) }]} /> : undefined}
         </View>
