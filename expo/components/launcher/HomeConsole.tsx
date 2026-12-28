@@ -109,7 +109,7 @@ export const HomeConsole = memo(function HomeConsole({ hidden, time, date, brand
 
           <View className="flex-1 justify-between">
             <Pressable className="flex-1 active:opacity-60" accessibilityRole="button" accessibilityLabel={playerLabel} onPress={openPlayer}>
-              <Text className="font-semibold text-foreground" numberOfLines={1} style={{ fontSize: s.type(40, 16), lineHeight: s.type(40, 16) * 1.25 }}>
+              <Text className="font-semibold text-foreground" numberOfLines={1} style={{ color: colors.customButtons ? colors.primary : colors.foreground, fontSize: s.type(40, 16), lineHeight: s.type(40, 16) * 1.25 }}>
                 {track ? trackTitle(track.name) : "Nenhuma música tocando"}
               </Text>
               <Text className="text-muted-foreground" numberOfLines={1} style={{ fontSize: s.type(26, 13), lineHeight: s.type(26, 13) * 1.3, marginTop: s.px(4) }}>
