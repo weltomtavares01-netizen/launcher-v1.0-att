@@ -1,7 +1,8 @@
 import { Image } from "expo-image";
 import type { SFSymbol } from "expo-symbols";
 import { memo } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text } from "./LauncherText";
 import { NativeClock } from "./NativeClock";
 import { BrandMark } from "./BrandMark";
 import type { HomeProps } from "./home";
