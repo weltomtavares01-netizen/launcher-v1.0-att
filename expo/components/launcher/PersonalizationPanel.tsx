@@ -121,7 +121,8 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   const rename = (typed: string) => {
     const upper = typed.toUpperCase().slice(0, VEHICLE_MAX);
     setText(upper);
-    onChange({ ...value, vehicle: cleanVehicle(upper) });
+    const current = commitBrowsing();
+    onChange({ ...current, vehicle: cleanVehicle(upper) });
   };
 
   return (
@@ -316,7 +317,7 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
                             accessibilityRole="button"
                             accessibilityState={{ selected }}
                             accessibilityLabel={item?.name ?? "Sem logo"}
-                            onPress={() => onChange({ ...value, brand: item?.id ?? null })}
+                            onPress={() => { const current = commitBrowsing(); onChange({ ...current, brand: item?.id ?? null }); }}
                             style={{ width: "48.5%", minHeight: s.tap(58), padding: s.px(7), borderRadius: s.px(9), borderWidth: selected ? 2 : 1, borderColor: selected ? colors.primary : colors.border, backgroundColor: selected ? colors.secondary : colors.background, flexDirection: "row", alignItems: "center", gap: s.px(8) }}
                           >
                             {item ? (
