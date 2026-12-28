@@ -5,7 +5,7 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, Tex
 
 import { startErrand } from "@/lib/away";
 import { BRANDS } from "@/lib/brands";
-import { brandOf, cleanVehicle, colorsOf, DEFAULT_PERSONALIZATION, type LayoutId, LAYOUTS, type Personalization, showsPhoto, themeOf, type ThemeId, THEMES, VEHICLE_MAX, withAlpha } from "@/lib/personalization";
+import { BUTTON_COLORS, brandOf, cleanVehicle, colorsOf, colorsWithButtonColor, DEFAULT_PERSONALIZATION, type LayoutId, LAYOUTS, type Personalization, showsPhoto, themeOf, type ThemeId, THEMES, VEHICLE_MAX, withAlpha } from "@/lib/personalization";
 import { photoAvailable, pickPhoto } from "@/lib/photo";
 import { useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -53,7 +53,7 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   const brand = brandOf(value.brand);
   const isDefault =
     value.brand === DEFAULT_PERSONALIZATION.brand && value.vehicle === DEFAULT_PERSONALIZATION.vehicle && value.theme === DEFAULT_PERSONALIZATION.theme &&
-    value.layout === DEFAULT_PERSONALIZATION.layout && value.photo === null;
+    value.layout === DEFAULT_PERSONALIZATION.layout && value.buttonColor === DEFAULT_PERSONALIZATION.buttonColor && value.photo === null;
   const photoOn = showsPhoto(value);
   // Said under the photo when the last one chosen could not be kept.
   const [photoFailed, setPhotoFailed] = useState(false);
@@ -130,7 +130,10 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
     [previewPhoto, value.photo, value.mode, shownTheme],
   );
   const previewLayout = rested?.layout ?? value.layout;
-  const previewColors = useMemo(() => colorsOf(themeOf(rested?.theme ?? value.theme), value.mode), [rested?.theme, value.theme, value.mode]);
+  const previewColors = useMemo(
+    () => colorsWithButtonColor(colorsOf(themeOf(rested?.theme ?? value.theme), value.mode), value.buttonColor),
+    [rested?.theme, value.theme, value.mode, value.buttonColor],
+  );
   // The same dimming and see-through card as the home screen, in the previewed theme's colors.
   const previewOverlay = !previewWallpaper ? undefined : previewPhoto ? withAlpha(previewColors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(previewColors.background, 0.2);
   const previewCard = useMemo<ViewStyle | undefined>(
@@ -354,6 +357,45 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
                     <Icon name="plus" size={s.px(15)} color={colors.foreground} />
                     <Text className="text-foreground" style={{ fontSize: s.type(11, 8) }}>Adicionar foto</Text>
                   </Pressable>
+                </View>
+              </View>
+              <View style={{ flex: 0.82, minHeight: 0, borderRadius: s.px(12), backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, padding: s.px(10), justifyContent: "space-between" }}>
+                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                  <Text className="font-semibold text-foreground" style={{ fontSize: s.type(14, 9), letterSpacing: 0.8 }}>COR DOS BOTÕES</Text>
+                  <Text className="text-muted-foreground" style={{ fontSize: s.type(11, 8) }}>
+                    {BUTTON_COLORS.find((choice) => choice.id === value.buttonColor)?.name ?? "Padrão"}
+                  </Text>
+                </View>
+                <View style={{ flexDirection: "row", flexWrap: "wrap", alignContent: "center", justifyContent: "space-between", gap: s.px(5) }}>
+                  {BUTTON_COLORS.map((choice) => {
+                    const selected = value.buttonColor === choice.id;
+                    const swatch = choice.color ?? colors.primary;
+                    return (
+                      <Pressable
+                        key={choice.id}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Cor dos botões: ${choice.name}`}
+                        accessibilityState={{ selected }}
+                        onPress={() => onChange({ ...value, buttonColor: choice.id })}
+                        style={{
+                          width: "31%",
+                          minHeight: s.tap(34),
+                          flexDirection: "row",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          gap: s.px(4),
+                          borderRadius: s.px(8),
+                          borderWidth: selected ? 2 : 1,
+                          borderColor: selected ? colors.foreground : colors.border,
+                          paddingHorizontal: s.px(3),
+                          paddingVertical: s.px(3),
+                        }}
+                      >
+                        <View style={{ width: s.px(17), height: s.px(17), borderRadius: s.px(9), backgroundColor: swatch, borderWidth: 1, borderColor: colors.border }} />
+                        <Text className="text-foreground" numberOfLines={1} style={{ fontSize: s.type(10, 8) }}>{choice.name}</Text>
+                      </Pressable>
+                    );
+                  })}
                 </View>
               </View>
             </View>
