@@ -14,6 +14,7 @@ import { HomeVertex } from "@/components/launcher/HomeVertex";
 import { MusicPanel, type MusicTab } from "@/components/launcher/MusicPanel";
 import { NowPlayingPanel } from "@/components/launcher/NowPlayingPanel";
 import { PersonalizationPanel } from "@/components/launcher/PersonalizationPanel";
+import { LauncherFontScope } from "@/components/launcher/LauncherText";
 import { type Scale, ScaleContext } from "@/components/launcher/scale";
 import { SettingsPanel } from "@/components/launcher/SettingsPanel";
 import { SlotMenu } from "@/components/launcher/SlotMenu";
