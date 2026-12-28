@@ -1,7 +1,8 @@
 import { Image } from "expo-image";
 import { type SFSymbol, SymbolView } from "expo-symbols";
 import type { ReactNode } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text } from "./LauncherText";
 
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
