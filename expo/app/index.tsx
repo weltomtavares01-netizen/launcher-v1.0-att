@@ -382,6 +382,14 @@ export default function Painel() {
   }, [u, sideInset, pad.top, pad.bottom]);
   const { px, side } = scale;
   const topPad = px(36);
+  // When quick customization is open, reserve a right-side column for controls and scale the real HOME
+  // into the remaining left area. Wallpaper and HOME share the same transform, so the preview stays aligned.
+  const homeContentWidth = Math.max(1, W - side * 2);
+  const homeContentHeight = Math.max(1, H - pad.top - topPad - pad.bottom - px(16));
+  const quickPanelWidth = Math.min(px(420), homeContentWidth * 0.44);
+  const quickGap = px(14);
+  const quickHomeWidth = Math.max(1, homeContentWidth - quickPanelWidth - quickGap);
+  const quickHomeScale = quickHomeWidth / homeContentWidth;
   const previewFrame = useMemo<HomePreviewFrame>(() => ({
     width: W,
     height: H,
@@ -445,42 +453,52 @@ export default function Painel() {
           paddingBottom: pad.bottom + px(16),
         }}
       >
-        {/* Stretched to the panel, never cropped: the whole wallpaper shows on the 16:9 head unit and on wider phones alike.
-            A photo comes in any shape, so it fills the panel and loses its edges instead of being distorted. */}
-        <View style={[StyleSheet.absoluteFill, { display: homeHidden ? "none" : "flex" }]} pointerEvents="none">
-        {homeVisible && photo ? <Image source={{ uri: photo }} contentFit="cover" cachePolicy="memory-disk" transition={0} style={StyleSheet.absoluteFill} accessible={false} /> : undefined}
-        {homeVisible && !photo && theme.wallpaper ? <ProceduralWallpaper theme={theme.id} mode={look.mode} accentColor={wallpaperAccent} /> : undefined}
-        {/* A light tint keeps labels readable over personal photos and procedural gradient backgrounds. */}
-        {homeVisible && hasWallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: photo ? withAlpha(colors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(colors.background, 0.2) }]} /> : undefined}
-        </View>
         {homeVisible ? (
-          <ThemeColorsScope value={homeColors}>
-            <View style={[{ flex: 1 }, homeThemeVars]}>
-              <Home
-                hidden={homeHidden}
-                width={W}
-                time={`${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`}
-                date={`${WEEKDAYS[now.getDay()]}, ${now.getDate()} de ${MONTHS[now.getMonth()]}`}
-                brand={brandOf(look.brand)}
-                vehicle={look.vehicle}
-                music={homeMusic}
-                art={art}
-                onBrokenCover={setBrokenCover}
-                slots={slots}
-                apps={appsByPackage}
-                cardStyle={cardStyle}
-                light={light}
-                onToggleMode={onToggleMode}
-                onCustomize={onCustomize}
-                offerDefault={launcherAvailable && !isDefault}
-                onSetDefault={onSetDefault}
-                onPlay={onPlay}
-                onPlayer={onPlayer}
-                onOpenSlot={onOpenSlot}
-                onHoldSlot={onHoldSlot}
-              />
+          <View
+            pointerEvents={quickCustomizeOpen ? "none" : "auto"}
+            style={quickCustomizeOpen ? {
+              position: "absolute",
+              left: side + (quickHomeWidth - homeContentWidth) / 2,
+              top: pad.top + topPad,
+              width: homeContentWidth,
+              height: homeContentHeight,
+              transform: [{ scale: quickHomeScale }],
+            } : { flex: 1 }}
+          >
+            {/* Wallpaper and live HOME are kept in one stage, so they shrink together while editing. */}
+            <View style={[StyleSheet.absoluteFill, { display: homeHidden ? "none" : "flex" }]} pointerEvents="none">
+              {photo ? <Image source={{ uri: photo }} contentFit="cover" cachePolicy="memory-disk" transition={0} style={StyleSheet.absoluteFill} accessible={false} /> : undefined}
+              {!photo && theme.wallpaper ? <ProceduralWallpaper theme={theme.id} mode={look.mode} accentColor={wallpaperAccent} /> : undefined}
+              {hasWallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: photo ? withAlpha(colors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(colors.background, 0.2) }]} /> : undefined}
             </View>
-          </ThemeColorsScope>
+            <ThemeColorsScope value={homeColors}>
+              <View style={[{ flex: 1 }, homeThemeVars]}>
+                <Home
+                  hidden={homeHidden}
+                  width={W}
+                  time={`${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`}
+                  date={`${WEEKDAYS[now.getDay()]}, ${now.getDate()} de ${MONTHS[now.getMonth()]}`}
+                  brand={brandOf(look.brand)}
+                  vehicle={look.vehicle}
+                  music={homeMusic}
+                  art={art}
+                  onBrokenCover={setBrokenCover}
+                  slots={slots}
+                  apps={appsByPackage}
+                  cardStyle={cardStyle}
+                  light={light}
+                  onToggleMode={onToggleMode}
+                  onCustomize={onCustomize}
+                  offerDefault={launcherAvailable && !isDefault}
+                  onSetDefault={onSetDefault}
+                  onPlay={onPlay}
+                  onPlayer={onPlayer}
+                  onOpenSlot={onOpenSlot}
+                  onHoldSlot={onHoldSlot}
+                />
+              </View>
+            </ThemeColorsScope>
+          </View>
         ) : null}
 
         {quickCustomizeOpen && homeVisible && !panel ? (
@@ -489,6 +507,7 @@ export default function Painel() {
               value={look}
               onChange={saveLook}
               onClose={() => setQuickCustomizeOpen(false)}
+              width={quickPanelWidth}
             />
           </ThemeColorsScope>
         ) : null}
