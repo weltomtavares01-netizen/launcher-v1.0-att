@@ -20,7 +20,7 @@ import { type Scale, ScaleContext } from "@/components/launcher/scale";
 import { SettingsPanel } from "@/components/launcher/SettingsPanel";
 import { SlotMenu } from "@/components/launcher/SlotMenu";
 import { StartScreen } from "@/components/launcher/StartScreen";
-import { WALLPAPERS, WALLPAPERS_LIGHT } from "@/components/launcher/wallpapers";
+import { ProceduralWallpaper } from "@/components/launcher/ProceduralWallpaper";
 import { useNow } from "@/components/native/useNow";
 import { useToast } from "@/components/ui/Toast";
 import { appsSignature, restoreApps } from "@/lib/apps-cache";
@@ -145,10 +145,10 @@ export default function Painel() {
   // The owner's photo, while switched on, takes the place of the theme's wallpaper.
   const photo = showsPhoto(look) ? look.photo : null;
   // The same source from one render to the next, so the picture is not handed to the image view again each minute.
-  const wallpaper = useMemo(() => (photo ? { uri: photo } : (light ? WALLPAPERS_LIGHT : WALLPAPERS)[theme.id]), [photo, theme.id, light]);
-  // Over a wallpaper the player card lets it show through. The same object while the theme stays, so the home
-  // screen is not drawn again for it.
-  const cardStyle = useMemo(() => (wallpaper ? { backgroundColor: withAlpha(colors.card, light ? 0.92 : 0.78) } : undefined), [Boolean(wallpaper), colors, light]);
+  // Built-in wallpapers are procedural; only an optional personal photo uses an image file.
+  const hasWallpaper = Boolean(photo) || theme.wallpaper;
+  // Over a wallpaper the player card lets it show through without decoding bundled wallpaper images.
+  const cardStyle = useMemo(() => (hasWallpaper ? { backgroundColor: withAlpha(colors.card, light ? 0.92 : 0.78) } : undefined), [hasWallpaper, colors, light]);
 
   const saveSlots = (next: Slot[]) => {
     setSlots(next);
@@ -396,14 +396,6 @@ export default function Painel() {
   // there would draw it again unseen.
   const homeVisible = isForeground && (!opening || warm) && panel?.kind !== "personalize";
   const homeHidden = panel !== null;
-  // The wallpaper of the other mode is opened once the home screen has been showing for a moment.
-  const homeShowing = homeVisible && !opening;
-  const [spare, setSpare] = useState(false);
-  useEffect(() => {
-    if (!homeShowing) return setSpare(false);
-    const timer = setTimeout(() => setSpare(true), 1500);
-    return () => clearTimeout(timer);
-  }, [homeShowing]);
   // A cover that cannot be opened gives way to the note.
   const [brokenCover, setBrokenCover] = useState<string | null>(null);
   const art = music.cover && music.cover !== brokenCover ? music.cover : null;
@@ -437,22 +429,10 @@ export default function Painel() {
         {/* Stretched to the panel, never cropped: the whole wallpaper shows on the 16:9 head unit and on wider phones alike.
             A photo comes in any shape, so it fills the panel and loses its edges instead of being distorted. */}
         <View style={[StyleSheet.absoluteFill, { display: homeHidden ? "none" : "flex" }]} pointerEvents="none">
-        {homeVisible && photo ? <Image source={wallpaper} contentFit="cover" cachePolicy="memory-disk" transition={0} style={StyleSheet.absoluteFill} accessible={false} /> : undefined}
-        {/* Both pictures of the theme, by night and by day, each in its own view: the mode button only shows the
-            other one, already opened, instead of opening it while the colors have changed and the old picture
-            still shows. The one not in use comes a moment after the home screen, so the start does not wait for it. */}
-        {homeVisible && !photo && wallpaper ? (
-          <>
-            {(!light || spare) && WALLPAPERS[theme.id] ? (
-              <Image key="escuro" source={WALLPAPERS[theme.id]} contentFit="fill" style={[StyleSheet.absoluteFill, { opacity: light ? 0 : 1 }]} cachePolicy="memory-disk" transition={0} accessible={false} />
-            ) : undefined}
-            {(light || spare) && WALLPAPERS_LIGHT[theme.id] ? (
-              <Image key="claro" source={WALLPAPERS_LIGHT[theme.id]} contentFit="fill" style={[StyleSheet.absoluteFill, { opacity: light ? 1 : 0 }]} cachePolicy="memory-disk" transition={0} accessible={false} />
-            ) : undefined}
-          </>
-        ) : undefined}
-        {/* Dims the wallpaper so the clock, the date and the labels stay readable at a glance; a photo can be bright, so it is dimmed more. */}
-        {homeVisible && wallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: photo ? withAlpha(colors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(colors.background, 0.2) }]} /> : undefined}
+        {homeVisible && photo ? <Image source={{ uri: photo }} contentFit="cover" cachePolicy="memory-disk" transition={0} style={StyleSheet.absoluteFill} accessible={false} /> : undefined}
+        {homeVisible && !photo && theme.wallpaper ? <ProceduralWallpaper theme={theme.id} mode={look.mode} /> : undefined}
+        {/* A light tint keeps labels readable over personal photos and procedural gradient backgrounds. */}
+        {homeVisible && hasWallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: photo ? withAlpha(colors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(colors.background, 0.2) }]} /> : undefined}
         </View>
         {homeVisible ? (
           <ThemeColorsScope value={homeColors}>
