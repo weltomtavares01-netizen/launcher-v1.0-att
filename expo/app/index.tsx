@@ -374,14 +374,14 @@ export default function Painel() {
 
   // Fit the 1280 × 720 design canvas inside the complete available screen.
   // Use the tighter axis so a 1024 × 600 display never overflows horizontally or vertically.
-  const u = Math.min((W - pad.left - pad.right) / 1280, (H - pad.top - pad.bottom) / 720);
+  const u = (H - pad.top - pad.bottom) / 720;
   const sideInset = Math.max(pad.left, pad.right);
   const scale: Scale = useMemo(() => {
     const px = (n: number) => Math.round(n * u);
-    return { px, type: (n: number, min: number) => Math.max(min, px(n)), tap: (n: number) => Math.max(44, px(n)), side: sideInset, top: pad.top, bottom: pad.bottom };
+    return { px, type: (n: number, min: number) => Math.max(min, px(n)), tap: (n: number) => Math.max(44, px(n)), side: sideInset + px(64), top: pad.top, bottom: pad.bottom };
   }, [u, sideInset, pad.top, pad.bottom]);
   const { px, side } = scale;
-  const topPad = 0;
+  const topPad = px(36);
   const previewFrame = useMemo<HomePreviewFrame>(() => ({
     width: W,
     height: H,
@@ -395,7 +395,7 @@ export default function Painel() {
       paddingLeft: side,
       paddingRight: side,
       paddingTop: pad.top + topPad,
-      paddingBottom: pad.bottom,
+      paddingBottom: pad.bottom + px(16),
     },
   }), [W, H, window.width, window.height, turned, side, pad.top, pad.bottom, topPad, px]);
   const homeForLayout = (layout: LayoutId) => layout === "drive" ? HomeDrive : layout === "vertice" ? HomeVertex : layout === "console" ? HomeConsole : layout === "painel" ? HomeDash : layout === "minimo" ? HomeMinimal : HomeClassic;
