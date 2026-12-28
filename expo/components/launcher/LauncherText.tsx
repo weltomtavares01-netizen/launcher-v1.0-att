@@ -66,7 +66,7 @@ const FontContext = createContext<{ family: LauncherFontId; scale: number; loade
   loaded: false,
 });
 
-export function fontFamilyFor(id: LauncherFontId, weight?: TextProps["style"] extends infer _T ? string : string) {
+export function fontFamilyFor(id: LauncherFontId, weight?: string) {
   const faces = FONT_FACES[id];
   return weight === "600" || weight === "700" || weight === "bold" ? faces.semibold : faces.regular;
 }
