@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions, type ViewStyle } from "react-native";
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View, type ViewStyle } from "react-native";
 
 import { startErrand } from "@/lib/away";
 import { BRANDS } from "@/lib/brands";
@@ -45,7 +45,6 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
 }) {
   const s = useScale();
   const colors = useThemeColors();
-  const viewport = useWindowDimensions();
   // What is being typed keeps its spaces; what is saved is the cleaned name.
   const [text, setText] = useState(value.vehicle);
   const brand = brandOf(value.brand);
