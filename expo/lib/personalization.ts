@@ -17,6 +17,8 @@ export type ThemeColors = {
   destructiveForeground: string;
   border: string;
   input: string;
+  /** Present only when the owner explicitly selects a custom home-button color. */
+  customButtons?: boolean;
 };
 
 function colors(c: { background: string; card: string; secondary: string; border: string; primary: string; mutedForeground: string }): ThemeColors {
@@ -181,7 +183,7 @@ export function colorsOf(theme: Theme, mode: Mode): ThemeColors {
 export function colorsWithButtonColor(colors: ThemeColors, id: ButtonColorId): ThemeColors {
   const selected = BUTTON_COLORS.find((choice) => choice.id === id);
   if (!selected || selected.id === "tema") return colors;
-  return { ...colors, primary: selected.color, primaryForeground: selected.foreground };
+  return { ...colors, primary: selected.color, primaryForeground: selected.foreground, customButtons: true };
 }
 
 /** What the day and night button on the home screen changes to. */
