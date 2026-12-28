@@ -94,7 +94,7 @@ export const HomeMinimal = memo(function HomeMinimal({ hidden, time, date, brand
             onPlayer();
           }}
         >
-          <Text className={idle ? "text-muted-foreground" : "font-medium text-foreground"} numberOfLines={1} style={{ fontSize: s.type(30, 14), lineHeight: s.type(30, 14) * 1.3 }}>
+          <Text className={idle ? "text-muted-foreground" : "font-medium text-foreground"} numberOfLines={1} style={{ color: !idle && colors.customButtons ? colors.primary : idle ? colors.mutedForeground : colors.foreground, fontSize: s.type(30, 14), lineHeight: s.type(30, 14) * 1.3 }}>
             {title}
           </Text>
         </Pressable>
