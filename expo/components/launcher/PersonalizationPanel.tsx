@@ -51,7 +51,8 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   const brand = brandOf(value.brand);
   const isDefault =
     value.brand === DEFAULT_PERSONALIZATION.brand && value.vehicle === DEFAULT_PERSONALIZATION.vehicle && value.theme === DEFAULT_PERSONALIZATION.theme &&
-    value.layout === DEFAULT_PERSONALIZATION.layout && value.buttonColor === DEFAULT_PERSONALIZATION.buttonColor && value.photo === null;
+    value.layout === DEFAULT_PERSONALIZATION.layout && value.buttonColor === DEFAULT_PERSONALIZATION.buttonColor &&
+    value.wallpaperColor === DEFAULT_PERSONALIZATION.wallpaperColor && value.photo === null;
   const photoOn = showsPhoto(value);
   // Said under the photo when the last one chosen could not be kept.
   const [photoFailed, setPhotoFailed] = useState(false);
@@ -142,6 +143,38 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   const tileW = s.px(150);
   const themeW = s.px(264);
   const label = s.type(20, 12);
+  const colorOption = (
+    id: string,
+    name: string,
+    swatch: string,
+    selected: boolean,
+    accessibilityLabel: string,
+    onPress: () => void,
+  ) => (
+    <Pressable
+      key={id}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={{
+        width: "31.5%",
+        minHeight: s.tap(36),
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "flex-start",
+        gap: s.px(7),
+        borderRadius: s.px(9),
+        borderWidth: selected ? 2 : 1,
+        borderColor: selected ? colors.foreground : colors.border,
+        paddingHorizontal: s.px(7),
+        paddingVertical: s.px(4),
+      }}
+    >
+      <View style={{ width: s.px(17), height: s.px(17), borderRadius: s.px(9), backgroundColor: swatch, borderWidth: 1, borderColor: colors.border }} />
+      <Text className="text-foreground" numberOfLines={1} style={{ fontSize: s.type(11, 8) }}>{name}</Text>
+    </Pressable>
+  );
 
   return (
     <Panel title={section === "home" ? "Personalizar tela inicial" : "Personalizar veículo"} onBack={onBack} actions={<BrandMark brand={brand} vehicle={value.vehicle} />}>
@@ -385,43 +418,29 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
                   })}
                 </View>
                 <View style={{ flexDirection: "row", flexWrap: "wrap", gap: s.px(7) }}>
-                  {(colorPickerTab === "buttons" ? BUTTON_COLORS : WALLPAPER_COLORS).map((choice) => {
-                    const isButtonChoice = colorPickerTab === "buttons";
-                    const selected = isButtonChoice ? value.buttonColor === choice.id : value.wallpaperColor === choice.id;
-                    const swatch = isButtonChoice
-                      ? (choice.color ?? colors.primary)
-                      : wallpaperColorOf(shownTheme, choice.id);
-                    return (
-                      <Pressable
-                        key={choice.id}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Cor ${isButtonChoice ? "dos botões" : "do papel de parede"}: ${choice.name}`}
-                        accessibilityState={{ selected }}
-                        onPress={() => {
-                          onChange(isButtonChoice
-                            ? { ...value, buttonColor: choice.id }
-                            : { ...value, wallpaperColor: choice.id });
+                  {colorPickerTab === "buttons"
+                    ? BUTTON_COLORS.map((choice) => colorOption(
+                        choice.id,
+                        choice.name,
+                        choice.color ?? colors.primary,
+                        value.buttonColor === choice.id,
+                        `Cor dos botões: ${choice.name}`,
+                        () => {
+                          onChange({ ...value, buttonColor: choice.id });
                           setColorPickerOpen(false);
-                        }}
-                        style={{
-                          width: "31.5%",
-                          minHeight: s.tap(36),
-                          flexDirection: "row",
-                          alignItems: "center",
-                          justifyContent: "flex-start",
-                          gap: s.px(7),
-                          borderRadius: s.px(9),
-                          borderWidth: selected ? 2 : 1,
-                          borderColor: selected ? colors.foreground : colors.border,
-                          paddingHorizontal: s.px(7),
-                          paddingVertical: s.px(4),
-                        }}
-                      >
-                        <View style={{ width: s.px(17), height: s.px(17), borderRadius: s.px(9), backgroundColor: swatch, borderWidth: 1, borderColor: colors.border }} />
-                        <Text className="text-foreground" numberOfLines={1} style={{ fontSize: s.type(11, 8) }}>{choice.name}</Text>
-                      </Pressable>
-                    );
-                  })}
+                        },
+                      ))
+                    : WALLPAPER_COLORS.map((choice) => colorOption(
+                        choice.id,
+                        choice.name,
+                        wallpaperColorOf(shownTheme, choice.id),
+                        value.wallpaperColor === choice.id,
+                        `Cor do papel de parede: ${choice.name}`,
+                        () => {
+                          onChange({ ...value, wallpaperColor: choice.id });
+                          setColorPickerOpen(false);
+                        },
+                      ))}
                 </View>
               </View>
             </>
