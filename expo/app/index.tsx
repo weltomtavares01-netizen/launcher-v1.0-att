@@ -366,6 +366,8 @@ export default function Painel() {
   const turned = window.width < window.height;
   const W = turned ? window.height : window.width;
   const H = turned ? window.width : window.height;
+  // Keep the background full-screen, while giving the home layout a little room at both sides.
+  const homeW = W * 0.94;
 
   // Fit component measurements to both actual window axes, with a 12% safety margin
   // to further reduce the overall UI scale while keeping the HOME canvas exactly W × H.
@@ -445,9 +447,10 @@ export default function Painel() {
                 {!photo && theme.wallpaper ? <ProceduralWallpaper theme={theme.id} mode={look.mode} accentColor={wallpaperAccent} /> : undefined}
                 {hasWallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: photo ? withAlpha(colors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(colors.background, 0.2) }]} /> : undefined}
               </View>
-              <Home
+              <View style={{ width: homeW, flex: 1, alignSelf: "center" }}>
+                <Home
                 hidden={homeHidden}
-                width={W}
+                width={homeW}
                 time={`${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`}
                 date={`${WEEKDAYS[now.getDay()]}, ${now.getDate()} de ${MONTHS[now.getMonth()]}`}
                 brand={brandOf(look.brand)}
@@ -467,7 +470,8 @@ export default function Painel() {
                 onPlayer={onPlayer}
                 onOpenSlot={onOpenSlot}
                 onHoldSlot={onHoldSlot}
-              />
+                />
+              </View>
             </View>
           </ThemeColorsScope>
         ) : null}
