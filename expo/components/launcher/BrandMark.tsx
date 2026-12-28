@@ -1,4 +1,5 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "./LauncherText";
 import Svg, { Path } from "react-native-svg";
 
 import type { Brand } from "@/lib/brands";
