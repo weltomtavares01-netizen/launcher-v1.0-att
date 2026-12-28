@@ -446,41 +446,38 @@ export default function Painel() {
         }}
       >
         {homeVisible ? (
-          <View style={{ flex: 1 }}>
-            {/* Wallpaper and HOME remain at their normal full-screen size while the dock is open. */}
-            <View style={[StyleSheet.absoluteFill, { display: homeHidden ? "none" : "flex" }]} pointerEvents="none">
-              {photo ? <Image source={{ uri: photo }} contentFit="cover" cachePolicy="memory-disk" transition={0} style={StyleSheet.absoluteFill} accessible={false} /> : undefined}
-              {!photo && theme.wallpaper ? <ProceduralWallpaper theme={theme.id} mode={look.mode} accentColor={wallpaperAccent} /> : undefined}
-              {hasWallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: photo ? withAlpha(colors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(colors.background, 0.2) }]} /> : undefined}
-            </View>
-            <ThemeColorsScope value={homeColors}>
-              <View style={[{ flex: 1 }, homeThemeVars]}>
-                <Home
-                  hidden={homeHidden}
-                  width={W}
-                  time={`${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`}
-                  date={`${WEEKDAYS[now.getDay()]}, ${now.getDate()} de ${MONTHS[now.getMonth()]}`}
-                  brand={brandOf(look.brand)}
-                  vehicle={look.vehicle}
-                  music={homeMusic}
-                  art={art}
-                  onBrokenCover={setBrokenCover}
-                  slots={slots}
-                  apps={appsByPackage}
-                  cardStyle={cardStyle}
-                  light={light}
-                  onToggleMode={onToggleMode}
-                  onCustomize={onCustomize}
-                  offerDefault={launcherAvailable && !isDefault}
-                  onSetDefault={onSetDefault}
-                  onPlay={onPlay}
-                  onPlayer={onPlayer}
-                  onOpenSlot={onOpenSlot}
-                  onHoldSlot={onHoldSlot}
-                />
+          <ThemeColorsScope value={homeColors}>
+            <View style={[{ flex: 1 }, homeThemeVars]}>
+              <View style={[StyleSheet.absoluteFill, { display: homeHidden ? "none" : "flex" }]} pointerEvents="none">
+                {photo ? <Image source={{ uri: photo }} contentFit="cover" cachePolicy="memory-disk" transition={0} style={StyleSheet.absoluteFill} accessible={false} /> : undefined}
+                {!photo && theme.wallpaper ? <ProceduralWallpaper theme={theme.id} mode={look.mode} accentColor={wallpaperAccent} /> : undefined}
+                {hasWallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: photo ? withAlpha(colors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(colors.background, 0.2) }]} /> : undefined}
               </View>
-            </ThemeColorsScope>
-          </View>
+              <Home
+                hidden={homeHidden}
+                width={W}
+                time={`${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`}
+                date={`${WEEKDAYS[now.getDay()]}, ${now.getDate()} de ${MONTHS[now.getMonth()]}`}
+                brand={brandOf(look.brand)}
+                vehicle={look.vehicle}
+                music={homeMusic}
+                art={art}
+                onBrokenCover={setBrokenCover}
+                slots={slots}
+                apps={appsByPackage}
+                cardStyle={cardStyle}
+                light={light}
+                onToggleMode={onToggleMode}
+                onCustomize={onCustomize}
+                offerDefault={launcherAvailable && !isDefault}
+                onSetDefault={onSetDefault}
+                onPlay={onPlay}
+                onPlayer={onPlayer}
+                onOpenSlot={onOpenSlot}
+                onHoldSlot={onHoldSlot}
+              />
+            </View>
+          </ThemeColorsScope>
         ) : null}
 
         {quickCustomizeOpen && homeVisible && !panel ? (
