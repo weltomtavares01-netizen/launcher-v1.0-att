@@ -1,57 +1,222 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { memo } from "react";
 import { StyleSheet, View } from "react-native";
+import Svg, { Circle, Defs, Line, LinearGradient as SvgGradient, Path, Polygon, Rect, Stop } from "react-native-svg";
 
 import type { Mode, ThemeId } from "@/lib/personalization";
 
 type WallpaperColors = readonly [string, string, string];
 
 const BACKGROUNDS: Record<ThemeId, Record<Mode, WallpaperColors>> = {
-  onda: {
-    escuro: ["#020713", "#08234A", "#030A18"],
-    claro: ["#F7FBFF", "#C6DDF7", "#EAF3FF"],
-  },
-  lamina: {
-    escuro: ["#03070D", "#14243A", "#050A12"],
-    claro: ["#FAFCFF", "#CFDDED", "#EEF3F9"],
-  },
-  colmeia: {
-    escuro: ["#07090C", "#171B21", "#090B0E"],
-    claro: ["#F8F9FA", "#D9DEE4", "#EEF0F3"],
-  },
-  seda: {
-    escuro: ["#05080E", "#1A293B", "#080D16"],
-    claro: ["#FBFCFE", "#D5DFEA", "#EDF1F6"],
-  },
-  brasa: {
-    escuro: ["#090403", "#32100D", "#100706"],
-    claro: ["#FFF9F6", "#F2D6CB", "#F8ECE7"],
-  },
-  ambar: {
-    escuro: ["#090703", "#30210D", "#100B05"],
-    claro: ["#FFFCF4", "#F1E0B9", "#F8F1E2"],
-  },
-  aurora: {
-    escuro: ["#020908", "#0B3029", "#061411"],
-    claro: ["#F6FFFB", "#CBEADF", "#E9F6F1"],
-  },
-  violeta: {
-    escuro: ["#06040D", "#21163D", "#0B0717"],
-    claro: ["#FCFAFF", "#DED5F4", "#F0ECFA"],
-  },
-  noite: {
-    escuro: ["#0B121C", "#0B121C", "#0B121C"],
-    claro: ["#E9EEF5", "#E9EEF5", "#E9EEF5"],
-  },
-  preto: {
-    escuro: ["#000000", "#08090B", "#000000"],
-    claro: ["#FFFFFF", "#F3F4F6", "#FFFFFF"],
-  },
+  onda: { escuro: ["#020711", "#071A35", "#020711"], claro: ["#F7FBFF", "#D9E9FA", "#EFF5FC"] },
+  lamina: { escuro: ["#020407", "#0B1422", "#030609"], claro: ["#FAFCFF", "#DDE7F4", "#EFF3F8"] },
+  colmeia: { escuro: ["#030405", "#11151B", "#030405"], claro: ["#F8FAFC", "#DDE3EA", "#EEF1F5"] },
+  seda: { escuro: ["#02050B", "#12243A", "#03060D"], claro: ["#F8FBFF", "#D6E4F3", "#ECF3FA"] },
+  brasa: { escuro: ["#030303", "#100807", "#020202"], claro: ["#FFF9F7", "#F1DDD7", "#F8EFEB"] },
+  ambar: { escuro: ["#030302", "#171006", "#030302"], claro: ["#FFFCF6", "#F4E5C9", "#FAF3E8"] },
+  aurora: { escuro: ["#010806", "#05231E", "#020907"], claro: ["#F6FFFB", "#CDEBE1", "#EAF6F1"] },
+  violeta: { escuro: ["#03020A", "#10091D", "#03020A"], claro: ["#FCFAFF", "#E4D8F8", "#F3EFFB"] },
+  noite: { escuro: ["#0B121C", "#0B121C", "#0B121C"], claro: ["#E9EEF5", "#E9EEF5", "#E9EEF5"] },
+  preto: { escuro: ["#000000", "#08090B", "#000000"], claro: ["#FFFFFF", "#F3F4F6", "#FFFFFF"] },
+  carbono: { escuro: ["#020405", "#101820", "#020405"], claro: ["#F8FAFC", "#D8E0E8", "#EEF2F6"] },
+  titanio: { escuro: ["#03070C", "#142337", "#05090F"], claro: ["#F8FBFF", "#D6E1ED", "#ECF2F8"] },
+  noturno: { escuro: ["#01050B", "#071B2A", "#01050A"], claro: ["#F5FAFF", "#D5E6F1", "#EAF3F8"] },
+  pista: { escuro: ["#050505", "#17110D", "#030303"], claro: ["#FFFBF8", "#EADFD7", "#F6EFEA"] },
 };
 
+const HEX_GRID = Array.from({ length: 13 }, (_, row) =>
+  Array.from({ length: 10 }, (_, col) => {
+    const x = 34 + col * 56 + (row % 2 ? 28 : 0);
+    const y = 20 + row * 49;
+    return `M ${x} ${y - 16} L ${x + 14} ${y - 8} L ${x + 14} ${y + 8} L ${x} ${y + 16} L ${x - 14} ${y + 8} L ${x - 14} ${y - 8} Z`;
+  }).join(" ")
+).join(" ");
+
+const CARBON_LINES = Array.from({ length: 18 }, (_, i) => {
+  const x = i * 34 - 120;
+  return `M ${x} 0 L ${x + 420} 720 M ${x + 420} 0 L ${x} 720`;
+}).join(" ");
+
+const RAYS = Array.from({ length: 22 }, (_, i) => {
+  const y = 30 + i * 34;
+  const x = 1245 - i * 28;
+  return { x1: 1245, y1: 0, x2: Math.max(250, x), y2: y };
+});
+
+const ProceduralArtwork = memo(function ProceduralArtwork({ theme, light }: { theme: ThemeId; light: boolean }) {
+  const blue = light ? "#3975B5" : "#60B5FF";
+  const silver = light ? "#60758D" : "#AFC9E6";
+  const red = light ? "#B84B3D" : "#FF4B39";
+  const gold = light ? "#A8792F" : "#FFC56A";
+  const green = light ? "#238B72" : "#48E6BA";
+  const violet = light ? "#7652B4" : "#C08BFF";
+
+  return (
+    <Svg width="100%" height="100%" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" style={StyleSheet.absoluteFillObject}>
+      <Defs>
+        <SvgGradient id="blueWave" x1="0" y1="0" x2="1" y2="1">
+          <Stop offset="0" stopColor={light ? "#FFFFFF" : "#0B2445"} stopOpacity="0.04" />
+          <Stop offset="0.55" stopColor={blue} stopOpacity={light ? "0.22" : "0.48"} />
+          <Stop offset="1" stopColor={light ? "#FFFFFF" : "#020711"} stopOpacity="0.02" />
+        </SvgGradient>
+        <SvgGradient id="blueEdge" x1="0" y1="0" x2="1" y2="0">
+          <Stop offset="0" stopColor={light ? "#8CB9E8" : "#17375D"} stopOpacity="0.12" />
+          <Stop offset="0.55" stopColor={blue} stopOpacity="0.95" />
+          <Stop offset="1" stopColor={light ? "#739BC7" : "#A7D8FF"} stopOpacity="0.85" />
+        </SvgGradient>
+        <SvgGradient id="redEdge" x1="0" y1="0" x2="1" y2="0">
+          <Stop offset="0" stopColor={red} stopOpacity="0.08" />
+          <Stop offset="0.72" stopColor={red} stopOpacity="0.95" />
+          <Stop offset="1" stopColor="#FFB16B" stopOpacity="0.95" />
+        </SvgGradient>
+        <SvgGradient id="goldRays" x1="1" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor={light ? "#FFF4D7" : "#FFE2AE"} stopOpacity="0.95" />
+          <Stop offset="0.55" stopColor={gold} stopOpacity="0.32" />
+          <Stop offset="1" stopColor={gold} stopOpacity="0" />
+        </SvgGradient>
+        <SvgGradient id="greenRibbon" x1="0" y1="1" x2="1" y2="0">
+          <Stop offset="0" stopColor={green} stopOpacity="0.02" />
+          <Stop offset="0.55" stopColor={green} stopOpacity={light ? "0.20" : "0.32"} />
+          <Stop offset="1" stopColor="#0A493D" stopOpacity="0.03" />
+        </SvgGradient>
+        <SvgGradient id="violetEdge" x1="0" y1="0" x2="1" y2="1">
+          <Stop offset="0" stopColor={violet} stopOpacity="0.06" />
+          <Stop offset="0.7" stopColor={violet} stopOpacity="0.95" />
+          <Stop offset="1" stopColor="#F1B4FF" stopOpacity="0.85" />
+        </SvgGradient>
+        <SvgGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+          <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.02" />
+          <Stop offset="0.5" stopColor={silver} stopOpacity={light ? "0.26" : "0.22"} />
+          <Stop offset="1" stopColor="#FFFFFF" stopOpacity="0.01" />
+        </SvgGradient>
+      </Defs>
+
+      {theme === "onda" ? (
+        <>
+          <Path d="M-70 520 C210 500 415 438 615 330 C825 216 1025 186 1360 72 L1360 230 C1090 322 890 366 685 470 C420 604 178 640 -70 650 Z" fill="url(#blueWave)" />
+          <Path d="M-60 520 C220 500 420 438 620 330 C835 215 1040 184 1350 76" fill="none" stroke="url(#blueEdge)" strokeWidth="4" />
+          <Path d="M-40 548 C240 526 430 470 645 360 C875 245 1080 208 1345 120" fill="none" stroke={blue} strokeOpacity="0.22" strokeWidth="22" />
+          <Path d="M-50 650 C235 632 475 562 690 465 C930 356 1110 326 1340 266" fill="none" stroke={blue} strokeOpacity="0.15" strokeWidth="2" />
+        </>
+      ) : null}
+
+      {theme === "lamina" ? (
+        <>
+          <Polygon points="-120,0 160,0 745,720 475,720" fill="url(#metal)" opacity="0.55" />
+          <Polygon points="285,-40 360,-40 930,760 852,760" fill={light ? "#416B9A" : "#0A213B"} opacity="0.38" />
+          <Path d="M320 -35 L885 755" stroke={blue} strokeWidth="3" strokeOpacity="0.85" />
+          <Path d="M910 -45 L1285 485" stroke={silver} strokeWidth="2" strokeOpacity="0.38" />
+          <Path d="M-20 350 L260 720 M1020 -30 L1280 330" stroke="#FFFFFF" strokeWidth="1" strokeOpacity="0.12" />
+        </>
+      ) : null}
+
+      {theme === "colmeia" ? (
+        <>
+          <Path d={HEX_GRID} fill="none" stroke={silver} strokeWidth="1.5" strokeOpacity={light ? "0.20" : "0.19"} />
+          <Path d="M570 0 H820 Q862 0 882 38 H1280" fill="none" stroke={silver} strokeWidth="4" strokeOpacity="0.8" />
+          <Path d="M1280 504 H1055 L930 630 H760 L672 720" fill="none" stroke={silver} strokeWidth="5" strokeOpacity="0.88" />
+          <Path d="M0 0 H520" stroke="#FFFFFF" strokeWidth="1" strokeOpacity="0.08" />
+        </>
+      ) : null}
+
+      {theme === "seda" ? (
+        <>
+          <Path d="M-100 100 C125 245 270 80 470 188 C710 318 780 416 1030 298 C1165 235 1250 160 1380 52 L1380 200 C1200 330 1080 410 935 448 C690 512 570 310 385 270 C180 220 90 420 -100 520 Z" fill="url(#blueWave)" opacity="0.62" />
+          <Path d="M-100 100 C125 245 270 80 470 188 C710 318 780 416 1030 298 C1165 235 1250 160 1380 52" fill="none" stroke="url(#blueEdge)" strokeWidth="3" />
+          <Path d="M-100 400 C140 260 320 330 500 450 C700 585 890 594 1090 480 C1210 410 1280 365 1380 320" fill="none" stroke={blue} strokeWidth="3" strokeOpacity="0.78" />
+          <Path d="M-100 448 C160 312 332 390 506 500 C705 624 900 632 1102 526 C1230 460 1300 408 1380 378" fill="none" stroke={silver} strokeWidth="1" strokeOpacity="0.36" />
+        </>
+      ) : null}
+
+      {theme === "brasa" ? (
+        <>
+          <Path d={CARBON_LINES} fill="none" stroke={silver} strokeWidth="1" strokeOpacity={light ? "0.025" : "0.06"} />
+          <Path d="M80 662 C360 654 585 620 770 540 C980 450 1120 354 1320 204" fill="none" stroke={red} strokeWidth="16" strokeOpacity="0.11" />
+          <Path d="M80 662 C360 654 585 620 770 540 C980 450 1120 354 1320 204" fill="none" stroke="url(#redEdge)" strokeWidth="3" />
+          <Path d="M190 675 C470 658 660 613 850 526 C1030 445 1170 350 1340 230" fill="none" stroke={red} strokeWidth="1" strokeOpacity="0.45" />
+        </>
+      ) : null}
+
+      {theme === "ambar" ? (
+        <>
+          <Circle cx="1250" cy="0" r="280" fill="url(#goldRays)" opacity="0.28" />
+          {RAYS.map((ray, i) => <Line key={i} {...ray} stroke={i % 3 === 0 ? "#FFE3B4" : gold} strokeWidth={i % 4 === 0 ? 2 : 1} strokeOpacity={i % 3 === 0 ? "0.34" : "0.18"} />)}
+          <Path d="M1280 84 C1030 160 900 265 770 390" fill="none" stroke={gold} strokeWidth="2" strokeOpacity="0.38" />
+        </>
+      ) : null}
+
+      {theme === "aurora" ? (
+        <>
+          <Path d="M-80 520 C180 560 350 640 575 624 C820 606 925 476 1055 326 C1140 228 1230 110 1370 -40 L1370 270 C1240 415 1150 518 1040 594 C860 718 655 742 430 685 C240 635 85 598 -80 605 Z" fill="url(#greenRibbon)" />
+          <Path d="M-80 520 C180 560 350 640 575 624 C820 606 925 476 1055 326 C1140 228 1230 110 1370 -40" fill="none" stroke={green} strokeWidth="3" strokeOpacity="0.84" />
+          <Path d="M-60 590 C205 620 365 694 592 674 C820 654 945 520 1080 390 C1185 285 1270 190 1370 100" fill="none" stroke={green} strokeWidth="2" strokeOpacity="0.38" />
+          <Path d="M-80 430 C165 490 350 570 565 555 C785 540 900 410 1030 255" fill="none" stroke="#8DF5D8" strokeWidth="1" strokeOpacity="0.36" />
+        </>
+      ) : null}
+
+      {theme === "violeta" ? (
+        <>
+          <Polygon points="600,720 1000,500 1280,342 1280,720" fill={violet} opacity="0.07" />
+          <Path d="M-30 438 L620 618 L980 492 L1310 250" fill="none" stroke="url(#violetEdge)" strokeWidth="4" />
+          <Path d="M-30 488 L620 662 L1000 534 L1310 310" fill="none" stroke={violet} strokeWidth="1.5" strokeOpacity="0.42" />
+          <Path d="M0 690 H1280" stroke={violet} strokeWidth="1" strokeOpacity="0.16" />
+          <Path d="M985 500 L1280 340 L1280 530 L1110 620 Z" fill="url(#violetEdge)" opacity="0.12" />
+        </>
+      ) : null}
+
+      {theme === "carbono" ? (
+        <>
+          <Path d={CARBON_LINES} fill="none" stroke={silver} strokeWidth="1.2" strokeOpacity={light ? "0.08" : "0.13"} />
+          <Path d="M-100 600 L420 80 L535 80 L-100 720 Z" fill="url(#metal)" opacity="0.45" />
+          <Path d="M-40 620 L520 60" stroke={silver} strokeWidth="2" strokeOpacity="0.48" />
+          <Path d="M80 720 L760 40" stroke={blue} strokeWidth="1" strokeOpacity="0.3" />
+        </>
+      ) : null}
+
+      {theme === "titanio" ? (
+        <>
+          <Path d="M-100 560 C180 430 345 430 560 480 C800 535 1010 400 1380 130 L1380 255 C1020 548 800 650 560 590 C315 530 150 540 -100 670 Z" fill="url(#metal)" />
+          <Path d="M-100 560 C180 430 345 430 560 480 C800 535 1010 400 1380 130" fill="none" stroke={silver} strokeWidth="3" strokeOpacity="0.72" />
+          <Path d="M-100 670 C170 540 335 535 560 590 C800 650 1020 548 1380 255" fill="none" stroke={blue} strokeWidth="1.5" strokeOpacity="0.42" />
+          <Path d="M80 160 H1030" stroke={silver} strokeWidth="1" strokeOpacity="0.09" />
+        </>
+      ) : null}
+
+      {theme === "noturno" ? (
+        <>
+          <Circle cx="1040" cy="220" r="210" fill={blue} opacity="0.045" />
+          <Path d="M-60 475 C210 430 365 390 560 300 C760 208 965 185 1340 78" fill="none" stroke={blue} strokeWidth="2" strokeOpacity="0.66" />
+          <Path d="M-60 520 C210 475 390 430 580 345 C790 250 1000 220 1340 120" fill="none" stroke={silver} strokeWidth="1" strokeOpacity="0.32" />
+          <Path d="M-20 645 H1300" stroke={blue} strokeWidth="1" strokeOpacity="0.12" />
+        </>
+      ) : null}
+
+      {theme === "pista" ? (
+        <>
+          <Path d="M-100 680 C160 585 320 540 500 560 C755 588 920 410 1060 250 C1160 135 1250 80 1370 52" fill="none" stroke={red} strokeWidth="24" strokeOpacity="0.07" />
+          <Path d="M-100 680 C160 585 320 540 500 560 C755 588 920 410 1060 250 C1160 135 1250 80 1370 52" fill="none" stroke="url(#redEdge)" strokeWidth="3" />
+          <Path d="M-40 720 L250 430 M0 720 L285 435" stroke={silver} strokeWidth="1" strokeOpacity="0.16" />
+          <Path d="M1050 0 L1280 0 L1280 160" fill="none" stroke={gold} strokeWidth="2" strokeOpacity="0.42" />
+        </>
+      ) : null}
+
+      {theme === "noite" ? (
+        <>
+          <Path d="M0 560 C290 510 495 440 720 300 C930 170 1110 115 1280 75" fill="none" stroke={blue} strokeWidth="1.5" strokeOpacity="0.28" />
+          <Path d="M0 590 H1280" stroke={silver} strokeWidth="1" strokeOpacity="0.08" />
+        </>
+      ) : null}
+
+      {theme === "preto" ? (
+        <Rect x="0" y="0" width="1280" height="720" fill="#000000" opacity="0.01" />
+      ) : null}
+    </Svg>
+  );
+});
+
 /**
- * Lightweight, offline wallpaper made from native gradients and a few static vector shapes.
- * Keep this component free of images, blur effects and animation for low-memory head units.
+ * Wallpapers are code-drawn gradients and static vector paths. No raster backgrounds,
+ * network requests, image decoding, blur filters or animation are used.
  */
 export const ProceduralWallpaper = memo(function ProceduralWallpaper({
   theme,
@@ -60,7 +225,6 @@ export const ProceduralWallpaper = memo(function ProceduralWallpaper({
   theme: ThemeId;
   mode: Mode;
 }) {
-  const light = mode === "claro";
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <LinearGradient
@@ -69,69 +233,7 @@ export const ProceduralWallpaper = memo(function ProceduralWallpaper({
         end={{ x: 1, y: 1 }}
         style={StyleSheet.absoluteFill}
       />
-
-      {theme === "onda" ? (
-        <>
-          <View style={{ position: "absolute", width: "118%", height: "66%", left: "-9%", top: "39%", borderRadius: 999, borderWidth: 2, borderColor: light ? "#4285C522" : "#42A5FF26", transform: [{ rotate: "-13deg" }] }} />
-          <View style={{ position: "absolute", width: "108%", height: "53%", left: "-4%", top: "48%", borderRadius: 999, borderWidth: 1, borderColor: light ? "#4285C51C" : "#42A5FF20", transform: [{ rotate: "-13deg" }] }} />
-          <View style={{ position: "absolute", width: "38%", height: "38%", right: "-10%", top: "-16%", borderRadius: 999, backgroundColor: light ? "#FFFFFF55" : "#1D68B51A" }} />
-        </>
-      ) : null}
-
-      {theme === "lamina" ? (
-        <>
-          <View style={{ position: "absolute", width: "42%", height: "150%", left: "57%", top: "-25%", backgroundColor: light ? "#FFFFFF35" : "#8CB9E00D", transform: [{ rotate: "24deg" }] }} />
-          <View style={{ position: "absolute", width: "2%", height: "150%", left: "72%", top: "-25%", backgroundColor: light ? "#FFFFFF70" : "#A7D1F51A", transform: [{ rotate: "24deg" }] }} />
-          <View style={{ position: "absolute", width: "30%", height: "150%", left: "18%", top: "-25%", backgroundColor: light ? "#839DB51A" : "#8CB9E008", transform: [{ rotate: "24deg" }] }} />
-        </>
-      ) : null}
-
-      {theme === "colmeia" ? (
-        <>
-          <View style={{ position: "absolute", width: "58%", aspectRatio: 1, right: "-14%", top: "-34%", borderRadius: 999, borderWidth: 1, borderColor: light ? "#6471801D" : "#D7E0EA12" }} />
-          <View style={{ position: "absolute", width: "42%", aspectRatio: 1, right: "-6%", top: "-20%", borderRadius: 999, borderWidth: 1, borderColor: light ? "#64718018" : "#D7E0EA0E" }} />
-          <View style={{ position: "absolute", width: "72%", height: 1, left: "14%", bottom: "25%", backgroundColor: light ? "#65717F18" : "#D7E0EA0D" }} />
-        </>
-      ) : null}
-
-      {theme === "seda" ? (
-        <>
-          <View style={{ position: "absolute", width: "140%", height: "48%", left: "-20%", top: "18%", borderTopWidth: 1, borderBottomWidth: 1, borderColor: light ? "#5B76931C" : "#B4D2F015", transform: [{ rotate: "-17deg" }] }} />
-          <View style={{ position: "absolute", width: "140%", height: "34%", left: "-20%", top: "35%", borderTopWidth: 1, borderColor: light ? "#5B769318" : "#B4D2F010", transform: [{ rotate: "-17deg" }] }} />
-        </>
-      ) : null}
-
-      {theme === "brasa" ? (
-        <>
-          <View style={{ position: "absolute", width: "52%", aspectRatio: 1, left: "-16%", bottom: "-38%", borderRadius: 999, borderWidth: 2, borderColor: light ? "#B94B3022" : "#FF704326" }} />
-          <View style={{ position: "absolute", width: "35%", aspectRatio: 1, left: "-7%", bottom: "-24%", borderRadius: 999, borderWidth: 1, borderColor: light ? "#B94B301C" : "#FF70431D" }} />
-          <View style={{ position: "absolute", width: "75%", height: 1, right: "-12%", top: "30%", backgroundColor: light ? "#B94B301A" : "#FF704318", transform: [{ rotate: "-20deg" }] }} />
-        </>
-      ) : null}
-
-      {theme === "ambar" ? (
-        <>
-          <View style={{ position: "absolute", width: "62%", aspectRatio: 1, right: "-18%", bottom: "-42%", borderRadius: 999, borderWidth: 2, borderColor: light ? "#9B6B1926" : "#F5BC5526" }} />
-          <View style={{ position: "absolute", width: "44%", aspectRatio: 1, right: "-8%", bottom: "-29%", borderRadius: 999, borderWidth: 1, borderColor: light ? "#9B6B191D" : "#F5BC551C" }} />
-          <View style={{ position: "absolute", width: "48%", height: 1, left: "8%", top: "28%", backgroundColor: light ? "#9B6B191A" : "#F5BC5518" }} />
-        </>
-      ) : null}
-
-      {theme === "aurora" ? (
-        <>
-          <View style={{ position: "absolute", width: "132%", height: "56%", left: "-16%", top: "24%", borderTopWidth: 2, borderColor: light ? "#2D9B7B26" : "#4CE0B026", borderRadius: 999, transform: [{ rotate: "-11deg" }] }} />
-          <View style={{ position: "absolute", width: "116%", height: "48%", left: "-8%", top: "33%", borderTopWidth: 1, borderColor: light ? "#2D9B7B1E" : "#4CE0B01A", borderRadius: 999, transform: [{ rotate: "-11deg" }] }} />
-          <View style={{ position: "absolute", width: "32%", aspectRatio: 1, right: "4%", top: "-24%", borderRadius: 999, backgroundColor: light ? "#FFFFFF55" : "#4CE0B00C" }} />
-        </>
-      ) : null}
-
-      {theme === "violeta" ? (
-        <>
-          <View style={{ position: "absolute", width: "64%", aspectRatio: 1, left: "-22%", top: "-40%", borderRadius: 999, borderWidth: 2, borderColor: light ? "#7655B51F" : "#B99BFF20" }} />
-          <View style={{ position: "absolute", width: "46%", aspectRatio: 1, left: "-12%", top: "-27%", borderRadius: 999, borderWidth: 1, borderColor: light ? "#7655B518" : "#B99BFF17" }} />
-          <View style={{ position: "absolute", width: "135%", height: 1, right: "-18%", bottom: "24%", backgroundColor: light ? "#7655B51A" : "#B99BFF12", transform: [{ rotate: "13deg" }] }} />
-        </>
-      ) : null}
+      <ProceduralArtwork theme={theme} light={mode === "claro"} />
     </View>
   );
 });
