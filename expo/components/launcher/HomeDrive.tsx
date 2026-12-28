@@ -16,7 +16,7 @@ import { useThemeColors } from "@/lib/theme";
 
 /** Optional automotive layout using Nexor's own slots, navigation and player actions. */
 export const HomeDrive = memo(function HomeDrive({
-  hidden, staticPreview = false, width, time, date, brand, vehicle, music, art, onBrokenCover,
+  hidden, width, time, date, brand, vehicle, music, art, onBrokenCover,
   slots, apps, cardStyle, light, onToggleMode, offerDefault, onSetDefault, onPlay, onPlayer,
   onOpenSlot, onHoldSlot, onCustomize,
 }: HomeProps) {
@@ -77,7 +77,7 @@ export const HomeDrive = memo(function HomeDrive({
             <Text className="font-semibold text-foreground" numberOfLines={1} style={{ fontSize: s.type(21, 12), textAlign: "center", marginTop: s.px(14) }}>{track ? trackTitle(track.name) : "Nenhuma música"}</Text>
             <Text className="text-muted-foreground" numberOfLines={1} style={{ fontSize: s.type(15, 9), textAlign: "center", marginTop: s.px(5) }}>{track ? track.folderName : music.tracks.length ? "Toque para escolher uma faixa" : "Conecte seu pendrive"}</Text>
           </Pressable>
-          <Progress frozen={staticPreview} />
+          <Progress />
           <View className="flex-row items-center justify-between">
             {control("backward.end.fill", "Faixa anterior", music.back, idle)}
             <Pressable className="items-center justify-center bg-primary active:opacity-80" style={{ width: s.tap(76), height: s.tap(76), borderRadius: s.tap(76) / 2 }} accessibilityRole="button" accessibilityLabel={player.playing ? "Pausar" : "Tocar"} onPress={onPlay}>
