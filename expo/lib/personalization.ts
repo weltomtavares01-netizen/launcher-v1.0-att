@@ -218,7 +218,7 @@ export const WALLPAPER_COLORS = [
 export type WallpaperColorId = (typeof WALLPAPER_COLORS)[number]["id"];
 
 /** Android system font families: no font files or extra runtime downloads are required. */
-export type LauncherFontId = "sans-serif" | "sans-serif-medium" | "sans-serif-condensed" | "sans-serif-light" | "serif" | "monospace";
+export type LauncherFontId = "inter" | "rajdhani" | "orbitron" | "exo2" | "spaceGrotesk" | "montserrat";
 
 const THEME_WALLPAPER_ACCENTS: Record<ThemeId, string> = {
   onda: "#55AFFF",
@@ -305,7 +305,7 @@ export function restorePersonalization(raw: unknown): Personalization {
     wallpaperColor: WALLPAPER_COLORS.some((choice) => choice.id === saved.wallpaperColor) ? (saved.wallpaperColor as WallpaperColorId) : DEFAULT_PERSONALIZATION.wallpaperColor,
     photo,
     photoOn: photo !== null && saved.photoOn === true,
-    fontFamily: ["sans-serif", "sans-serif-medium", "sans-serif-condensed", "sans-serif-light", "serif", "monospace"].includes(String(saved.fontFamily)) ? (saved.fontFamily as LauncherFontId) : DEFAULT_PERSONALIZATION.fontFamily,
+    fontFamily: ["inter", "rajdhani", "orbitron", "exo2", "spaceGrotesk", "montserrat"].includes(String(saved.fontFamily)) ? (saved.fontFamily as LauncherFontId) : DEFAULT_PERSONALIZATION.fontFamily,
     fontScale: typeof saved.fontScale === "number" && Number.isFinite(saved.fontScale) ? Math.max(0.85, Math.min(1.2, saved.fontScale)) : DEFAULT_PERSONALIZATION.fontScale,
   };
 }
