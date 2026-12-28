@@ -356,9 +356,10 @@ export default function Painel() {
   // During customization the single, live HOME instance is scaled into the left workspace.
   // This keeps its real player, shortcuts and state; no second preview tree is mounted.
   const editingHome = panel?.kind === "personalize";
-  const homePaneW = W * 0.60;
-  const homeDisplayScale = homePaneW / W;
-  const homeW = editingHome ? W : W * 0.94;
+  // A true side-by-side workspace: render the one live HOME at the left pane's actual width.
+  // No overlay and no transform that could shrink the HOME under the controls.
+  const homePaneW = W * 0.56;
+  const homeW = editingHome ? homePaneW : W * 0.94;
 
   // Fit component measurements to both actual window axes, with a 12% safety margin
   // to further reduce the overall UI scale while keeping the HOME canvas exactly W × H.
@@ -417,64 +418,55 @@ export default function Painel() {
           transform: [{ rotate: turned ? "90deg" : "0deg" }],
         }}
       >
-        <View style={{ flex: 1, flexDirection: editingHome ? "row" : "column" }}>
+        <View style={{ flex: 1, flexDirection: editingHome ? "row" : "column", minWidth: 0, minHeight: 0 }}>
           <View
             style={{
               width: editingHome ? homePaneW : "100%",
               flex: editingHome ? 0 : 1,
               height: H,
+              minWidth: 0,
               overflow: "hidden",
             }}
           >
-            <View
-              style={{
-                position: editingHome ? "absolute" : "relative",
-                width: W,
-                height: H,
-                left: editingHome ? -(W - homePaneW) / 2 : 0,
-                transform: editingHome ? [{ scale: homeDisplayScale }] : undefined,
-              }}
-            >
-              {homeVisible ? (
-                <ThemeColorsScope value={homeColors}>
-                  <View style={[{ flex: 1 }, homeThemeVars]}>
-                    <View style={[StyleSheet.absoluteFill, { display: homeHidden ? "none" : "flex" }]} pointerEvents="none">
-                      {photo ? <Image source={{ uri: photo }} contentFit="cover" cachePolicy="memory-disk" transition={0} style={StyleSheet.absoluteFill} accessible={false} /> : undefined}
-                      {!photo && theme.wallpaper ? <ProceduralWallpaper theme={theme.id} mode={look.mode} accentColor={wallpaperAccent} /> : undefined}
-                      {hasWallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: photo ? withAlpha(colors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(colors.background, 0.2) }]} /> : undefined}
-                    </View>
-                    <View style={{ width: homeW, flex: 1, alignSelf: "center" }}>
-                      <Home
-                        hidden={homeHidden}
-                        width={homeW}
-                        time={`${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`}
-                        date={`${WEEKDAYS[now.getDay()]}, ${now.getDate()} de ${MONTHS[now.getMonth()]}`}
-                        brand={brandOf(look.brand)}
-                        vehicle={look.vehicle}
-                        music={homeMusic}
-                        art={art}
-                        onBrokenCover={setBrokenCover}
-                        slots={slots}
-                        apps={appsByPackage}
-                        cardStyle={cardStyle}
-                        light={light}
-                        onToggleMode={onToggleMode}
-                        onCustomize={onCustomize}
-                        offerDefault={launcherAvailable && !isDefault}
-                        onSetDefault={onSetDefault}
-                        onPlay={onPlay}
-                        onPlayer={onPlayer}
-                        onOpenSlot={onOpenSlot}
-                        onHoldSlot={onHoldSlot}
-                      />
-                    </View>
+            {homeVisible ? (
+              <ThemeColorsScope value={homeColors}>
+                <View style={[{ flex: 1, width: "100%" }, homeThemeVars]}>
+                  <View style={[StyleSheet.absoluteFill, { display: homeHidden ? "none" : "flex" }]} pointerEvents="none">
+                    {photo ? <Image source={{ uri: photo }} contentFit="cover" cachePolicy="memory-disk" transition={0} style={StyleSheet.absoluteFill} accessible={false} /> : undefined}
+                    {!photo && theme.wallpaper ? <ProceduralWallpaper theme={theme.id} mode={look.mode} accentColor={wallpaperAccent} /> : undefined}
+                    {hasWallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: photo ? withAlpha(colors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(colors.background, 0.2) }]} /> : undefined}
                   </View>
-                </ThemeColorsScope>
-              ) : null}
-            </View>
+                  <View style={{ width: homeW, flex: 1, alignSelf: "center", minWidth: 0 }}>
+                    <Home
+                      hidden={homeHidden}
+                      width={homeW}
+                      time={`${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`}
+                      date={`${WEEKDAYS[now.getDay()]}, ${now.getDate()} de ${MONTHS[now.getMonth()]}`}
+                      brand={brandOf(look.brand)}
+                      vehicle={look.vehicle}
+                      music={homeMusic}
+                      art={art}
+                      onBrokenCover={setBrokenCover}
+                      slots={slots}
+                      apps={appsByPackage}
+                      cardStyle={cardStyle}
+                      light={light}
+                      onToggleMode={onToggleMode}
+                      onCustomize={onCustomize}
+                      offerDefault={launcherAvailable && !isDefault}
+                      onSetDefault={onSetDefault}
+                      onPlay={onPlay}
+                      onPlayer={onPlayer}
+                      onOpenSlot={onOpenSlot}
+                      onHoldSlot={onHoldSlot}
+                    />
+                  </View>
+                </View>
+              </ThemeColorsScope>
+            ) : null}
           </View>
           {editingHome ? (
-            <View style={{ flex: 1, minWidth: 0, height: H }}>
+            <View style={{ flex: 1, minWidth: 0, height: H, overflow: "hidden" }}>
               <PersonalizationPanel
                 value={look}
                 onChange={saveLook}
