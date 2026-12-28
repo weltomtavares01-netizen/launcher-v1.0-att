@@ -43,6 +43,11 @@ const RAYS = Array.from({ length: 13 }, (_, i) => {
   return { x1: 1245, y1: 0, x2: Math.max(250, x), y2: y };
 });
 
+function rgba(hex: string, opacity: number): string {
+  const channels = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
+  return `rgba(${channels[0]}, ${channels[1]}, ${channels[2]}, ${opacity})`;
+}
+
 const ProceduralArtwork = memo(function ProceduralArtwork({ theme, light, accentColor }: { theme: ThemeId; light: boolean; accentColor: string }) {
   // One controlled accent keeps the composition coherent when the owner changes the wallpaper color.
   const blue = accentColor;
@@ -61,9 +66,9 @@ const ProceduralArtwork = memo(function ProceduralArtwork({ theme, light, accent
           <Stop offset="1" stopColor={light ? "#FFFFFF" : "#020711"} stopOpacity="0.02" />
         </SvgGradient>
         <SvgGradient id="blueEdge" x1="0" y1="0" x2="1" y2="0">
-          <Stop offset="0" stopColor={light ? "#8CB9E8" : "#17375D"} stopOpacity="0.12" />
-          <Stop offset="0.55" stopColor={blue} stopOpacity="0.95" />
-          <Stop offset="1" stopColor={light ? "#739BC7" : "#A7D8FF"} stopOpacity="0.85" />
+          <Stop offset="0" stopColor={blue} stopOpacity="0.18" />
+          <Stop offset="0.55" stopColor={blue} stopOpacity="0.88" />
+          <Stop offset="1" stopColor={blue} stopOpacity="0.62" />
         </SvgGradient>
         <SvgGradient id="redEdge" x1="0" y1="0" x2="1" y2="0">
           <Stop offset="0" stopColor={red} stopOpacity="0.08" />
@@ -71,7 +76,7 @@ const ProceduralArtwork = memo(function ProceduralArtwork({ theme, light, accent
           <Stop offset="1" stopColor={accentColor} stopOpacity="0.72" />
         </SvgGradient>
         <SvgGradient id="goldRays" x1="1" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={light ? "#FFF4D7" : "#FFE2AE"} stopOpacity="0.95" />
+          <Stop offset="0" stopColor={gold} stopOpacity="0.78" />
           <Stop offset="0.55" stopColor={gold} stopOpacity="0.32" />
           <Stop offset="1" stopColor={gold} stopOpacity="0" />
         </SvgGradient>
@@ -88,7 +93,7 @@ const ProceduralArtwork = memo(function ProceduralArtwork({ theme, light, accent
         <SvgGradient id="metal" x1="0" y1="0" x2="1" y2="1">
           <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.02" />
           <Stop offset="0.5" stopColor={silver} stopOpacity={light ? "0.26" : "0.22"} />
-          <Stop offset="1" stopColor="#FFFFFF" stopOpacity="0.01" />
+          <Stop offset="1" stopColor={accentColor} stopOpacity="0.015" />
         </SvgGradient>
       </Defs>
 
@@ -236,7 +241,12 @@ export const ProceduralWallpaper = memo(function ProceduralWallpaper({
         end={{ x: 1, y: 1 }}
         style={StyleSheet.absoluteFill}
       />
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: accentColor, opacity: mode === "claro" ? 0.025 : 0.045 }]} />
+      <LinearGradient
+        colors={[rgba(accentColor, mode === "claro" ? 0.035 : 0.055), rgba(accentColor, mode === "claro" ? 0.13 : 0.19), rgba(accentColor, mode === "claro" ? 0.025 : 0.045)]}
+        start={{ x: 0.05, y: 0.15 }}
+        end={{ x: 0.95, y: 0.85 }}
+        style={StyleSheet.absoluteFill}
+      />
       <ProceduralArtwork theme={theme} light={mode === "claro"} accentColor={accentColor} />
     </View>
   );
