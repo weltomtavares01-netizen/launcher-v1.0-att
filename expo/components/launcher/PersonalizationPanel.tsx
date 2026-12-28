@@ -50,7 +50,7 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   // Said under the photo when the last one chosen could not be kept.
   const [photoFailed, setPhotoFailed] = useState(false);
   // A prévia reaproveita o layout real da HOME com dados congelados e sem interação.
-  const [gallery, setGallery] = useState<"layout" | "wallpaper" | "photo" | null>(section === "home" ? "layout" : null);
+  const [gallery, setGallery] = useState<"layout" | "wallpaper" | "photo" | null>("layout");
   const [customizeTab, setCustomizeTab] = useState<"layout" | "theme" | "colors" | "vehicle">("layout");
   // Browsing themes and layouts updates only the selected values. Their previews are drawn from native gradients,
   // without loading or decoding wallpaper image files. The launcher itself is recolored once, on leaving.
