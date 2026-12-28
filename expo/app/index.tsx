@@ -353,12 +353,12 @@ export default function Painel() {
   const turned = window.width < window.height;
   const W = turned ? window.height : window.width;
   const H = turned ? window.width : window.height;
-  // During customization, show the one live HOME as a proportionally reduced whole screen.
-  // Its full-size layout is scaled to 60% and centered in the left 60% workspace;
-  // the editor remains at its normal scale in the right 40%.
+  // During customization, keep the live HOME as the larger workspace (70%)
+  // and the editor as the smaller workspace (30%). Scale HOME proportionally
+  // only while editing; closing the editor restores its normal full-screen size.
   const editingHome = panel?.kind === "personalize";
-  const homePaneW = W * 0.60;
-  const homeScale = 0.60;
+  const homePaneW = W * 0.70;
+  const homeScale = 0.70;
   const homeW = W * 0.94;
 
   // Fit component measurements to both actual window axes, with a 12% safety margin
