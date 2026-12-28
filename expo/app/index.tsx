@@ -395,7 +395,7 @@ export default function Painel() {
       paddingLeft: side,
       paddingRight: side,
       paddingTop: pad.top + topPad,
-      paddingBottom: pad.bottom + px(16),
+      paddingBottom: pad.bottom,
     },
   }), [W, H, window.width, window.height, turned, side, pad.top, pad.bottom, topPad, px]);
   const homeForLayout = (layout: LayoutId) => layout === "drive" ? HomeDrive : layout === "vertice" ? HomeVertex : layout === "console" ? HomeConsole : layout === "painel" ? HomeDash : layout === "minimo" ? HomeMinimal : HomeClassic;
