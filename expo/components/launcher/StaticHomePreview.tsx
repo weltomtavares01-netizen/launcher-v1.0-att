@@ -1,10 +1,10 @@
-import { Image, type ImageSource } from "expo-image";
+import { Image } from "expo-image";
 import { memo, useMemo, useState } from "react";
 import { View, type LayoutChangeEvent, type ViewStyle } from "react-native";
 
 import type { Brand } from "@/lib/brands";
 import type { InstalledApp } from "@/lib/launcher";
-import type { LayoutId } from "@/lib/personalization";
+import type { LayoutId, Mode, ThemeId } from "@/lib/personalization";
 import type { Slot } from "@/lib/shortcuts";
 import type { Music } from "@/lib/use-music";
 import { ThemeColorsScope, type ThemeColors } from "@/lib/theme";
@@ -17,6 +17,7 @@ import { HomeDrive } from "./HomeDrive";
 import { HomeMinimal } from "./HomeMinimal";
 import { HomeVertex } from "./HomeVertex";
 import type { HomeProps } from "./home";
+import { ProceduralWallpaper } from "./ProceduralWallpaper";
 
 export type HomePreviewFrame = {
   width: number;
@@ -26,8 +27,9 @@ export type HomePreviewFrame = {
 
 type Props = {
   layout: LayoutId;
-  wallpaper: number | ImageSource | null | undefined;
-  wallpaperFit: "cover" | "fill";
+  wallpaperTheme: ThemeId | null;
+  photo: string | null;
+  mode: Mode;
   overlayColor?: string;
   /** The colors of the theme being previewed, which need not be the launcher's own yet. */
   colors: ThemeColors;
@@ -94,8 +96,9 @@ function homeForLayout(layout: LayoutId) {
 /** Draws the actual selected HOME layout on a frozen, non-interactive canvas. */
 function StaticHomePreviewView({
   layout,
-  wallpaper,
-  wallpaperFit,
+  wallpaperTheme,
+  photo,
+  mode,
   overlayColor,
   colors,
   frame,
@@ -164,17 +167,16 @@ function StaticHomePreviewView({
         backgroundColor: colors.background,
       }}
     >
-      {wallpaper ? (
+      {photo ? (
         <Image
-          source={wallpaper}
-          contentFit={wallpaperFit}
-          cachePolicy={typeof wallpaper === "number" ? "memory-disk" : "disk"}
-          priority="high"
+          source={{ uri: photo }}
+          contentFit="cover"
+          cachePolicy="memory-disk"
           transition={0}
           style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }}
           accessible={false}
         />
-      ) : null}
+      ) : wallpaperTheme ? <ProceduralWallpaper theme={wallpaperTheme} mode={mode} /> : null}
       {overlayColor ? (
         <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: overlayColor }} />
       ) : null}
