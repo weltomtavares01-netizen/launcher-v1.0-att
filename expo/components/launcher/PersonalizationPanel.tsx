@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type ViewStyle } from "react-native";
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions, type ViewStyle } from "react-native";
 
 import { startErrand } from "@/lib/away";
 import { BRANDS } from "@/lib/brands";
@@ -110,15 +110,6 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
     () => (hasPreviewWallpaper ? { backgroundColor: withAlpha(previewColors.card, light ? 0.92 : 0.78) } : undefined),
     [hasPreviewWallpaper, previewColors, light],
   );
-  const changeLayout = (nextIndex: number) => {
-    const item = LAYOUTS[nextIndex];
-    if (item) browse({ layout: item.id });
-  };
-  const changeWallpaper = (nextIndex: number) => {
-    const item = THEMES[nextIndex];
-    if (item) browse({ theme: item.id });
-  };
-
   const choosePhoto = async () => {
     // The picker is one of the system's own screens: the launcher comes back here, not to the start.
     startErrand();
@@ -139,39 +130,6 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
 
   const tileW = s.px(150);
   const label = s.type(20, 12);
-  const colorOption = (
-    id: string,
-    name: string,
-    swatch: string,
-    selected: boolean,
-    accessibilityLabel: string,
-    onPress: () => void,
-  ) => (
-    <Pressable
-      key={id}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      style={{
-        width: "31.5%",
-        minHeight: s.tap(36),
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "flex-start",
-        gap: s.px(7),
-        borderRadius: s.px(9),
-        borderWidth: selected ? 2 : 1,
-        borderColor: selected ? colors.foreground : colors.border,
-        paddingHorizontal: s.px(7),
-        paddingVertical: s.px(4),
-      }}
-    >
-      <View style={{ width: s.px(17), height: s.px(17), borderRadius: s.px(9), backgroundColor: swatch, borderWidth: 1, borderColor: colors.border }} />
-      <Text className="text-foreground" numberOfLines={1} style={{ fontSize: s.type(11, 8) }}>{name}</Text>
-    </Pressable>
-  );
-
   return (
     <Panel title={section === "home" ? "Personalizar tela inicial" : "Personalizar veículo"} onBack={onBack} actions={<BrandMark brand={brand} vehicle={value.vehicle} />}>
       {section === "vehicle" ? (
