@@ -1,5 +1,6 @@
 import { createContext, useContext, type ReactNode } from "react";
 import { Text as NativeText, StyleSheet, type TextProps } from "react-native";
+import type { LauncherFontId } from "@/lib/personalization";
 
 export const LAUNCHER_FONTS = [
   { id: "sans-serif", name: "Moderna", note: "Roboto limpa" },
@@ -10,7 +11,7 @@ export const LAUNCHER_FONTS = [
   { id: "monospace", name: "Técnica", note: "Visual digital" },
 ] as const;
 
-export type LauncherFontId = (typeof LAUNCHER_FONTS)[number]["id"];
+
 const FontContext = createContext<{ family: LauncherFontId; scale: number }>({ family: "sans-serif", scale: 1 });
 
 export function LauncherFontScope({ family, scale, children }: { family: LauncherFontId; scale: number; children: ReactNode }) {
