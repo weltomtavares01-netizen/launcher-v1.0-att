@@ -33,39 +33,36 @@ export function NowPlayingPanel({ music, onBack }: { music: Music; onBack: () =>
     <Panel title="Música" onBack={onBack}>
       <View className="flex-1 flex-row" style={{ gap: s.px(10), minHeight: 0 }}>
         <View className="flex-1 bg-card border-hairline border-border overflow-hidden" style={{ flex: 1.08, minWidth: 0, borderRadius: s.px(26) }}>
-          <View className="flex-row items-center justify-between" style={{ paddingHorizontal: s.px(22), paddingTop: s.px(17), paddingBottom: s.px(12) }}>
-            <View style={{ gap: 2 }}>
-              <View className="flex-row items-center" style={{ gap: s.px(8) }}>
-                <View style={{ width: s.px(7), height: s.px(7), borderRadius: s.px(4), backgroundColor: colors.primary }} />
-                <Text className="font-bold text-foreground" style={{ fontSize: s.type(22, 12), letterSpacing: 1.6 }}>NEXOR AUDIO</Text>
-              </View>
-              <Text className="text-muted-foreground" style={{ fontSize: s.type(14, 9), letterSpacing: 0.3 }}>Seu som. Sua experiência.</Text>
+          <View className="flex-row items-center justify-between" style={{ paddingHorizontal: s.px(18), paddingTop: s.px(12), paddingBottom: s.px(8) }}>
+            <View className="flex-row items-center" style={{ gap: s.px(10) }}>
+              <Icon name="music.note" size={s.px(27)} color={colors.primary} />
+              <Text className="font-bold text-foreground" style={{ fontSize: s.type(23, 13) }}>Reproduzindo</Text>
             </View>
-            <RoundButton size={48} icon="slider.horizontal.3" android="equalizer" label="Abrir equalizador" onPress={() => setEqualizerOpen(true)} />
+            <RoundButton size={44} icon="slider.horizontal.3" android="equalizer" label="Abrir equalizador" onPress={() => setEqualizerOpen(true)} />
           </View>
 
           {track ? (
-            <View className="flex-1 justify-between" style={{ paddingHorizontal: s.px(22), paddingBottom: s.px(17), minHeight: 0, paddingTop: s.px(3) }}>
-              <View className="flex-1 items-center justify-center" style={{ minHeight: 0, gap: s.px(10) }}>
-                <View className="items-center justify-center bg-secondary border-hairline border-border overflow-hidden" style={{ width: "88%", maxWidth: 460, aspectRatio: 1, maxHeight: "76%", borderRadius: s.px(30), elevation: 14, shadowColor: "#000000", shadowOpacity: 0.24, shadowRadius: 18, shadowOffset: { width: 0, height: 8 } }}>
+            <View className="flex-1 justify-between" style={{ paddingHorizontal: s.px(16), paddingBottom: s.px(12), minHeight: 0, paddingTop: s.px(3) }}>
+              <View className="flex-1 flex-row items-center" style={{ minHeight: 0, gap: s.px(16) }}>
+                <View className="items-center justify-center bg-secondary border-hairline border-border overflow-hidden" style={{ width: "48%", maxWidth: 300, aspectRatio: 1, maxHeight: "92%", borderRadius: s.px(20), elevation: 10, shadowColor: "#000000", shadowOpacity: 0.2, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } }}>
                   {art ? <Image source={{ uri: art }} contentFit="cover" style={{ width: "100%", height: "100%" }} onError={() => setBrokenCover(art)} /> : (
                     <View className="flex-1 items-center justify-center" style={{ width: "100%", height: "100%", backgroundColor: colors.secondary }}>
-                      <Icon name="waveform" size={s.px(76)} color={colors.primary} />
+                      <Icon name="waveform" size={s.px(66)} color={colors.primary} />
                     </View>
                   )}
                 </View>
-                <View className="items-center" style={{ width: "100%", gap: s.px(3) }}>
-                  <Text className="font-bold text-foreground text-center" numberOfLines={2} style={{ fontSize: titleSize, lineHeight: titleSize * 1.15, letterSpacing: 0.2 }}>{trackTitle(track.name)}</Text>
-                  <Text className="text-muted-foreground text-center" numberOfLines={1} style={{ fontSize: s.type(18, 11) }}>{track.folderName}</Text>
-                  <View className="flex-row items-center bg-secondary border-hairline border-border" style={{ borderRadius: 20, paddingHorizontal: s.px(13), paddingVertical: s.px(6), marginTop: s.px(5), gap: s.px(7) }}>
+                <View className="flex-1 justify-center" style={{ minWidth: 0, gap: s.px(8) }}>
+                  <Text className="font-bold text-foreground" numberOfLines={2} style={{ fontSize: s.type(27, 15), lineHeight: s.type(27, 15) * 1.12 }}>{trackTitle(track.name)}</Text>
+                  <Text className="text-muted-foreground" numberOfLines={2} style={{ fontSize: s.type(17, 10) }}>{track.folderName}</Text>
+                  <View className="flex-row items-center" style={{ gap: s.px(7), marginTop: s.px(5) }}>
                     <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: state.playing ? colors.primary : colors.muted }} />
-                    <Text className="text-muted-foreground" style={{ fontSize: s.type(14, 9) }}>{state.playing ? "TOCANDO AGORA" : "EM PAUSA"} · {state.cursor + 1}/{music.queue.length}</Text>
+                    <Text className="text-muted-foreground" style={{ fontSize: s.type(13, 9) }}>{state.playing ? "TOCANDO AGORA" : "EM PAUSA"}</Text>
                   </View>
                 </View>
               </View>
               <View style={{ gap: s.px(8) }}>
                 <SeekBar onSeek={music.seek} />
-                <View className="flex-row items-center justify-center bg-secondary" style={{ gap: s.px(9), paddingHorizontal: s.px(8), paddingVertical: s.px(7), borderRadius: 999 }}>
+                <View className="flex-row items-center justify-center bg-secondary" style={{ gap: s.px(9), paddingHorizontal: s.px(8), paddingVertical: s.px(5), borderRadius: 999 }}>
                   <RoundButton size={46} icon="shuffle" label="Aleatório" selected={state.shuffle} onPress={music.shuffle} />
                   <RoundButton size={52} icon="backward.end.fill" label="Anterior" onPress={music.back} />
                   <RoundButton size={76} selected icon={state.playing ? "pause.fill" : "play.fill"} label={state.playing ? "Pausar" : "Tocar"} onPress={() => music.toggle()} />
