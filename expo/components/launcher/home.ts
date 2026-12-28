@@ -29,6 +29,8 @@ export type HomeProps = {
   /** The light mode is in use: the day and night button shows what it changes to. */
   light: boolean;
   onToggleMode: () => void;
+  /** Opens the live quick-customization panel above HOME. */
+  onCustomize: () => void;
   offerDefault: boolean;
   onSetDefault: () => void;
   onPlay: () => void;
