@@ -89,8 +89,10 @@ test("the owner's photo takes the wallpaper's place only while there is one and 
   expect(showsPhoto(restorePersonalization({ photo: 7, photoOn: true }))).toBe(false);
 });
 
-test("the new themes Brasa, Âmbar, Aurora and Violeta each come with a wallpaper", () => {
-  for (const id of ["brasa", "ambar", "aurora", "violeta"]) expect(THEMES.find((theme) => theme.id === id)?.wallpaper).toBe(true);
+test("the original and new automotive themes all keep their own procedural wallpapers", () => {
+  for (const id of ["onda", "lamina", "colmeia", "seda", "brasa", "ambar", "aurora", "violeta", "carbono", "titanio", "noturno", "pista"]) {
+    expect(THEMES.find((theme) => theme.id === id)?.wallpaper).toBe(true);
+  }
 });
 
 /** How far apart two colors are for the eye, from 1 (the same) to 21 (black on white). */
