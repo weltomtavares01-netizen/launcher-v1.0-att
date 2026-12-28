@@ -155,7 +155,7 @@ export const HomeDash = memo(function HomeDash({ hidden, width, time, date, bran
                 )}
               </View>
               <View className="flex-1" style={{ gap: px(6) }}>
-                <Text className="font-semibold text-foreground" numberOfLines={2} style={{ fontSize: type(28, 14), lineHeight: type(28, 14) * 1.25 }}>
+                <Text className="font-semibold text-foreground" numberOfLines={2} style={{ color: colors.customButtons ? colors.primary : colors.foreground, fontSize: type(28, 14), lineHeight: type(28, 14) * 1.25 }}>
                   {track ? trackTitle(track.name) : "Nenhuma música tocando"}
                 </Text>
                 <Text className="text-muted-foreground" numberOfLines={2} style={{ fontSize: type(22, 12), lineHeight: type(22, 12) * 1.3 }}>
