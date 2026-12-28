@@ -359,48 +359,42 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
                   </Pressable>
                 </View>
               </View>
-              <View style={{ flex: 0.82, minHeight: 0, borderRadius: s.px(12), backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, padding: s.px(10), justifyContent: "space-between" }}>
-                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-                  <Text className="font-semibold text-foreground" style={{ fontSize: s.type(14, 9), letterSpacing: 0.8 }}>COR DOS BOTÕES</Text>
-                  <Text className="text-muted-foreground" style={{ fontSize: s.type(11, 8) }}>
-                    {BUTTON_COLORS.find((choice) => choice.id === value.buttonColor)?.name ?? "Padrão"}
-                  </Text>
-                </View>
-                <View style={{ flexDirection: "row", flexWrap: "wrap", alignContent: "center", justifyContent: "space-between", gap: s.px(5) }}>
-                  {BUTTON_COLORS.map((choice) => {
-                    const selected = value.buttonColor === choice.id;
-                    const swatch = choice.color ?? colors.primary;
-                    return (
-                      <Pressable
-                        key={choice.id}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Cor dos botões: ${choice.name}`}
-                        accessibilityState={{ selected }}
-                        onPress={() => onChange({ ...value, buttonColor: choice.id })}
-                        style={{
-                          width: "31%",
-                          minHeight: s.tap(34),
-                          flexDirection: "row",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          gap: s.px(4),
-                          borderRadius: s.px(8),
-                          borderWidth: selected ? 2 : 1,
-                          borderColor: selected ? colors.foreground : colors.border,
-                          paddingHorizontal: s.px(3),
-                          paddingVertical: s.px(3),
-                        }}
-                      >
-                        <View style={{ width: s.px(17), height: s.px(17), borderRadius: s.px(9), backgroundColor: swatch, borderWidth: 1, borderColor: colors.border }} />
-                        <Text className="text-foreground" numberOfLines={1} style={{ fontSize: s.type(10, 8) }}>{choice.name}</Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              </View>
             </View>
           </View>
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "flex-end", paddingTop: s.px(4) }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: s.px(10), paddingTop: s.px(5), minHeight: s.tap(50) }}>
+            <View style={{ width: s.px(124), gap: 2 }}>
+              <Text className="font-semibold text-foreground" style={{ fontSize: s.type(12, 8), letterSpacing: 0.5 }}>COR DOS BOTÕES</Text>
+              <Text className="text-muted-foreground" numberOfLines={1} style={{ fontSize: s.type(11, 8) }}>
+                {BUTTON_COLORS.find((choice) => choice.id === value.buttonColor)?.name ?? "Padrão"} · Opcional
+              </Text>
+            </View>
+            <View style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: s.px(5) }}>
+              {BUTTON_COLORS.map((choice) => {
+                const selected = value.buttonColor === choice.id;
+                const swatch = choice.color ?? colors.primary;
+                return (
+                  <Pressable
+                    key={choice.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Cor dos botões: ${choice.name}`}
+                    accessibilityState={{ selected }}
+                    onPress={() => onChange({ ...value, buttonColor: choice.id })}
+                    style={{
+                      width: s.tap(38),
+                      height: s.tap(38),
+                      borderRadius: s.tap(19),
+                      alignItems: "center",
+                      justifyContent: "center",
+                      borderWidth: selected ? 2 : 1,
+                      borderColor: selected ? colors.foreground : colors.border,
+                      padding: s.px(3),
+                    }}
+                  >
+                    <View style={{ width: "100%", height: "100%", borderRadius: s.tap(18), backgroundColor: swatch, borderWidth: 1, borderColor: colors.border }} />
+                  </Pressable>
+                );
+              })}
+            </View>
             <TextButton label="Concluir personalização" primary onPress={() => { commitBrowsing(); onBack(); }} />
           </View>
         </View>
