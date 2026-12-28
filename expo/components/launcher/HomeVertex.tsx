@@ -14,10 +14,10 @@ import type { HomeProps } from "./home";
 import { Progress } from "./Progress";
 import { ShortcutGrid } from "./Shortcuts";
 import { useScale } from "./scale";
-import { Icon, ModeButton } from "./ui";
+import { HomeCustomizeButton, Icon, ModeButton } from "./ui";
 
 /** Vértice: a clean cockpit composition with a wide shortcut field and a dedicated music panel. */
-export const HomeVertex = memo(function HomeVertex({ hidden, staticPreview = false, width, time, date, brand, vehicle, music, art, onBrokenCover, slots, apps, cardStyle, light, onToggleMode, offerDefault, onSetDefault, onPlay, onPlayer, onOpenSlot, onHoldSlot }: HomeProps) {
+export const HomeVertex = memo(function HomeVertex({ hidden, staticPreview = false, width, time, date, brand, vehicle, music, art, onBrokenCover, slots, apps, cardStyle, light, onToggleMode, onCustomize, offerDefault, onSetDefault, onPlay, onPlayer, onOpenSlot, onHoldSlot }: HomeProps) {
   const s = useScale();
   const colors = useThemeColors();
   const { track, state: player, volume } = music;
@@ -57,6 +57,7 @@ export const HomeVertex = memo(function HomeVertex({ hidden, staticPreview = fal
         <View className="flex-row items-center" style={{ gap: s.px(26) }}>
           {offerDefault ? <Pressable className="justify-center active:opacity-60" style={{ minHeight: 44 }} accessibilityRole="button" onPress={onSetDefault}><Text className="font-medium text-primary" style={{ fontSize: s.type(19, 11) }}>Definir como tela inicial</Text></Pressable> : undefined}
           <BrandMark brand={brand} vehicle={vehicle} />
+          <HomeCustomizeButton onPress={onCustomize} size={52} />
           <ModeButton light={light} size={54} onPress={() => { tick(); onToggleMode(); }} />
         </View>
       </View>
