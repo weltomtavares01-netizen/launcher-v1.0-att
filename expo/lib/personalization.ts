@@ -202,6 +202,44 @@ export const BUTTON_COLORS = [
 
 export type ButtonColorId = (typeof BUTTON_COLORS)[number]["id"];
 
+/** Optional accent colors for the procedural wallpaper. "tema" keeps each wallpaper's signature color. */
+export const WALLPAPER_COLORS = [
+  { id: "tema", name: "Original", color: null },
+  { id: "azul", name: "Azul", color: "#55AFFF" },
+  { id: "ciano", name: "Ciano", color: "#45D2DC" },
+  { id: "verde", name: "Verde", color: "#43D3A7" },
+  { id: "roxo", name: "Violeta", color: "#AD8BFF" },
+  { id: "vermelho", name: "Rubi", color: "#FF665D" },
+  { id: "ambar", name: "Âmbar", color: "#F4BD70" },
+  { id: "rosa", name: "Rosa", color: "#EF91C5" },
+  { id: "prata", name: "Prata", color: "#C1D1E2" },
+] as const;
+
+export type WallpaperColorId = (typeof WALLPAPER_COLORS)[number]["id"];
+
+const THEME_WALLPAPER_ACCENTS: Record<ThemeId, string> = {
+  onda: "#55AFFF",
+  lamina: "#5EA8F4",
+  colmeia: "#AFC2D7",
+  seda: "#86B8F2",
+  brasa: "#FF5549",
+  ambar: "#F5BD70",
+  aurora: "#40DAB0",
+  violeta: "#B58AFF",
+  carbono: "#AFC2D7",
+  titanio: "#98C7F0",
+  noturno: "#55C4EF",
+  pista: "#FF6656",
+  noite: "#7AAEDB",
+  preto: "#D5DFEA",
+};
+
+/** Resolves the selected accent without changing the theme's background or its signature when set to Original. */
+export function wallpaperColorOf(theme: ThemeId, id: WallpaperColorId): string {
+  const selected = WALLPAPER_COLORS.find((choice) => choice.id === id);
+  return selected?.color ?? THEME_WALLPAPER_ACCENTS[theme];
+}
+
 /** The colors of a theme in the mode in use. */
 export function colorsOf(theme: Theme, mode: Mode): ThemeColors {
   return mode === "claro" ? theme.light : theme.colors;
@@ -223,9 +261,9 @@ export function otherMode(mode: Mode): Mode {
  * `brand` is null when the owner wants no mark beside the name. `photo` is the owner's own picture, kept on the
  * device; while `photoOn` it takes the place of the theme's wallpaper, and the theme still gives the colors.
  */
-export type Personalization = { brand: string | null; vehicle: string; vehicleModel: string; vehicleGeneration: string; theme: ThemeId; mode: Mode; layout: LayoutId; buttonColor: ButtonColorId; photo: string | null; photoOn: boolean };
+export type Personalization = { brand: string | null; vehicle: string; vehicleModel: string; vehicleGeneration: string; theme: ThemeId; mode: Mode; layout: LayoutId; buttonColor: ButtonColorId; wallpaperColor: WallpaperColorId; photo: string | null; photoOn: boolean };
 
-export const DEFAULT_PERSONALIZATION: Personalization = { brand: "renault", vehicle: "LOGAN", vehicleModel: "Logan", vehicleGeneration: "2011–2013", theme: "colmeia", mode: "escuro", layout: "classico", buttonColor: "tema", photo: null, photoOn: false };
+export const DEFAULT_PERSONALIZATION: Personalization = { brand: "renault", vehicle: "LOGAN", vehicleModel: "Logan", vehicleGeneration: "2011–2013", theme: "colmeia", mode: "escuro", layout: "classico", buttonColor: "tema", wallpaperColor: "tema", photo: null, photoOn: false };
 
 /** The owner's picture is the background only while there is one and it is switched on. */
 export function showsPhoto(look: Pick<Personalization, "photo" | "photoOn">): boolean {
@@ -261,6 +299,7 @@ export function restorePersonalization(raw: unknown): Personalization {
     mode: saved.mode === "claro" ? "claro" : "escuro",
     layout: saved.layout === "mylink" || saved.layout === "chevrolet" ? "drive" : LAYOUTS.some((layout) => layout.id === saved.layout) ? (saved.layout as LayoutId) : DEFAULT_PERSONALIZATION.layout,
     buttonColor: BUTTON_COLORS.some((choice) => choice.id === saved.buttonColor) ? (saved.buttonColor as ButtonColorId) : DEFAULT_PERSONALIZATION.buttonColor,
+    wallpaperColor: WALLPAPER_COLORS.some((choice) => choice.id === saved.wallpaperColor) ? (saved.wallpaperColor as WallpaperColorId) : DEFAULT_PERSONALIZATION.wallpaperColor,
     photo,
     photoOn: photo !== null && saved.photoOn === true,
   };
