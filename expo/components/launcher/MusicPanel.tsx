@@ -220,9 +220,6 @@ export function MusicPanel({
             <RoundButton size={48} icon="folder.badge.plus" label="Adicionar pasta ou pendrive" onPress={() => void music.addFolder()} />
           </View>
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ height: s.px(52), flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: s.px(7), alignItems: "center", paddingVertical: s.px(4) }}>
-          {TABS.map((item) => <Pill key={item.id} label={item.label} selected={tab === item.id} onPress={() => setTab(item.id)} />)}
-        </ScrollView>
         <View className="flex-row items-center justify-between" style={{ paddingHorizontal: s.px(4), paddingBottom: s.px(6) }}>
           <Text className="text-muted-foreground" style={{ fontSize: s.type(14, 9) }}>{items.length} {items.length === 1 ? "item" : "itens"}</Text>
           <Text className="text-muted-foreground" style={{ fontSize: s.type(14, 9) }}>{tab.toUpperCase()}</Text>
@@ -239,6 +236,14 @@ export function MusicPanel({
           windowSize={5}
           removeClippedSubviews
         />
+        <View className="flex-row items-center justify-around border-hairline border-border bg-secondary" style={{ borderRadius: s.px(16), paddingVertical: s.px(5), marginTop: s.px(6), flexShrink: 0 }}>
+          {TABS.map((item) => (
+            <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected: tab === item.id }} onPress={() => setTab(item.id)} className="flex-1 items-center justify-center active:opacity-60" style={{ minHeight: s.tap(42), gap: 2 }}>
+              <Icon name={item.id === "pastas" ? "folder" : item.id === "albuns" ? "opticaldisc" : "music.note.list"} size={s.px(19)} color={tab === item.id ? colors.primary : colors.mutedForeground} />
+              <Text style={{ color: tab === item.id ? colors.primary : colors.mutedForeground, fontSize: s.type(13, 9), fontWeight: tab === item.id ? "700" : "500" }}>{item.label}</Text>
+            </Pressable>
+          ))}
+        </View>
       </View>
     );
   }
