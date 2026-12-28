@@ -442,7 +442,7 @@ export default function Painel() {
           paddingLeft: side,
           paddingRight: side,
           paddingTop: pad.top + topPad,
-          paddingBottom: pad.bottom,
+          paddingBottom: pad.bottom + px(16),
         }}
       >
         {homeVisible ? (
