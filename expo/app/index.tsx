@@ -372,9 +372,9 @@ export default function Painel() {
     ? { left: insets.top, right: insets.bottom, top: insets.right, bottom: insets.left }
     : { left: insets.left, right: insets.right, top: insets.top, bottom: insets.bottom };
 
-  // Sizes are drawn for the 1280 × 720 head unit and follow the height of the screen in use.
-  // The same object while the screen keeps its size, so parts that read it are not drawn again for nothing.
-  const u = (H - pad.top - pad.bottom) / 720;
+  // Fit the 1280 × 720 design canvas inside the complete available screen.
+  // Use the tighter axis so a 1024 × 600 display never overflows horizontally or vertically.
+  const u = Math.min((W - pad.left - pad.right) / 1280, (H - pad.top - pad.bottom) / 720);
   const sideInset = Math.max(pad.left, pad.right);
   const scale: Scale = useMemo(() => {
     const px = (n: number) => Math.round(n * u);
