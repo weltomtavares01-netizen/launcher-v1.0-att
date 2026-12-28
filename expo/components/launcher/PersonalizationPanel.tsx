@@ -26,7 +26,7 @@ import { LAUNCHER_FONTS } from "./LauncherText";
 import { useScale } from "./scale";
 import { Icon, Pill, TextButton } from "./ui";
 
-type CustomizeTab = "layout" | "theme" | "colors" | "vehicle";
+type CustomizeTab = "layout" | "theme" | "colors" | "fonts" | "vehicle";
 
 export const PersonalizationPanel = memo(function PersonalizationPanel({
   value,
@@ -62,7 +62,7 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
     if (picked && picked !== "failed") update({ photo: picked.uri, photoOn: true });
   };
 
-  const tabButton = (id: CustomizeTab, label: string, icon: "rectangle.grid.2x2" | "circle.lefthalf.filled" | "paintpalette" | "car") => {
+  const tabButton = (id: CustomizeTab, label: string, icon: "rectangle.grid.2x2" | "circle.lefthalf.filled" | "paintpalette" | "textformat" | "car") => {
     const selected = tab === id;
     return (
       <Pressable
@@ -154,6 +154,7 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
         {tabButton("layout", "Layouts", "rectangle.grid.2x2")}
         {tabButton("theme", "Temas", "circle.lefthalf.filled")}
         {tabButton("colors", "Cores", "paintpalette")}
+        {tabButton("fonts", "Fontes", "textformat")}
         {tabButton("vehicle", "Veículo", "car")}
       </View>
 
@@ -267,9 +268,14 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
                 () => update({ wallpaperColor: choice.id }),
               ))}
             </View>
-            <View style={{ height: 1, backgroundColor: colors.border, marginVertical: s.px(3) }} />
-            {sectionHeading("Tipografia da Launcher", "Escolha uma fonte e ajuste o tamanho dos textos.") }
-            <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: s.px(7) }}>
+
+          </>
+        ) : null}
+
+        {tab === "fonts" ? (
+          <>
+            {sectionHeading("Fontes da Launcher", "Escolha uma tipografia que combine com o painel do seu veículo.")}
+            <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: s.px(8) }}>
               {LAUNCHER_FONTS.map((font) => {
                 const selected = value.fontFamily === font.id;
                 return (
@@ -279,27 +285,48 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
                     accessibilityState={{ selected }}
                     accessibilityLabel={"Fonte " + font.name}
                     onPress={() => update({ fontFamily: font.id })}
-                    style={{ width: "31.5%", minHeight: s.tap(48), padding: s.px(6), borderRadius: s.px(9), borderWidth: selected ? 2 : 1, borderColor: selected ? colors.primary : colors.border, backgroundColor: selected ? colors.secondary : colors.card, justifyContent: "center", gap: s.px(2) }}
+                    style={{ width: "48.5%", minHeight: s.tap(66), padding: s.px(8), borderRadius: s.px(10), borderWidth: selected ? 2 : 1, borderColor: selected ? colors.primary : colors.border, backgroundColor: selected ? colors.secondary : colors.card, justifyContent: "center", gap: s.px(3) }}
                   >
-                    <Text numberOfLines={1} style={{ color: selected ? colors.primary : colors.foreground, fontFamily: font.family, fontSize: s.type(12, 9), fontWeight: "600" }}>{font.name}</Text>
-                    <Text numberOfLines={1} style={{ color: colors.mutedForeground, fontSize: s.type(8, 7) }}>{font.note}</Text>
-                    {selected ? <Icon name="checkmark.circle.fill" size={s.px(12)} color={colors.primary} /> : null}
+                    <Text numberOfLines={1} style={{ color: selected ? colors.primary : colors.foreground, fontFamily: font.family, fontSize: s.type(14, 10), fontWeight: "600" }}>{font.name}</Text>
+                    <Text numberOfLines={1} style={{ color: colors.mutedForeground, fontSize: s.type(9, 7) }}>{font.note}</Text>
+                    {selected ? <View style={{ position: "absolute", top: s.px(6), right: s.px(6) }}><Icon name="checkmark.circle.fill" size={s.px(13)} color={colors.primary} /></View> : null}
                   </Pressable>
                 );
               })}
             </View>
-            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: s.px(9), paddingHorizontal: s.px(8), paddingVertical: s.px(6) }}>
-              <View style={{ flex: 1 }}>
-                <Text className="font-medium text-foreground" style={{ fontSize: s.type(11, 8) }}>Tamanho da fonte</Text>
-                <Text className="text-muted-foreground" style={{ fontSize: s.type(9, 7) }}>Ajuste para facilitar a leitura</Text>
+            <View style={{ height: 1, backgroundColor: colors.border, marginVertical: s.px(3) }} />
+            {sectionHeading("Tamanho dos textos", "Ajuste a leitura sem alterar a escala dos ícones.")}
+            <View style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: s.px(10), padding: s.px(9), gap: s.px(8) }}>
+              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                <View style={{ flex: 1 }}>
+                  <Text className="font-medium text-foreground" style={{ fontSize: s.type(11, 8) }}>Escala da tipografia</Text>
+                  <Text className="text-muted-foreground" style={{ fontSize: s.type(9, 7) }}>De 85% até 120%</Text>
+                </View>
+                <Text className="font-semibold text-primary" style={{ minWidth: s.px(46), textAlign: "right", fontSize: s.type(15, 10) }}>{Math.round(value.fontScale * 100)}%</Text>
               </View>
-              <Pressable accessibilityRole="button" accessibilityLabel="Diminuir tamanho da fonte" disabled={value.fontScale <= 0.85} onPress={() => update({ fontScale: Math.max(0.85, Math.round((value.fontScale - 0.05) * 100) / 100) })} style={{ width: s.tap(32), height: s.tap(32), borderRadius: s.px(8), alignItems: "center", justifyContent: "center", backgroundColor: colors.secondary, opacity: value.fontScale <= 0.85 ? 0.4 : 1 }}>
-                <Icon name="minus" size={s.px(14)} color={colors.foreground} />
-              </Pressable>
-              <Text className="font-semibold text-foreground" style={{ minWidth: s.px(42), textAlign: "center", fontSize: s.type(12, 9) }}>{Math.round(value.fontScale * 100)}%</Text>
-              <Pressable accessibilityRole="button" accessibilityLabel="Aumentar tamanho da fonte" disabled={value.fontScale >= 1.2} onPress={() => update({ fontScale: Math.min(1.2, Math.round((value.fontScale + 0.05) * 100) / 100) })} style={{ width: s.tap(32), height: s.tap(32), borderRadius: s.px(8), alignItems: "center", justifyContent: "center", backgroundColor: colors.secondary, opacity: value.fontScale >= 1.2 ? 0.4 : 1 }}>
-                <Icon name="plus" size={s.px(14)} color={colors.foreground} />
-              </Pressable>
+              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: s.px(8) }}>
+                <Pressable accessibilityRole="button" accessibilityLabel="Diminuir tamanho da fonte" disabled={value.fontScale <= 0.85} onPress={() => update({ fontScale: Math.max(0.85, Math.round((value.fontScale - 0.05) * 100) / 100) })} style={{ width: s.tap(38), height: s.tap(38), borderRadius: s.px(9), alignItems: "center", justifyContent: "center", backgroundColor: colors.secondary, opacity: value.fontScale <= 0.85 ? 0.4 : 1 }}>
+                  <Icon name="minus" size={s.px(16)} color={colors.foreground} />
+                </Pressable>
+                <View style={{ flex: 1, height: s.px(5), borderRadius: s.px(4), backgroundColor: colors.secondary, overflow: "hidden" }}>
+                  <View style={{ width: ((value.fontScale - 0.85) / 0.35) * 100 + "%", height: "100%", borderRadius: s.px(4), backgroundColor: colors.primary }} />
+                </View>
+                <Pressable accessibilityRole="button" accessibilityLabel="Aumentar tamanho da fonte" disabled={value.fontScale >= 1.2} onPress={() => update({ fontScale: Math.min(1.2, Math.round((value.fontScale + 0.05) * 100) / 100) })} style={{ width: s.tap(38), height: s.tap(38), borderRadius: s.px(9), alignItems: "center", justifyContent: "center", backgroundColor: colors.secondary, opacity: value.fontScale >= 1.2 ? 0.4 : 1 }}>
+                  <Icon name="plus" size={s.px(16)} color={colors.foreground} />
+                </Pressable>
+              </View>
+              <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                <Text className="text-muted-foreground" style={{ fontSize: s.type(8, 7) }}>85% menor</Text>
+                <Pressable accessibilityRole="button" onPress={() => update({ fontScale: 1 })}>
+                  <Text className="text-primary font-medium" style={{ fontSize: s.type(9, 7) }}>Restaurar 100%</Text>
+                </Pressable>
+                <Text className="text-muted-foreground" style={{ fontSize: s.type(8, 7) }}>120% maior</Text>
+              </View>
+            </View>
+            <View style={{ borderRadius: s.px(10), padding: s.px(9), backgroundColor: colors.secondary, gap: s.px(3) }}>
+              <Text className="text-muted-foreground" style={{ fontSize: s.type(9, 7) }}>PRÉVIA DA TIPOGRAFIA</Text>
+              <Text style={{ color: colors.foreground, fontFamily: LAUNCHER_FONTS.find((font) => font.id === value.fontFamily)?.family ?? "Inter_400Regular", fontSize: s.type(20, 13) }}>19:06  •  Música</Text>
+              <Text className="text-muted-foreground" style={{ fontSize: s.type(9, 7) }}>O tamanho e a fonte são aplicados na tela inicial.</Text>
             </View>
           </>
         ) : null}
