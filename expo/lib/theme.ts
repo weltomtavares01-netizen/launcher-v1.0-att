@@ -1,6 +1,6 @@
 import { DarkTheme, DefaultTheme, type Theme } from "expo-router";
 import { colorScheme, useColorScheme } from "nativewind";
-import { useSyncExternalStore } from "react";
+import { createContext, useContext, useSyncExternalStore } from "react";
 import { type ColorValue, DynamicColorIOS, Platform, StyleSheet } from "react-native";
 
 export { innerRadius, radius } from "./radius";
@@ -74,9 +74,16 @@ export function useAppColorScheme(): ColorScheme {
   return useColorScheme().colorScheme === "dark" ? "dark" : "light";
 }
 
+// Colors for one part of the screen only: the preview of a theme that has not been chosen yet.
+const Scope = createContext<ThemeColors | null>(null);
+/** Everything inside reads `value` from `useThemeColors` instead of the chosen theme; pair it with `themeVarsOf`. */
+export const ThemeColorsScope = Scope.Provider;
+
 export function useThemeColors(): ThemeColors {
   const fallback = palette[useAppColorScheme()];
-  return useSyncExternalStore(subscribe, () => chosen, () => chosen) ?? fallback;
+  const scoped = useContext(Scope);
+  const picked = useSyncExternalStore(subscribe, () => chosen, () => chosen);
+  return scoped ?? picked ?? fallback;
 }
 
 /**

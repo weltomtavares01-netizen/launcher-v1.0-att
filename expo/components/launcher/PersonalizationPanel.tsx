@@ -5,7 +5,7 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, Tex
 
 import { startErrand } from "@/lib/away";
 import { BRANDS } from "@/lib/brands";
-import { brandOf, cleanVehicle, DEFAULT_PERSONALIZATION, type LayoutId, LAYOUTS, type Personalization, showsPhoto, type ThemeId, THEMES, VEHICLE_MAX } from "@/lib/personalization";
+import { brandOf, cleanVehicle, colorsOf, DEFAULT_PERSONALIZATION, type LayoutId, LAYOUTS, type Personalization, showsPhoto, themeOf, type ThemeId, THEMES, VEHICLE_MAX, withAlpha } from "@/lib/personalization";
 import { photoAvailable, pickPhoto } from "@/lib/photo";
 import { useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -19,9 +19,9 @@ import type { Slot } from "@/lib/shortcuts";
 import { WALLPAPER_THUMBS, WALLPAPER_THUMBS_LIGHT } from "./wallpapers";
 
 
-/** How long the gallery arrows rest before the choice is made: longer than the pause between two touches of someone
- * going through the gallery, so the heavy drawing never lands between them on the head unit. */
-const SETTLE_MS = 500;
+/** How long the gallery arrows rest before the preview is drawn again: longer than the pause between two touches of
+ * someone going through the gallery, so the drawing never lands between them on the head unit. */
+const SETTLE_MS = 400;
 
 /** The maker's mark and the vehicle's name at the foot of the home screen, and the theme with its wallpaper. */
 export const PersonalizationPanel = memo(function PersonalizationPanel({
@@ -30,11 +30,9 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   onChange,
   onBack,
   previewFrame,
-  previewOverlayColor,
   slots,
   apps,
   light,
-  cardStyle,
   offerDefault,
 }: {
   section: "home" | "vehicle";
@@ -42,11 +40,9 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   onChange: (next: Personalization) => void;
   onBack: () => void;
   previewFrame: HomePreviewFrame;
-  previewOverlayColor?: string;
   slots: Slot[];
   apps: Map<string, InstalledApp>;
   light: boolean;
-  cardStyle: ViewStyle | undefined;
   offerDefault: boolean;
 }) {
   const s = useScale();
@@ -65,14 +61,16 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   const [gallery, setGallery] = useState<"layout" | "wallpaper" | "photo" | null>(section === "home" ? "layout" : null);
   const [galleryColumnWidth, setGalleryColumnWidth] = useState(0);
   // Going through the galleries swaps only pictures at once: the small one with its name, and the wallpaper behind
-  // the preview. The choice itself, which recolors the whole screen and draws the preview's layout again, is made
-  // once the arrows rest: five touches cost one drawing on the head unit, not five.
+  // the preview. Once the arrows rest the preview alone takes the theme's colors and the layout. The launcher itself
+  // is recolored once, on leaving: recoloring it at every wallpaper is what made the gallery slow on the head unit.
   const [browsing, setBrowsing] = useState<{ theme?: ThemeId; layout?: LayoutId } | null>(null);
   const browsingRef = useRef(browsing);
   browsingRef.current = browsing;
   const latest = useRef({ value, onChange });
   latest.current = { value, onChange };
   const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // What the preview draws: what was being browsed when the arrows last rested.
+  const [rested, setRested] = useState<{ theme?: ThemeId; layout?: LayoutId } | null>(null);
   /** Makes the choice being browsed, if any, and returns what is now chosen. */
   const commitBrowsing = () => {
     if (settle.current) clearTimeout(settle.current);
@@ -83,6 +81,7 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
     const next = { ...current, ...(picked.layout ? { layout: picked.layout } : undefined), ...(picked.theme ? { theme: picked.theme, photoOn: false } : undefined) };
     browsingRef.current = null;
     setBrowsing(null);
+    setRested(null);
     latest.current.onChange(next);
     return next;
   };
@@ -91,7 +90,7 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
     browsingRef.current = picked;
     setBrowsing(picked);
     if (settle.current) clearTimeout(settle.current);
-    settle.current = setTimeout(commitBrowsing, SETTLE_MS);
+    settle.current = setTimeout(() => setRested(browsingRef.current), SETTLE_MS);
   };
   // Leaving the screen keeps what was last shown.
   useEffect(() => () => void commitBrowsing(), []);
@@ -129,6 +128,14 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
       ? { uri: value.photo }
       : (value.mode === "claro" ? WALLPAPER_THUMBS_LIGHT : WALLPAPER_THUMBS)[shownTheme] ?? null,
     [previewPhoto, value.photo, value.mode, shownTheme],
+  );
+  const previewLayout = rested?.layout ?? value.layout;
+  const previewColors = useMemo(() => colorsOf(themeOf(rested?.theme ?? value.theme), value.mode), [rested?.theme, value.theme, value.mode]);
+  // The same dimming and see-through card as the home screen, in the previewed theme's colors.
+  const previewOverlay = !previewWallpaper ? undefined : previewPhoto ? withAlpha(previewColors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(previewColors.background, 0.2);
+  const previewCard = useMemo<ViewStyle | undefined>(
+    () => (previewWallpaper ? { backgroundColor: withAlpha(previewColors.card, light ? 0.92 : 0.78) } : undefined),
+    [Boolean(previewWallpaper), previewColors, light],
   );
   const changeLayout = (nextIndex: number) => {
     const item = LAYOUTS[nextIndex];
@@ -242,7 +249,7 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: s.px(5) }}>
             <View>
               <Text className="font-semibold text-foreground" style={{ fontSize: s.type(22, 13) }}>Personalizar tela inicial</Text>
-              <Text className="text-muted-foreground" style={{ fontSize: s.type(12, 8), marginTop: 1 }}>Escolha o wallpaper e o layout. A prévia atualiza na hora.</Text>
+              <Text className="text-muted-foreground" style={{ fontSize: s.type(12, 8), marginTop: 1 }}>Escolha o wallpaper e o layout. A launcher muda ao concluir.</Text>
             </View>
 
           </View>
@@ -254,16 +261,17 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
               </View>
               <View style={{ width: "100%", flex: 1, minWidth: 0, minHeight: 0, alignItems: "center", justifyContent: "center", backgroundColor: colors.background, borderRadius: s.px(10), padding: s.px(8), overflow: "hidden" }}>
                 <StaticHomePreview
-                  layout={value.layout}
+                  layout={previewLayout}
                   wallpaper={previewWallpaper}
                   wallpaperFit={previewPhoto ? "cover" : "fill"}
-                  overlayColor={previewOverlayColor}
+                  overlayColor={previewOverlay}
+                  colors={previewColors}
                   frame={previewFrame}
                   brand={brand}
                   vehicle={value.vehicle}
                   slots={slots}
                   apps={apps}
-                  cardStyle={cardStyle}
+                  cardStyle={previewCard}
                   light={light}
                   offerDefault={offerDefault}
                 />

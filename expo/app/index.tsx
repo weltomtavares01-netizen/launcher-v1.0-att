@@ -1,7 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Image } from "expo-image";
 import { setStatusBarHidden, StatusBar } from "expo-status-bar";
-import { vars } from "nativewind";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, BackHandler, Platform, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -38,10 +37,11 @@ import {
   openSystemScreen,
   requestDefaultLauncher,
 } from "@/lib/launcher";
-import { brandOf, channels, colorsOf, DEFAULT_PERSONALIZATION, otherMode, type LayoutId, type Personalization, restorePersonalization, showsPhoto, themeOf, withAlpha } from "@/lib/personalization";
+import { brandOf, colorsOf, DEFAULT_PERSONALIZATION, otherMode, type LayoutId, type Personalization, restorePersonalization, showsPhoto, themeOf, withAlpha } from "@/lib/personalization";
 import { forgetPhoto } from "@/lib/photo";
 import { addApp, assign, BUILTINS, DEFAULT_SLOTS, isFixed, keepOriginalLooks, matchApps, replaceApp, restoreSlots, type Slot, slotLabel } from "@/lib/shortcuts";
 import { setThemeColors } from "@/lib/theme";
+import { themeVarsOf } from "@/lib/theme-vars";
 import { useMusic } from "@/lib/use-music";
 
 const WEEKDAYS = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
@@ -138,26 +138,7 @@ export default function Painel() {
     setPanel((current) => current?.kind === "personalize" ? current.from : null);
   }, []);
 
-  const themeVars = useMemo(
-    () =>
-      vars({
-        "--background": channels(colors.background),
-        "--foreground": channels(colors.foreground),
-        "--card": channels(colors.card),
-        "--card-foreground": channels(colors.cardForeground),
-        "--primary": channels(colors.primary),
-        "--primary-foreground": channels(colors.primaryForeground),
-        "--secondary": channels(colors.secondary),
-        "--secondary-foreground": channels(colors.secondaryForeground),
-        "--muted": channels(colors.muted),
-        "--muted-foreground": channels(colors.mutedForeground),
-        "--destructive": channels(colors.destructive),
-        "--destructive-foreground": channels(colors.destructiveForeground),
-        "--border": channels(colors.border),
-        "--input": channels(colors.input),
-      }),
-    [colors],
-  );
+  const themeVars = useMemo(() => themeVarsOf(colors), [colors]);
   // The owner's photo, while switched on, takes the place of the theme's wallpaper.
   const photo = showsPhoto(look) ? look.photo : null;
   // The same source from one render to the next, so the picture is not handed to the image view again each minute.
@@ -588,11 +569,9 @@ export default function Painel() {
             onChange={saveLook}
             onBack={() => setPanel(panel.from)}
             previewFrame={previewFrame}
-            previewOverlayColor={wallpaper ? (photo ? withAlpha(colors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(colors.background, 0.2)) : undefined}
             slots={slots}
             apps={appsByPackage}
             light={light}
-            cardStyle={cardStyle}
             offerDefault={launcherAvailable && !isDefault}
           />
         ) : undefined}

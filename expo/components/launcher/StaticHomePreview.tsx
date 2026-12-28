@@ -7,7 +7,8 @@ import type { InstalledApp } from "@/lib/launcher";
 import type { LayoutId } from "@/lib/personalization";
 import type { Slot } from "@/lib/shortcuts";
 import type { Music } from "@/lib/use-music";
-import { useThemeColors } from "@/lib/theme";
+import { ThemeColorsScope, type ThemeColors } from "@/lib/theme";
+import { themeVarsOf } from "@/lib/theme-vars";
 
 import { HomeClassic } from "./HomeClassic";
 import { HomeConsole } from "./HomeConsole";
@@ -28,6 +29,8 @@ type Props = {
   wallpaper: number | ImageSource | null | undefined;
   wallpaperFit: "cover" | "fill";
   overlayColor?: string;
+  /** The colors of the theme being previewed, which need not be the launcher's own yet. */
+  colors: ThemeColors;
   frame: HomePreviewFrame;
   brand: Brand | null;
   vehicle: string;
@@ -94,6 +97,7 @@ function StaticHomePreviewView({
   wallpaper,
   wallpaperFit,
   overlayColor,
+  colors,
   frame,
   brand,
   vehicle,
@@ -103,7 +107,7 @@ function StaticHomePreviewView({
   light,
   offerDefault,
 }: Props) {
-  const colors = useThemeColors();
+  const themeVars = useMemo(() => themeVarsOf(colors), [colors]);
   const [stamp] = useState(frozenDate);
   const [canvas, setCanvas] = useState({ width: 0, height: 0 });
   const Home = homeForLayout(layout);
@@ -186,9 +190,11 @@ function StaticHomePreviewView({
             transform: [{ scale }],
           }}
         >
-          <View style={frame.style}>
-            <Home {...homeProps} />
-          </View>
+          <ThemeColorsScope value={colors}>
+            <View style={[frame.style, themeVars]}>
+              <Home {...homeProps} />
+            </View>
+          </ThemeColorsScope>
         </View>
       ) : null}
     </View>
