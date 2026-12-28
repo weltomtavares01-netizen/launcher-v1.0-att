@@ -24,8 +24,8 @@ type Common = {
 const Glyph = memo(function Glyph({ slot, icon, size, glyph }: { slot: Slot; icon: string | undefined; size: number; glyph: number }) {
   const colors = useThemeColors();
   if (icon) return <Image source={{ uri: icon }} contentFit="contain" cachePolicy="memory-disk" transition={0} recyclingKey={icon} style={{ width: size, height: size }} />;
-  if (slot.kind === "builtin") return <Icon name={BUILTINS[slot.id].icon} android={BUILTINS[slot.id].android} size={glyph} color={colors.primaryForeground} />;
-  return <Icon name={slot.kind === "app" ? "square.grid.2x2" : "plus"} size={glyph} color={slot.kind === "app" ? colors.primaryForeground : colors.mutedForeground} />;
+  if (slot.kind === "builtin") return <Icon name={BUILTINS[slot.id].icon} android={BUILTINS[slot.id].android} size={glyph} color={colors.customButtons ? colors.primaryForeground : colors.foreground} />;
+  return <Icon name={slot.kind === "app" ? "square.grid.2x2" : "plus"} size={glyph} color={slot.kind === "app" ? (colors.customButtons ? colors.primaryForeground : colors.foreground) : colors.mutedForeground} />;
 });
 
 /** The nine shortcuts of the classic home screen, three by three. */
@@ -55,8 +55,8 @@ export const ShortcutGrid = memo(function ShortcutGrid({ slots, apps, onOpen, on
                     width: rectangular ? box * 1.46 : box,
                     height: rectangular ? box * 0.86 : box,
                     borderRadius: rectangular ? box * 0.15 : box * 0.24,
-                    backgroundColor: slot.kind === "empty" ? colors.secondary : colors.primary,
-                    borderColor: slot.kind === "empty" ? colors.border : colors.primary,
+                    backgroundColor: slot.kind === "empty" || !colors.customButtons ? colors.secondary : colors.primary,
+                    borderColor: slot.kind === "empty" || !colors.customButtons ? colors.border : colors.primary,
                   }}
                 >
                   <Glyph slot={slot} icon={slot.kind === "app" ? apps.get(slot.packageName)?.icon : undefined} size={rectangular ? box * 0.52 : box * 0.66} glyph={rectangular ? box * 0.48 : box * 0.42} />
@@ -107,11 +107,12 @@ export const ShortcutBar = memo(function ShortcutBar({ slots, apps, onOpen, onHo
                 width: glyph,
                 height: glyph,
                 borderRadius: s.px(14),
-                backgroundColor: slot.kind === "empty" ? colors.secondary : colors.primary,
-                borderColor: slot.kind === "empty" ? colors.border : colors.primary,
+                backgroundColor: colors.customButtons && slot.kind !== "empty" ? colors.primary : "transparent",
+                borderColor: colors.primary,
+                borderWidth: colors.customButtons && slot.kind !== "empty" ? 1 : 0,
               }}
             >
-              <Glyph slot={slot} icon={slot.kind === "app" ? apps.get(slot.packageName)?.icon : undefined} size={glyph * 0.76} glyph={glyph * 0.72} />
+              <Glyph slot={slot} icon={slot.kind === "app" ? apps.get(slot.packageName)?.icon : undefined} size={colors.customButtons ? glyph * 0.76 : glyph} glyph={glyph * 0.72} />
             </View>
             <Text
               className={slot.kind === "empty" ? "text-muted-foreground" : "text-foreground"}
