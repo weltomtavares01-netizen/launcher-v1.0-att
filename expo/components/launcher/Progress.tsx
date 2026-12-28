@@ -1,5 +1,6 @@
 import { memo } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "./LauncherText";
 
 import { useProgress } from "@/lib/use-music";
 
