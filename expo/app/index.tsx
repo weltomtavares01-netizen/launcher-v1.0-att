@@ -418,12 +418,14 @@ export default function Painel() {
           transform: [{ rotate: turned ? "90deg" : "0deg" }],
         }}
       >
-        <View style={{ width: W, height: H, flex: 1, flexDirection: editingHome ? "row" : "column", minWidth: 0, minHeight: 0, overflow: "hidden" }}>
+        <View style={{ flex: 1, position: "relative", minWidth: 0, minHeight: 0, overflow: "hidden" }}>
           <View
             style={{
+              position: editingHome ? "absolute" : "relative",
+              left: 0,
+              top: 0,
               width: editingHome ? homePaneW : "100%",
               flex: editingHome ? 0 : 1,
-              flexShrink: 0,
               height: H,
               minWidth: 0,
               overflow: "hidden",
@@ -478,7 +480,7 @@ export default function Painel() {
             ) : null}
           </View>
           {editingHome ? (
-            <View style={{ width: W - homePaneW, flex: 0, flexGrow: 0, flexShrink: 0, minWidth: 0, height: H, overflow: "hidden" }}>
+            <View style={{ position: "absolute", left: homePaneW, top: 0, width: W - homePaneW, height: H, minWidth: 0, overflow: "hidden" }}>
               <PersonalizationPanel
                 value={look}
                 onChange={saveLook}
