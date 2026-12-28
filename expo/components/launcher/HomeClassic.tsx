@@ -88,7 +88,7 @@ export const HomeClassic = memo(function HomeClassic({ hidden, width, time, date
                   )}
                 </View>
                 <View className="flex-1" style={{ gap: px(6) }}>
-                  <Text className="font-semibold text-foreground" numberOfLines={1} style={{ fontSize: type(32, 15), lineHeight: type(32, 15) * 1.25 }}>
+                  <Text className="font-semibold text-foreground" numberOfLines={1} style={{ color: colors.customButtons ? colors.primary : colors.foreground, fontSize: type(32, 15), lineHeight: type(32, 15) * 1.25 }}>
                     {track ? trackTitle(track.name) : "Nenhuma música tocando"}
                   </Text>
                   <Text className="text-muted-foreground" numberOfLines={1} style={{ fontSize: type(24, 13), lineHeight: type(24, 13) * 1.3 }}>
