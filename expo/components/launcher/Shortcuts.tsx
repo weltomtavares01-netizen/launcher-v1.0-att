@@ -1,6 +1,7 @@
 import { Image } from "expo-image";
 import { memo } from "react";
-import { Pressable, Text, View, type ViewStyle } from "react-native";
+import { Pressable, View, type ViewStyle } from "react-native";
+import { Text } from "./LauncherText";
 
 import type { InstalledApp } from "@/lib/launcher";
 import { BUILTINS, isFixed, type Slot, slotLabel } from "@/lib/shortcuts";
