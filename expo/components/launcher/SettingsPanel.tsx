@@ -2,7 +2,6 @@ import { ScrollView, View } from "react-native";
 
 import { launcherAvailable } from "@/lib/launcher";
 import type { Music } from "@/lib/use-music";
-import { useThemeColors } from "@/lib/theme";
 import { TRACK_LIMIT } from "@/lib/usb";
 
 import { useScale } from "./scale";
@@ -25,7 +24,6 @@ export function SettingsPanel({
   onResetShortcuts: () => void;
 }) {
   const s = useScale();
-  const colors = useThemeColors();
   const count = music.tracks.length === 1 ? "1 música encontrada" : `${music.tracks.length} músicas encontradas`;
   const library =
     music.scanning !== null
