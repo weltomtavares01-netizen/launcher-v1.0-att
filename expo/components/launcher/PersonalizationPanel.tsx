@@ -1,411 +1,339 @@
-import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { Modal, Pressable, ScrollView, Text, TextInput, View, type ViewStyle } from "react-native";
+import { memo, useState } from "react";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 import { startErrand } from "@/lib/away";
 import { BRANDS } from "@/lib/brands";
-import { BUTTON_COLORS, WALLPAPER_COLORS, brandOf, cleanVehicle, colorsOf, colorsWithButtonColor, DEFAULT_PERSONALIZATION, type LayoutId, LAYOUTS, type Personalization, showsPhoto, themeOf, type ThemeId, THEMES, VEHICLE_MAX, wallpaperColorOf, withAlpha } from "@/lib/personalization";
+import {
+  BUTTON_COLORS,
+  WALLPAPER_COLORS,
+  brandOf,
+  cleanVehicle,
+  colorsOf,
+  DEFAULT_PERSONALIZATION,
+  type LayoutId,
+  LAYOUTS,
+  type Personalization,
+  showsPhoto,
+  THEMES,
+  VEHICLE_MAX,
+  wallpaperColorOf,
+} from "@/lib/personalization";
 import { pickPhoto } from "@/lib/photo";
 import { useThemeColors } from "@/lib/theme";
-import { cn } from "@/lib/utils";
 
-import { BrandLogo, BrandMark } from "./BrandMark";
+import { BrandLogo } from "./BrandMark";
 import { useScale } from "./scale";
-import { Icon, Panel, Pill, TextButton } from "./ui";
-import { StaticHomePreview, type HomePreviewFrame } from "./StaticHomePreview";
-import type { InstalledApp } from "@/lib/launcher";
-import type { Slot } from "@/lib/shortcuts";
+import { Icon, Pill, TextButton } from "./ui";
 import { ProceduralWallpaper } from "./ProceduralWallpaper";
 
+type CustomizeTab = "layout" | "theme" | "colors" | "vehicle";
 
-/** How long the gallery arrows rest before the preview is drawn again: longer than the pause between two touches of
- * someone going through the gallery, so the drawing never lands between them on the head unit. */
-const SETTLE_MS = 400;
-
-/** The maker's mark and the vehicle's name at the foot of the home screen, and the theme with its wallpaper. */
 export const PersonalizationPanel = memo(function PersonalizationPanel({
   value,
   onChange,
   onBack,
-  previewFrame,
-  slots,
-  apps,
-  light,
-  offerDefault,
 }: {
   value: Personalization;
   onChange: (next: Personalization) => void;
   onBack: () => void;
-  previewFrame: HomePreviewFrame;
-  slots: Slot[];
-  apps: Map<string, InstalledApp>;
-  light: boolean;
-  offerDefault: boolean;
 }) {
   const s = useScale();
   const colors = useThemeColors();
-  // What is being typed keeps its spaces; what is saved is the cleaned name.
-  const [text, setText] = useState(value.vehicle);
+  const [tab, setTab] = useState<CustomizeTab>("layout");
+  const [vehicleText, setVehicleText] = useState(value.vehicle);
+  const [photoFailed, setPhotoFailed] = useState(false);
   const brand = brandOf(value.brand);
   const photoOn = showsPhoto(value);
-  // Said under the photo when the last one chosen could not be kept.
-  const [photoFailed, setPhotoFailed] = useState(false);
-  // A prévia reaproveita o layout real da HOME com dados congelados e sem interação.
-  const [gallery, setGallery] = useState<"layout" | "wallpaper" | "photo" | null>("layout");
-  const [customizeTab, setCustomizeTab] = useState<"layout" | "theme" | "colors" | "vehicle">("layout");
-  // Browsing themes and layouts updates only the selected values. Their previews are drawn from native gradients,
-  // without loading or decoding wallpaper image files. The launcher itself is recolored once, on leaving.
-  const [browsing, setBrowsing] = useState<{ theme?: ThemeId; layout?: LayoutId } | null>(null);
-  const browsingRef = useRef(browsing);
-  browsingRef.current = browsing;
-  const latest = useRef({ value, onChange });
-  latest.current = { value, onChange };
-  const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // What the preview draws: what was being browsed when the arrows last rested.
-  const [rested, setRested] = useState<{ theme?: ThemeId; layout?: LayoutId } | null>(null);
-  /** Makes the choice being browsed, if any, and returns what is now chosen. */
-  const commitBrowsing = () => {
-    if (settle.current) clearTimeout(settle.current);
-    settle.current = null;
-    const picked = browsingRef.current;
-    const current = latest.current.value;
-    if (!picked) return current;
-    const next = { ...current, ...(picked.layout ? { layout: picked.layout } : undefined), ...(picked.theme ? { theme: picked.theme, photoOn: false } : undefined) };
-    browsingRef.current = null;
-    setBrowsing(null);
-    setRested(null);
-    latest.current.onChange(next);
-    return next;
+
+  const update = (patch: Partial<Personalization>) => {
+    onChange({ ...value, ...patch });
   };
-  const browse = (step: { theme?: ThemeId; layout?: LayoutId }) => {
-    const picked = { ...browsingRef.current, ...step };
-    browsingRef.current = picked;
-    setBrowsing(picked);
-    if (settle.current) clearTimeout(settle.current);
-    settle.current = setTimeout(() => setRested(browsingRef.current), SETTLE_MS);
+
+  const renameVehicle = (typed: string) => {
+    const upper = typed.toUpperCase().slice(0, VEHICLE_MAX);
+    setVehicleText(upper);
+    update({ vehicle: cleanVehicle(upper) });
   };
-  // Leaving the screen keeps what was last shown.
-  useEffect(() => () => void commitBrowsing(), []);
-  const shownLayout = browsing?.layout ?? value.layout;
-  const shownTheme = browsing?.theme ?? value.theme;
-  const currentLayoutIndex = Math.max(0, LAYOUTS.findIndex((item) => item.id === shownLayout));
-  const currentWallpaperIndex = Math.max(0, THEMES.findIndex((item) => item.id === shownTheme));
-  // The same procedural background is used in the home preview and in the selected theme tile.
-  const previewPhoto = photoOn && !browsing?.theme;
-  const previewThemeWallpaper = !previewPhoto && themeOf(shownTheme).wallpaper;
-  const hasPreviewWallpaper = previewPhoto || previewThemeWallpaper;
-  const previewLayout = rested?.layout ?? value.layout;
-  const previewColors = useMemo(
-    () => colorsWithButtonColor(colorsOf(themeOf(rested?.theme ?? value.theme), value.mode), value.buttonColor),
-    [rested?.theme, value.theme, value.mode, value.buttonColor],
-  );
-  // The same dimming and see-through card as the home screen, in the previewed theme's colors.
-  const previewOverlay = !hasPreviewWallpaper ? undefined : previewPhoto ? withAlpha(previewColors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(previewColors.background, 0.2);
-  const previewCard = useMemo<ViewStyle | undefined>(
-    () => (hasPreviewWallpaper ? { backgroundColor: withAlpha(previewColors.card, light ? 0.92 : 0.78) } : undefined),
-    [hasPreviewWallpaper, previewColors, light],
-  );
+
   const choosePhoto = async () => {
-    // The picker is one of the system's own screens: the launcher comes back here, not to the start.
     startErrand();
-    const chosen = commitBrowsing();
     const picked = await pickPhoto();
     setPhotoFailed(picked === "failed");
-    if (picked && picked !== "failed") {
-      onChange({ ...chosen, photo: picked.uri, photoOn: true });
-    }
-    // Return to the theme section whether the photo was selected or the picker was cancelled.
-    setCustomizeTab("theme");
-    setGallery("layout");
+    if (picked && picked !== "failed") update({ photo: picked.uri, photoOn: true });
   };
 
-  const rename = (typed: string) => {
-    const upper = typed.toUpperCase().slice(0, VEHICLE_MAX);
-    setText(upper);
-    const current = commitBrowsing();
-    onChange({ ...current, vehicle: cleanVehicle(upper) });
+  const tabButton = (id: CustomizeTab, label: string, icon: "rectangle.grid.2x2" | "circle.lefthalf.filled" | "paintpalette" | "car") => {
+    const selected = tab === id;
+    return (
+      <Pressable
+        key={id}
+        accessibilityRole="button"
+        accessibilityState={{ selected }}
+        onPress={() => setTab(id)}
+        style={{
+          flex: 1,
+          minWidth: 0,
+          minHeight: s.tap(42),
+          borderRadius: s.px(9),
+          backgroundColor: selected ? colors.card : "transparent",
+          borderWidth: selected ? 1 : 0,
+          borderColor: selected ? colors.border : "transparent",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: s.px(2),
+          paddingHorizontal: s.px(2),
+        }}
+      >
+        <Icon name={icon} size={s.px(15)} color={selected ? colors.primary : colors.mutedForeground} />
+        <Text numberOfLines={1} style={{ color: selected ? colors.foreground : colors.mutedForeground, fontSize: s.type(10, 8), fontWeight: selected ? "700" : "500" }}>{label}</Text>
+      </Pressable>
+    );
   };
+
+  const sectionHeading = (title: string, subtitle: string) => (
+    <View style={{ marginBottom: s.px(8) }}>
+      <Text className="font-semibold text-foreground" style={{ fontSize: s.type(15, 10) }}>{title}</Text>
+      <Text className="text-muted-foreground" style={{ fontSize: s.type(10, 8), marginTop: s.px(2) }}>{subtitle}</Text>
+    </View>
+  );
+
+  const swatchOption = (
+    key: string,
+    name: string,
+    swatch: string,
+    selected: boolean,
+    accessibilityLabel: string,
+    onPress: () => void,
+  ) => (
+    <Pressable
+      key={key}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={{
+        width: "31.5%",
+        minWidth: 0,
+        minHeight: s.tap(48),
+        paddingHorizontal: s.px(6),
+        paddingVertical: s.px(5),
+        borderRadius: s.px(9),
+        borderWidth: selected ? 2 : 1,
+        borderColor: selected ? colors.primary : colors.border,
+        backgroundColor: selected ? colors.secondary : colors.background,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: s.px(5),
+      }}
+    >
+      <View style={{ width: s.px(19), height: s.px(19), borderRadius: s.px(10), backgroundColor: swatch, borderWidth: 1, borderColor: colors.border }} />
+      <Text className="text-foreground" numberOfLines={1} style={{ flex: 1, fontSize: s.type(10, 8) }}>{name}</Text>
+      {selected ? <Icon name="checkmark.circle.fill" size={s.px(12)} color={colors.primary} /> : null}
+    </Pressable>
+  );
 
   return (
-    <Panel title="Personalizar tela inicial" onBack={onBack} actions={<BrandMark brand={brand} vehicle={value.vehicle} />}>
-      <Modal visible={gallery !== null} animationType="fade" presentationStyle="fullScreen" onRequestClose={() => { /* A personalização só termina pelo botão Concluir. */ }}>
-        <View style={{ flex: 1, backgroundColor: colors.background, paddingHorizontal: s.px(12), paddingTop: s.px(8), paddingBottom: s.px(8) }}>
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: s.px(8) }}>
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text className="font-semibold text-foreground" style={{ fontSize: s.type(22, 13) }}>Personalizar tela inicial</Text>
-              <Text className="text-muted-foreground" style={{ fontSize: s.type(12, 8), marginTop: 2 }}>Escolha uma categoria e veja o resultado na prévia.</Text>
-            </View>
-            <View style={{ alignItems: "flex-end", paddingLeft: s.px(10) }}>
-              <Text className="font-semibold text-primary" style={{ fontSize: s.type(13, 9) }}>{LAYOUTS[currentLayoutIndex].name}</Text>
-              <Text className="text-muted-foreground" style={{ fontSize: s.type(10, 8) }}>{THEMES[currentWallpaperIndex].name}</Text>
-            </View>
-          </View>
-
-          <View style={{ flex: 1, minHeight: 0, flexDirection: "row", gap: s.px(10) }}>
-            <View style={{ flex: 1.18, minWidth: 0, minHeight: 0, borderRadius: s.px(14), backgroundColor: colors.card, padding: s.px(8), borderWidth: 1, borderColor: colors.border, overflow: "hidden" }}>
-              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: s.px(6) }}>
-                <Text className="font-semibold text-foreground" style={{ fontSize: s.type(14, 9), letterSpacing: 0.7 }}>PRÉVIA DA HOME</Text>
-                <Text className="text-muted-foreground" style={{ fontSize: s.type(10, 8) }}>{previewPhoto ? "Minha foto" : THEMES[currentWallpaperIndex].name}</Text>
-              </View>
-              <View style={{ flex: 1, minHeight: 0, alignItems: "center", justifyContent: "center", backgroundColor: colors.background, borderRadius: s.px(10), padding: s.px(6), overflow: "hidden" }}>
-                <StaticHomePreview
-                  layout={previewLayout}
-                  wallpaperTheme={previewThemeWallpaper ? shownTheme : null}
-                  photo={previewPhoto ? value.photo : null}
-                  mode={value.mode}
-                  wallpaperAccent={wallpaperColorOf(shownTheme, value.wallpaperColor)}
-                  overlayColor={previewOverlay}
-                  colors={previewColors}
-                  frame={previewFrame}
-                  brand={brand}
-                  vehicle={value.vehicle}
-                  slots={slots}
-                  apps={apps}
-                  cardStyle={previewCard}
-                  light={light}
-                  offerDefault={offerDefault}
-                />
-              </View>
-            </View>
-
-            <View style={{ flex: 1, minWidth: 0, minHeight: 0, borderRadius: s.px(14), backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, padding: s.px(9), overflow: "hidden" }}>
-              <View style={{ flexDirection: "row", gap: s.px(5), padding: s.px(3), borderRadius: s.px(10), backgroundColor: colors.background, marginBottom: s.px(8) }}>
-                {([
-                  { id: "layout", label: "Layouts", icon: "rectangle.grid.2x2" as const },
-                  { id: "theme", label: "Temas", icon: "circle.lefthalf.filled" as const },
-                  { id: "colors", label: "Cores", icon: "paintpalette" as const },
-                  { id: "vehicle", label: "Veículo", icon: "car" as const },
-                ] as const).map((tab) => {
-                  const selected = customizeTab === tab.id;
-                  return (
-                    <Pressable
-                      key={tab.id}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected }}
-                      onPress={() => setCustomizeTab(tab.id)}
-                      style={{ flex: 1, minWidth: 0, minHeight: s.tap(38), borderRadius: s.px(8), backgroundColor: selected ? colors.card : "transparent", borderWidth: selected ? 1 : 0, borderColor: colors.border, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: s.px(4) }}
-                    >
-                      <Icon name={tab.icon} size={s.px(14)} color={selected ? colors.primary : colors.mutedForeground} />
-                      <Text numberOfLines={1} style={{ color: selected ? colors.foreground : colors.mutedForeground, fontSize: s.type(11, 8), fontWeight: selected ? "700" : "500" }}>{tab.label}</Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-
-              <ScrollView
-                key={customizeTab}
-                style={{ flex: 1, minHeight: 0 }}
-                contentContainerStyle={{ paddingBottom: s.px(16), gap: s.px(9) }}
-                showsVerticalScrollIndicator
-                nestedScrollEnabled
-                keyboardShouldPersistTaps="handled"
-              >
-                {customizeTab === "layout" ? (
-                  <>
-                    <View style={{ marginBottom: s.px(2) }}>
-                      <Text className="font-semibold text-foreground" style={{ fontSize: s.type(14, 10) }}>Escolha o layout</Text>
-                      <Text className="text-muted-foreground" style={{ fontSize: s.type(10, 8), marginTop: 2 }}>A organização dos atalhos e do player.</Text>
-                    </View>
-                    <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: s.px(8) }}>
-                      {LAYOUTS.map((item) => {
-                        const selected = shownLayout === item.id;
-                        return (
-                          <Pressable
-                            key={item.id}
-                            accessibilityRole="button"
-                            accessibilityState={{ selected }}
-                            accessibilityLabel={`Usar layout ${item.name}`}
-                            onPress={() => browse({ layout: item.id })}
-                            style={{ width: "48.5%", minWidth: 0, padding: s.px(7), borderRadius: s.px(10), backgroundColor: selected ? colors.secondary : colors.background, borderWidth: selected ? 2 : 1, borderColor: selected ? colors.primary : colors.border, gap: s.px(5) }}
-                          >
-                            <LayoutSketch layout={item.id} width={s.px(148)} selected={selected} />
-                            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: s.px(4) }}>
-                              <Text className={selected ? "font-semibold text-primary" : "font-medium text-foreground"} numberOfLines={1} style={{ flex: 1, fontSize: s.type(11, 8) }}>{item.name}</Text>
-                              {selected ? <Icon name="checkmark.circle.fill" size={s.px(14)} color={colors.primary} /> : null}
-                            </View>
-                            <Text className="text-muted-foreground" numberOfLines={2} style={{ fontSize: s.type(9, 7), lineHeight: s.type(11, 8) }}>{item.note}</Text>
-                          </Pressable>
-                        );
-                      })}
-                    </View>
-                  </>
-                ) : null}
-
-                {customizeTab === "theme" ? (
-                  <>
-                    <View style={{ marginBottom: s.px(2) }}>
-                      <Text className="font-semibold text-foreground" style={{ fontSize: s.type(14, 10) }}>Escolha o tema</Text>
-                      <Text className="text-muted-foreground" style={{ fontSize: s.type(10, 8), marginTop: 2 }}>Toque em um tema para atualizar a prévia.</Text>
-                    </View>
-                    <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: s.px(8) }}>
-                      {THEMES.map((item) => {
-                        const selected = shownTheme === item.id;
-                        const itemColors = colorsOf(item, value.mode);
-                        return (
-                          <Pressable
-                            key={item.id}
-                            accessibilityRole="button"
-                            accessibilityState={{ selected }}
-                            accessibilityLabel={`Usar tema ${item.name}`}
-                            onPress={() => browse({ theme: item.id })}
-                            style={{ width: "31.5%", minWidth: 0, padding: s.px(6), borderRadius: s.px(9), backgroundColor: selected ? colors.secondary : colors.background, borderWidth: selected ? 2 : 1, borderColor: selected ? colors.primary : colors.border, gap: s.px(4) }}
-                          >
-                            <View style={{ height: s.px(42), borderRadius: s.px(6), overflow: "hidden", backgroundColor: itemColors.background, borderWidth: 1, borderColor: itemColors.border }}>
-                              {item.wallpaper ? <ProceduralWallpaper theme={item.id} mode={value.mode} accentColor={wallpaperColorOf(item.id, value.wallpaperColor)} /> : null}
-                              <View style={{ position: "absolute", left: s.px(6), right: s.px(6), bottom: s.px(5), height: s.px(4), borderRadius: s.px(3), backgroundColor: itemColors.primary }} />
-                            </View>
-                            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 2 }}>
-                              <Text className={selected ? "font-semibold text-primary" : "font-medium text-foreground"} numberOfLines={1} style={{ flex: 1, fontSize: s.type(10, 8) }}>{item.name}</Text>
-                              {selected ? <Icon name="checkmark.circle.fill" size={s.px(12)} color={colors.primary} /> : null}
-                            </View>
-                          </Pressable>
-                        );
-                      })}
-                    </View>
-                    <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: s.px(7), paddingTop: s.px(4) }}>
-                      <Pressable onPress={() => { setGallery(null); void choosePhoto(); }} accessibilityRole="button" style={{ flexDirection: "row", alignItems: "center", gap: s.px(5), paddingHorizontal: s.px(10), minHeight: s.tap(32), borderRadius: s.px(8), backgroundColor: colors.secondary, borderWidth: 1, borderColor: colors.border }}>
-                        <Icon name="plus" size={s.px(14)} color={colors.foreground} />
-                        <Text className="text-foreground" style={{ fontSize: s.type(10, 8) }}>Adicionar minha foto</Text>
-                      </Pressable>
-                      {value.photo ? (
-                        <Pressable
-                          onPress={() => onChange({ ...commitBrowsing(), photoOn: !photoOn })}
-                          accessibilityRole="button"
-                          accessibilityState={{ selected: photoOn }}
-                          style={{ paddingHorizontal: s.px(9), minHeight: s.tap(32), justifyContent: "center", borderRadius: s.px(8), backgroundColor: photoOn ? colors.primary : colors.secondary }}
-                        >
-                          <Text style={{ fontSize: s.type(10, 8), color: photoOn ? colors.primaryForeground : colors.foreground }}>{photoOn ? "Foto ativa" : "Ativar minha foto"}</Text>
-                        </Pressable>
-                      ) : null}
-                      {photoFailed ? <Text className="text-muted-foreground" style={{ fontSize: s.type(9, 7) }}>Não foi possível carregar a foto.</Text> : null}
-                    </View>
-                  </>
-                ) : null}
-
-                {customizeTab === "vehicle" ? (
-                  <>
-                    <View style={{ marginBottom: s.px(2) }}>
-                      <Text className="font-semibold text-foreground" style={{ fontSize: s.type(14, 10) }}>Identidade do veículo</Text>
-                      <Text className="text-muted-foreground" style={{ fontSize: s.type(10, 8), marginTop: 2 }}>Personalize o nome e a marca exibidos na tela inicial.</Text>
-                    </View>
-                    <Text className="font-semibold text-foreground" style={{ fontSize: s.type(11, 8) }}>Nome exibido</Text>
-                    <TextInput
-                      value={text}
-                      onChangeText={rename}
-                      placeholder="Ex.: LOGAN"
-                      placeholderTextColor={colors.mutedForeground}
-                      accessibilityLabel="Nome do veículo"
-                      autoCapitalize="characters"
-                      autoCorrect={false}
-                      maxLength={VEHICLE_MAX}
-                      returnKeyType="done"
-                      style={{ minHeight: s.tap(42), borderRadius: s.px(9), paddingHorizontal: s.px(10), color: colors.foreground, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border, fontSize: s.type(15, 10) }}
-                    />
-                    {brand ? (
-                      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: s.px(6) }}>
-                        {brand.models.map((model) => (
-                          <Pill key={model} label={model} selected={value.vehicle === model} onPress={() => rename(model)} />
-                        ))}
-                      </View>
-                    ) : null}
-                    <Text className="font-semibold text-foreground" style={{ fontSize: s.type(11, 8), marginTop: s.px(3) }}>Montadora</Text>
-                    <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: s.px(7) }}>
-                      {[...BRANDS, null].map((item) => {
-                        const selected = (item?.id ?? null) === value.brand;
-                        return (
-                          <Pressable
-                            key={item?.id ?? "nenhuma"}
-                            accessibilityRole="button"
-                            accessibilityState={{ selected }}
-                            accessibilityLabel={item?.name ?? "Sem logo"}
-                            onPress={() => { const current = commitBrowsing(); onChange({ ...current, brand: item?.id ?? null }); }}
-                            style={{ width: "48.5%", minHeight: s.tap(58), padding: s.px(7), borderRadius: s.px(9), borderWidth: selected ? 2 : 1, borderColor: selected ? colors.primary : colors.border, backgroundColor: selected ? colors.secondary : colors.background, flexDirection: "row", alignItems: "center", gap: s.px(8) }}
-                          >
-                            {item ? (
-                              <BrandLogo brand={item} size={s.type(28, 18)} color={selected ? colors.primary : colors.foreground} />
-                            ) : (
-                              <Icon name="xmark" android="close" size={s.type(23, 16)} color={colors.mutedForeground} />
-                            )}
-                            <Text className={selected ? "font-semibold text-primary" : "font-medium text-foreground"} numberOfLines={1} style={{ flex: 1, fontSize: s.type(11, 8) }}>{item?.name ?? "Sem logo"}</Text>
-                            {selected ? <Icon name="checkmark.circle.fill" size={s.px(13)} color={colors.primary} /> : null}
-                          </Pressable>
-                        );
-                      })}
-                    </View>
-                    <View style={{ flexDirection: "row", justifyContent: "flex-end", marginTop: s.px(4) }}>
-                      <TextButton
-                        label="Restaurar identidade"
-                        disabled={value.brand === DEFAULT_PERSONALIZATION.brand && value.vehicle === DEFAULT_PERSONALIZATION.vehicle}
-                        onPress={() => {
-                          setText(DEFAULT_PERSONALIZATION.vehicle);
-                          onChange({ ...commitBrowsing(), brand: DEFAULT_PERSONALIZATION.brand, vehicle: DEFAULT_PERSONALIZATION.vehicle });
-                        }}
-                      />
-                    </View>
-                  </>
-                ) : null}
-
-                {customizeTab === "colors" ? (
-                  <>
-                    <View style={{ marginBottom: s.px(2) }}>
-                      <Text className="font-semibold text-foreground" style={{ fontSize: s.type(14, 10) }}>Cores dos botões</Text>
-                      <Text className="text-muted-foreground" style={{ fontSize: s.type(10, 8), marginTop: 2 }}>Escolha a cor de destaque dos atalhos.</Text>
-                    </View>
-                    <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: s.px(7) }}>
-                      {BUTTON_COLORS.map((choice) => {
-                        const selected = value.buttonColor === choice.id;
-                        const swatch = choice.color ?? colorsOf(themeOf(shownTheme), value.mode).primary;
-                        return (
-                          <Pressable
-                            key={choice.id}
-                            accessibilityRole="button"
-                            accessibilityState={{ selected }}
-                            accessibilityLabel={`Cor dos botões: ${choice.name}`}
-                            onPress={() => { const current = commitBrowsing(); onChange({ ...current, buttonColor: choice.id }); }}
-                            style={{ width: "31.5%", minHeight: s.tap(52), paddingHorizontal: s.px(6), paddingVertical: s.px(5), borderRadius: s.px(9), borderWidth: selected ? 2 : 1, borderColor: selected ? colors.primary : colors.border, backgroundColor: selected ? colors.secondary : colors.background, flexDirection: "row", alignItems: "center", gap: s.px(5) }}
-                          >
-                            <View style={{ width: s.px(18), height: s.px(18), borderRadius: s.px(9), backgroundColor: swatch, borderWidth: 1, borderColor: colors.border }} />
-                            <Text className="text-foreground" numberOfLines={1} style={{ flex: 1, fontSize: s.type(9, 7) }}>{choice.name}</Text>
-                          </Pressable>
-                        );
-                      })}
-                    </View>
-                    <View style={{ height: 1, backgroundColor: colors.border, marginVertical: s.px(4) }} />
-                    <View style={{ marginBottom: s.px(2) }}>
-                      <Text className="font-semibold text-foreground" style={{ fontSize: s.type(14, 10) }}>Cores do papel de parede</Text>
-                      <Text className="text-muted-foreground" style={{ fontSize: s.type(10, 8), marginTop: 2 }}>Ajustam os detalhes do fundo procedural.</Text>
-                    </View>
-                    <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: s.px(7) }}>
-                      {WALLPAPER_COLORS.map((choice) => {
-                        const selected = value.wallpaperColor === choice.id;
-                        const swatch = wallpaperColorOf(shownTheme, choice.id);
-                        return (
-                          <Pressable
-                            key={choice.id}
-                            accessibilityRole="button"
-                            accessibilityState={{ selected }}
-                            accessibilityLabel={`Cor do papel de parede: ${choice.name}`}
-                            onPress={() => { const current = commitBrowsing(); onChange({ ...current, wallpaperColor: choice.id }); }}
-                            style={{ width: "31.5%", minHeight: s.tap(52), paddingHorizontal: s.px(6), paddingVertical: s.px(5), borderRadius: s.px(9), borderWidth: selected ? 2 : 1, borderColor: selected ? colors.primary : colors.border, backgroundColor: selected ? colors.secondary : colors.background, flexDirection: "row", alignItems: "center", gap: s.px(5) }}
-                          >
-                            <View style={{ width: s.px(18), height: s.px(18), borderRadius: s.px(9), backgroundColor: swatch, borderWidth: 1, borderColor: colors.border }} />
-                            <Text className="text-foreground" numberOfLines={1} style={{ flex: 1, fontSize: s.type(9, 7) }}>{choice.name}</Text>
-                          </Pressable>
-                        );
-                      })}
-                    </View>
-                  </>
-                ) : null}
-              </ScrollView>
-            </View>
-          </View>
-
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: s.px(8), minHeight: s.tap(48) }}>
-            <Text className="text-muted-foreground" style={{ fontSize: s.type(10, 8) }}>As escolhas são salvas automaticamente.</Text>
-            <TextButton label="Concluir personalização" primary onPress={() => { commitBrowsing(); onBack(); }} />
-          </View>
+    <View style={{ flex: 1, minWidth: 0, minHeight: 0, backgroundColor: colors.background, borderLeftWidth: 1, borderLeftColor: colors.border, paddingHorizontal: s.px(10), paddingTop: s.px(8), paddingBottom: s.px(6) }}>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: s.px(6), paddingBottom: s.px(8) }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text className="font-semibold text-foreground" style={{ fontSize: s.type(19, 12) }}>Personalizar</Text>
+          <Text className="text-muted-foreground" style={{ fontSize: s.type(10, 8), marginTop: 1 }}>Alterações aplicadas em tempo real</Text>
         </View>
-      </Modal>
-    </Panel>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Concluir personalização"
+          onPress={onBack}
+          style={{ minHeight: s.tap(38), paddingHorizontal: s.px(9), borderRadius: s.px(9), backgroundColor: colors.primary, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: s.px(4) }}
+        >
+          <Icon name="checkmark" size={s.px(14)} color={colors.primaryForeground} />
+          <Text style={{ color: colors.primaryForeground, fontSize: s.type(11, 8), fontWeight: "700" }}>Concluir</Text>
+        </Pressable>
+      </View>
+
+      <View style={{ flexDirection: "row", gap: s.px(3), padding: s.px(3), borderRadius: s.px(10), backgroundColor: colors.secondary, marginBottom: s.px(8) }}>
+        {tabButton("layout", "Layouts", "rectangle.grid.2x2")}
+        {tabButton("theme", "Temas", "circle.lefthalf.filled")}
+        {tabButton("colors", "Cores", "paintpalette")}
+        {tabButton("vehicle", "Veículo", "car")}
+      </View>
+
+      <ScrollView
+        key={tab}
+        style={{ flex: 1, minHeight: 0 }}
+        contentContainerStyle={{ paddingBottom: s.px(16), gap: s.px(9) }}
+        showsVerticalScrollIndicator
+        nestedScrollEnabled
+        keyboardShouldPersistTaps="handled"
+      >
+        {tab === "layout" ? (
+          <>
+            {sectionHeading("Layout da tela inicial", "Escolha como os atalhos e o player ficam organizados.")}
+            <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: s.px(8) }}>
+              {LAYOUTS.map((item) => {
+                const selected = value.layout === item.id;
+                return (
+                  <Pressable
+                    key={item.id}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    accessibilityLabel={"Usar layout " + item.name}
+                    onPress={() => update({ layout: item.id as LayoutId })}
+                    style={{ width: "48.5%", minWidth: 0, padding: s.px(7), borderRadius: s.px(10), backgroundColor: selected ? colors.secondary : colors.card, borderWidth: selected ? 2 : 1, borderColor: selected ? colors.primary : colors.border, gap: s.px(5) }}
+                  >
+                    <LayoutSketch layout={item.id} width={s.px(245)} selected={selected} />
+                    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: s.px(4) }}>
+                      <Text className={selected ? "font-semibold text-primary" : "font-medium text-foreground"} numberOfLines={1} style={{ flex: 1, fontSize: s.type(11, 8) }}>{item.name}</Text>
+                      {selected ? <Icon name="checkmark.circle.fill" size={s.px(14)} color={colors.primary} /> : null}
+                    </View>
+                    <Text className="text-muted-foreground" numberOfLines={2} style={{ fontSize: s.type(9, 7), lineHeight: s.type(11, 8) }}>{item.note}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </>
+        ) : null}
+
+        {tab === "theme" ? (
+          <>
+            {sectionHeading("Tema visual", "Escolha o visual geral da tela inicial.")}
+            <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: s.px(8) }}>
+              {THEMES.map((item) => {
+                const selected = value.theme === item.id;
+                const itemColors = colorsOf(item, value.mode);
+                return (
+                  <Pressable
+                    key={item.id}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    accessibilityLabel={"Usar tema " + item.name}
+                    onPress={() => update({ theme: item.id, photoOn: false })}
+                    style={{ width: "31.5%", minWidth: 0, padding: s.px(6), borderRadius: s.px(9), backgroundColor: selected ? colors.secondary : colors.card, borderWidth: selected ? 2 : 1, borderColor: selected ? colors.primary : colors.border, gap: s.px(4) }}
+                  >
+                    <View style={{ height: s.px(58), borderRadius: s.px(7), overflow: "hidden", backgroundColor: itemColors.background, borderWidth: 1, borderColor: itemColors.border }}>
+                      {item.wallpaper ? <ProceduralWallpaper theme={item.id} mode={value.mode} accentColor={wallpaperColorOf(item.id, value.wallpaperColor)} /> : null}
+                      <View style={{ position: "absolute", left: s.px(6), right: s.px(6), bottom: s.px(5), height: s.px(4), borderRadius: s.px(3), backgroundColor: itemColors.primary }} />
+                    </View>
+                    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 2 }}>
+                      <Text className={selected ? "font-semibold text-primary" : "font-medium text-foreground"} numberOfLines={1} style={{ flex: 1, fontSize: s.type(10, 8) }}>{item.name}</Text>
+                      {selected ? <Icon name="checkmark.circle.fill" size={s.px(12)} color={colors.primary} /> : null}
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: s.px(7), paddingTop: s.px(4) }}>
+              <Pressable onPress={() => void choosePhoto()} accessibilityRole="button" style={{ flexDirection: "row", alignItems: "center", gap: s.px(5), paddingHorizontal: s.px(10), minHeight: s.tap(34), borderRadius: s.px(8), backgroundColor: colors.secondary, borderWidth: 1, borderColor: colors.border }}>
+                <Icon name="plus" size={s.px(14)} color={colors.foreground} />
+                <Text className="text-foreground" style={{ fontSize: s.type(10, 8) }}>Adicionar minha foto</Text>
+              </Pressable>
+              {value.photo ? (
+                <Pressable
+                  onPress={() => update({ photoOn: !photoOn })}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: photoOn }}
+                  style={{ paddingHorizontal: s.px(9), minHeight: s.tap(34), justifyContent: "center", borderRadius: s.px(8), backgroundColor: photoOn ? colors.primary : colors.secondary }}
+                >
+                  <Text style={{ fontSize: s.type(10, 8), color: photoOn ? colors.primaryForeground : colors.foreground }}>{photoOn ? "Foto ativa" : "Ativar minha foto"}</Text>
+                </Pressable>
+              ) : null}
+              {photoFailed ? <Text className="text-muted-foreground" style={{ fontSize: s.type(9, 7) }}>Não foi possível carregar a foto.</Text> : null}
+            </View>
+          </>
+        ) : null}
+
+        {tab === "colors" ? (
+          <>
+            {sectionHeading("Cores dos botões", "Mude a cor de destaque dos botões e atalhos.")}
+            <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: s.px(7) }}>
+              {BUTTON_COLORS.map((choice) => swatchOption(
+                choice.id,
+                choice.name,
+                choice.color ?? colorsOf(THEMES.find((item) => item.id === value.theme) ?? THEMES[0]!, value.mode).primary,
+                value.buttonColor === choice.id,
+                "Cor dos botões: " + choice.name,
+                () => update({ buttonColor: choice.id }),
+              ))}
+            </View>
+            <View style={{ height: 1, backgroundColor: colors.border, marginVertical: s.px(3) }} />
+            {sectionHeading("Cores do papel de parede", "Ajuste a cor dos detalhes do fundo.")}
+            <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: s.px(7) }}>
+              {WALLPAPER_COLORS.map((choice) => swatchOption(
+                choice.id,
+                choice.name,
+                wallpaperColorOf(value.theme, choice.id),
+                value.wallpaperColor === choice.id,
+                "Cor do papel de parede: " + choice.name,
+                () => update({ wallpaperColor: choice.id }),
+              ))}
+            </View>
+          </>
+        ) : null}
+
+        {tab === "vehicle" ? (
+          <>
+            {sectionHeading("Identidade do veículo", "Personalize a marca e o nome exibidos na Home.")}
+            <Text className="font-semibold text-foreground" style={{ fontSize: s.type(11, 8) }}>Nome exibido</Text>
+            <TextInput
+              value={vehicleText}
+              onChangeText={renameVehicle}
+              placeholder="Ex.: LOGAN"
+              placeholderTextColor={colors.mutedForeground}
+              accessibilityLabel="Nome do veículo"
+              autoCapitalize="characters"
+              autoCorrect={false}
+              maxLength={VEHICLE_MAX}
+              returnKeyType="done"
+              style={{ minHeight: s.tap(42), borderRadius: s.px(9), paddingHorizontal: s.px(10), color: colors.foreground, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, fontSize: s.type(15, 10) }}
+            />
+            {brand ? (
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: s.px(6) }}>
+                {brand.models.map((model) => (
+                  <Pill key={model} label={model} selected={value.vehicle === model} onPress={() => renameVehicle(model)} />
+                ))}
+              </View>
+            ) : null}
+            <Text className="font-semibold text-foreground" style={{ fontSize: s.type(11, 8), marginTop: s.px(3) }}>Montadora</Text>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: s.px(7) }}>
+              {[...BRANDS, null].map((item) => {
+                const selected = (item?.id ?? null) === value.brand;
+                return (
+                  <Pressable
+                    key={item?.id ?? "nenhuma"}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    accessibilityLabel={item?.name ?? "Sem logo"}
+                    onPress={() => update({ brand: item?.id ?? null })}
+                    style={{ width: "48.5%", minHeight: s.tap(58), padding: s.px(7), borderRadius: s.px(9), borderWidth: selected ? 2 : 1, borderColor: selected ? colors.primary : colors.border, backgroundColor: selected ? colors.secondary : colors.card, flexDirection: "row", alignItems: "center", gap: s.px(8) }}
+                  >
+                    {item ? (
+                      <BrandLogo brand={item} size={s.type(28, 18)} color={selected ? colors.primary : colors.foreground} />
+                    ) : (
+                      <Icon name="xmark" android="close" size={s.type(23, 16)} color={colors.mutedForeground} />
+                    )}
+                    <Text className={selected ? "font-semibold text-primary" : "font-medium text-foreground"} numberOfLines={1} style={{ flex: 1, fontSize: s.type(11, 8) }}>{item?.name ?? "Sem logo"}</Text>
+                    {selected ? <Icon name="checkmark.circle.fill" size={s.px(13)} color={colors.primary} /> : null}
+                  </Pressable>
+                );
+              })}
+            </View>
+            <View style={{ flexDirection: "row", justifyContent: "flex-end", marginTop: s.px(4) }}>
+              <TextButton
+                label="Restaurar identidade"
+                disabled={value.brand === DEFAULT_PERSONALIZATION.brand && value.vehicle === DEFAULT_PERSONALIZATION.vehicle}
+                onPress={() => {
+                  setVehicleText(DEFAULT_PERSONALIZATION.vehicle);
+                  update({ brand: DEFAULT_PERSONALIZATION.brand, vehicle: DEFAULT_PERSONALIZATION.vehicle });
+                }}
+              />
+            </View>
+          </>
+        ) : null}
+      </ScrollView>
+
+      <Text className="text-muted-foreground" style={{ fontSize: s.type(9, 7), textAlign: "center", paddingTop: s.px(5) }}>
+        A tela inicial acompanha cada alteração automaticamente.
+      </Text>
+    </View>
   );
 });
 
