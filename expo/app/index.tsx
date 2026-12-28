@@ -39,7 +39,7 @@ import {
 } from "@/lib/launcher";
 import { brandOf, colorsOf, DEFAULT_PERSONALIZATION, otherMode, type LayoutId, type Personalization, restorePersonalization, showsPhoto, themeOf, withAlpha } from "@/lib/personalization";
 import { forgetPhoto } from "@/lib/photo";
-import { addApp, assign, BUILTINS, DEFAULT_SLOTS, isFixed, keepOriginalLooks, matchApps, replaceApp, restoreSlots, type Slot, slotLabel } from "@/lib/shortcuts";
+import { addApp, assign, BUILTINS, DEFAULT_SLOTS, isFixed, keepOriginalLooks, matchApps, replaceApp, restoreSlots, preferredVideoApp, type Slot, slotLabel } from "@/lib/shortcuts";
 import { setThemeColors } from "@/lib/theme";
 import { themeVarsOf } from "@/lib/theme-vars";
 import { useMusic } from "@/lib/use-music";
@@ -254,9 +254,10 @@ export default function Painel() {
     if (slot.id === "bluetooth") return system("android.settings.BLUETOOTH_SETTINGS");
     const { label, find } = BUILTINS[slot.id];
     if (find) {
-      // These open the one installed app that carries the name; with none or several, the owner chooses which.
+      // Vídeo prioriza o player nativo identificado pelo nome; um app substituto continua sendo aberto pelo target acima.
       const found = matchApps(apps, find);
-      if (found.length === 1) return launch(found[0]!.packageName, found[0]!.label);
+      const preferred = slot.id === "video" ? preferredVideoApp(apps) : found.length === 1 ? found[0]! : null;
+      if (preferred) return launch(preferred.packageName, preferred.label);
       if (slot.id === "folders") return setPanel({ kind: "music", tab: "pastas" });
       if (!launcherAvailable) return toast.show({ message: ANDROID_ONLY });
       toast.show({ message: found.length === 0 ? `Nenhum aplicativo de ${label} encontrado: escolha qual abrir` : `Há mais de um aplicativo de ${label}: escolha qual abrir` });
