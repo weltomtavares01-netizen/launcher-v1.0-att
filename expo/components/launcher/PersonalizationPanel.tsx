@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleShee
 
 import { startErrand } from "@/lib/away";
 import { BRANDS } from "@/lib/brands";
-import { BUTTON_COLORS, brandOf, cleanVehicle, colorsOf, colorsWithButtonColor, DEFAULT_PERSONALIZATION, type LayoutId, LAYOUTS, type Personalization, showsPhoto, themeOf, type ThemeId, THEMES, VEHICLE_MAX, withAlpha } from "@/lib/personalization";
+import { BUTTON_COLORS, WALLPAPER_COLORS, brandOf, cleanVehicle, colorsOf, colorsWithButtonColor, DEFAULT_PERSONALIZATION, type LayoutId, LAYOUTS, type Personalization, showsPhoto, themeOf, type ThemeId, THEMES, VEHICLE_MAX, wallpaperColorOf, withAlpha } from "@/lib/personalization";
 import { photoAvailable, pickPhoto } from "@/lib/photo";
 import { useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -58,7 +58,8 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   // A prévia reaproveita o layout real da HOME com dados congelados e sem interação.
   const [gallery, setGallery] = useState<"layout" | "wallpaper" | "photo" | null>(section === "home" ? "layout" : null);
   const [galleryColumnWidth, setGalleryColumnWidth] = useState(0);
-  const [buttonColorsOpen, setButtonColorsOpen] = useState(false);
+  const [colorPickerOpen, setColorPickerOpen] = useState(false);
+  const [colorPickerTab, setColorPickerTab] = useState<"buttons" | "wallpaper">("buttons");
   // Browsing themes and layouts updates only the selected values. Their previews are drawn from native gradients,
   // without loading or decoding wallpaper image files. The launcher itself is recolored once, on leaving.
   const [browsing, setBrowsing] = useState<{ theme?: ThemeId; layout?: LayoutId } | null>(null);
@@ -239,6 +240,7 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
                   wallpaperTheme={previewThemeWallpaper ? shownTheme : null}
                   photo={previewPhoto ? value.photo : null}
                   mode={value.mode}
+                  wallpaperAccent={wallpaperColorOf(shownTheme, value.wallpaperColor)}
                   overlayColor={previewOverlay}
                   colors={previewColors}
                   frame={previewFrame}
@@ -304,7 +306,7 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
                   <View style={{ flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center" }}>
                     <View style={{ width: "100%", maxWidth: Math.max(s.px(64), Math.min(s.px(240), galleryColumnWidth > 0 ? galleryColumnWidth - s.px(92) : viewport.width * 0.18)), aspectRatio: 16 / 9, maxHeight: s.px(150), borderRadius: s.px(10), overflow: "hidden", borderWidth: 2, borderColor: !photoOn || browsing?.theme ? colors.primary : colors.border, backgroundColor: colorsOf(themeOf(THEMES[currentWallpaperIndex].id), value.mode).background }}>
                       {THEMES[currentWallpaperIndex].wallpaper
-                        ? <ProceduralWallpaper theme={THEMES[currentWallpaperIndex].id} mode={value.mode} />
+                        ? <ProceduralWallpaper theme={THEMES[currentWallpaperIndex].id} mode={value.mode} accentColor={wallpaperColorOf(THEMES[currentWallpaperIndex].id, value.wallpaperColor)} />
                         : <View style={{ flex: 1, backgroundColor: colorsOf(themeOf(THEMES[currentWallpaperIndex].id), value.mode).background }} />}
                     </View>
                     <Text className="font-semibold text-foreground" numberOfLines={1} style={{ fontSize: s.type(15, 10), marginTop: s.px(7) }}>{THEMES[currentWallpaperIndex].name}</Text>
@@ -333,49 +335,73 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
               </View>
             </View>
           </View>
-          {buttonColorsOpen ? (
+          {colorPickerOpen ? (
             <>
               <Pressable
-                style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.22)", zIndex: 10 }]}
+                style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.18)", zIndex: 10 }]}
                 accessibilityRole="button"
                 accessibilityLabel="Fechar seletor de cores"
-                onPress={() => setButtonColorsOpen(false)}
+                onPress={() => setColorPickerOpen(false)}
               />
               <View
                 style={{
                   position: "absolute",
                   left: s.px(12),
                   bottom: s.px(58),
-                  width: Math.min(s.px(430), viewport.width * 0.46),
+                  width: Math.min(s.px(450), viewport.width * 0.48),
                   padding: s.px(12),
-                  borderRadius: s.px(14),
+                  borderRadius: s.px(15),
                   backgroundColor: colors.card,
                   borderWidth: 1,
                   borderColor: colors.border,
                   zIndex: 11,
                   elevation: 12,
-                  gap: s.px(9),
+                  gap: s.px(10),
                 }}
               >
                 <View className="flex-row items-center justify-between">
-                  <Text className="font-semibold text-foreground" style={{ fontSize: s.type(14, 9) }}>Escolha a cor dos botões</Text>
-                  <Pressable onPress={() => setButtonColorsOpen(false)} accessibilityRole="button" accessibilityLabel="Fechar">
+                  <View>
+                    <Text className="font-semibold text-foreground" style={{ fontSize: s.type(14, 9) }}>Personalizar cores</Text>
+                    <Text className="text-muted-foreground" style={{ fontSize: s.type(10, 8), marginTop: 2 }}>Escolha os detalhes da sua tela inicial</Text>
+                  </View>
+                  <Pressable onPress={() => setColorPickerOpen(false)} accessibilityRole="button" accessibilityLabel="Fechar">
                     <Icon name="xmark" android="close" size={s.px(18)} color={colors.mutedForeground} />
                   </Pressable>
                 </View>
+                <View style={{ flexDirection: "row", gap: s.px(6), padding: s.px(3), borderRadius: s.px(10), backgroundColor: colors.secondary }}>
+                  {([{ id: "buttons", label: "Botões" }, { id: "wallpaper", label: "Papel de parede" }] as const).map((tab) => {
+                    const selected = colorPickerTab === tab.id;
+                    return (
+                      <Pressable
+                        key={tab.id}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected }}
+                        onPress={() => setColorPickerTab(tab.id)}
+                        style={{ flex: 1, minHeight: s.tap(30), borderRadius: s.px(8), alignItems: "center", justifyContent: "center", backgroundColor: selected ? colors.card : "transparent" }}
+                      >
+                        <Text className={selected ? "font-semibold text-foreground" : "text-muted-foreground"} style={{ fontSize: s.type(11, 8) }}>{tab.label}</Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
                 <View style={{ flexDirection: "row", flexWrap: "wrap", gap: s.px(7) }}>
-                  {BUTTON_COLORS.map((choice) => {
-                    const selected = value.buttonColor === choice.id;
-                    const swatch = choice.color ?? colors.primary;
+                  {(colorPickerTab === "buttons" ? BUTTON_COLORS : WALLPAPER_COLORS).map((choice) => {
+                    const isButtonChoice = colorPickerTab === "buttons";
+                    const selected = isButtonChoice ? value.buttonColor === choice.id : value.wallpaperColor === choice.id;
+                    const swatch = isButtonChoice
+                      ? (choice.color ?? colors.primary)
+                      : wallpaperColorOf(shownTheme, choice.id);
                     return (
                       <Pressable
                         key={choice.id}
                         accessibilityRole="button"
-                        accessibilityLabel={`Cor dos botões: ${choice.name}`}
+                        accessibilityLabel={`Cor ${isButtonChoice ? "dos botões" : "do papel de parede"}: ${choice.name}`}
                         accessibilityState={{ selected }}
                         onPress={() => {
-                          onChange({ ...value, buttonColor: choice.id });
-                          setButtonColorsOpen(false);
+                          onChange(isButtonChoice
+                            ? { ...value, buttonColor: choice.id }
+                            : { ...value, wallpaperColor: choice.id });
+                          setColorPickerOpen(false);
                         }}
                         style={{
                           width: "31.5%",
@@ -403,9 +429,9 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: s.px(5), minHeight: s.tap(48) }}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Personalizar cor dos botões"
-              accessibilityState={{ expanded: buttonColorsOpen }}
-              onPress={() => setButtonColorsOpen((open) => !open)}
+              accessibilityLabel="Personalizar cores da tela inicial"
+              accessibilityState={{ expanded: colorPickerOpen }}
+              onPress={() => setColorPickerOpen((open) => !open)}
               style={{
                 minHeight: s.tap(40),
                 flexDirection: "row",
@@ -419,13 +445,14 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
                 paddingVertical: s.px(5),
               }}
             >
-              <View style={{ width: s.px(16), height: s.px(16), borderRadius: s.px(8), backgroundColor: BUTTON_COLORS.find((choice) => choice.id === value.buttonColor)?.color ?? colors.primary, borderWidth: 1, borderColor: colors.border }} />
-              <Text className="text-foreground" style={{ fontSize: s.type(12, 9) }}>
-                Cor dos botões · {BUTTON_COLORS.find((choice) => choice.id === value.buttonColor)?.name ?? "Padrão"}
-              </Text>
-              <Icon name={buttonColorsOpen ? "chevron.down" : "chevron.up"} size={s.px(15)} color={colors.mutedForeground} />
+              <View style={{ flexDirection: "row", alignItems: "center" }}>
+                <View style={{ width: s.px(13), height: s.px(13), borderRadius: s.px(7), backgroundColor: BUTTON_COLORS.find((choice) => choice.id === value.buttonColor)?.color ?? colors.primary, borderWidth: 1, borderColor: colors.border }} />
+                <View style={{ width: s.px(13), height: s.px(13), borderRadius: s.px(7), marginLeft: -s.px(4), backgroundColor: wallpaperColorOf(shownTheme, value.wallpaperColor), borderWidth: 1, borderColor: colors.card }} />
+              </View>
+              <Text className="text-foreground" style={{ fontSize: s.type(12, 9) }}>Cores da tela</Text>
+              <Icon name={colorPickerOpen ? "chevron.down" : "chevron.up"} size={s.px(15)} color={colors.mutedForeground} />
             </Pressable>
-            <TextButton label="Concluir personalização" primary onPress={() => { setButtonColorsOpen(false); commitBrowsing(); onBack(); }} />
+            <TextButton label="Concluir personalização" primary onPress={() => { setColorPickerOpen(false); commitBrowsing(); onBack(); }} />
           </View>
         </View>
       </Modal>
