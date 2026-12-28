@@ -40,7 +40,7 @@ import {
 import { brandOf, colorsOf, colorsWithButtonColor, DEFAULT_PERSONALIZATION, otherMode, type LayoutId, type Personalization, restorePersonalization, showsPhoto, themeOf, withAlpha } from "@/lib/personalization";
 import { forgetPhoto } from "@/lib/photo";
 import { addApp, assign, BUILTINS, DEFAULT_SLOTS, isFixed, keepOriginalLooks, matchApps, replaceApp, restoreSlots, preferredVideoApp, type Slot, slotLabel } from "@/lib/shortcuts";
-import { setThemeColors } from "@/lib/theme";
+import { setThemeColors, ThemeColorsScope } from "@/lib/theme";
 import { themeVarsOf } from "@/lib/theme-vars";
 import { useMusic } from "@/lib/use-music";
 
