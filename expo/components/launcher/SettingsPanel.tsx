@@ -6,7 +6,7 @@ import { useThemeColors } from "@/lib/theme";
 import { TRACK_LIMIT } from "@/lib/usb";
 
 import { useScale } from "./scale";
-import { Icon, Panel, RoundButton, Row, SectionTitle, TextButton } from "./ui";
+import { Panel, RoundButton, Row, SectionTitle, TextButton } from "./ui";
 
 /** Where the music is looked for, the default home screen and the way to Android's own settings. */
 export function SettingsPanel({
@@ -16,8 +16,6 @@ export function SettingsPanel({
   onSetDefault,
   onSystem,
   onResetShortcuts,
-  onPersonalizeHome,
-  onPersonalizeVehicle,
 }: {
   music: Music;
   isDefault: boolean;
@@ -25,8 +23,6 @@ export function SettingsPanel({
   onSetDefault: () => void;
   onSystem: (action: string) => void;
   onResetShortcuts: () => void;
-  onPersonalizeHome: () => void;
-  onPersonalizeVehicle: () => void;
 }) {
   const s = useScale();
   const colors = useThemeColors();
@@ -41,22 +37,6 @@ export function SettingsPanel({
   return (
     <Panel title="Ajustes" onBack={onBack}>
       <ScrollView contentContainerStyle={{ paddingBottom: s.px(32) }}>
-        <SectionTitle>PERSONALIZAR</SectionTitle>
-        <Row
-          icon="paintpalette"
-          title="Personalizar tela inicial"
-          subtitle="Layouts, wallpapers e prévia da tela inicial"
-          trailing={<Icon name="chevron.right" size={s.type(28, 16)} color={colors.mutedForeground} />}
-          onPress={onPersonalizeHome}
-        />
-        <Row
-          icon="car"
-          title="Personalizar veículo"
-          subtitle="Escolha a marca, o modelo e a identidade do carro"
-          trailing={<Icon name="chevron.right" size={s.type(28, 16)} color={colors.mutedForeground} />}
-          onPress={onPersonalizeVehicle}
-        />
-
         <SectionTitle>Pastas de música</SectionTitle>
         {music.roots.map((root) => (
           <Row
