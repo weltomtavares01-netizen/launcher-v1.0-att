@@ -21,7 +21,7 @@ import { HomeCustomizeButton, Icon, ModeButton } from "./ui";
  * the day and night button and the volume; the nine shortcuts as large blocks in the middle; the player in a card
  * on the right, under the date. The same parts as the other home screens, doing the same work.
  */
-export const HomeDash = memo(function HomeDash({ hidden, staticPreview = false, width, time, date, brand, vehicle, music, art, onBrokenCover, slots, apps, cardStyle, light, onToggleMode, onCustomize, offerDefault, onSetDefault, onPlay, onPlayer, onOpenSlot, onHoldSlot }: HomeProps) {
+export const HomeDash = memo(function HomeDash({ hidden, width, time, date, brand, vehicle, music, art, onBrokenCover, slots, apps, cardStyle, light, onToggleMode, onCustomize, offerDefault, onSetDefault, onPlay, onPlayer, onOpenSlot, onHoldSlot }: HomeProps) {
   const s = useScale();
   const colors = useThemeColors();
   const { px, type, tap, side } = s;
@@ -164,7 +164,7 @@ export const HomeDash = memo(function HomeDash({ hidden, staticPreview = false, 
               </View>
             </View>
             <View className="flex-1" />
-            <Progress frozen={staticPreview} />
+            <Progress />
             <View className="flex-1" />
           </Pressable>
 
