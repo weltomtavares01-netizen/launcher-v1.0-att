@@ -439,8 +439,8 @@ export default function Painel() {
                   <View
                     style={{
                       position: editingHome ? "absolute" : "relative",
-                      left: editingHome ? -W * (1 - homeScale) / 2 : undefined,
-                      top: editingHome ? -H * (1 - homeScale) / 2 : undefined,
+                      left: editingHome ? (homePaneW - homeW) / 2 : undefined,
+                      top: 0,
                       width: homeW,
                       height: "100%",
                       alignSelf: "center",
