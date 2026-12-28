@@ -24,7 +24,6 @@ import { useThemeColors } from "@/lib/theme";
 import { BrandLogo } from "./BrandMark";
 import { useScale } from "./scale";
 import { Icon, Pill, TextButton } from "./ui";
-import { ProceduralWallpaper } from "./ProceduralWallpaper";
 
 type CustomizeTab = "layout" | "theme" | "colors" | "vehicle";
 
@@ -210,8 +209,9 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
                     style={{ width: "31.5%", minWidth: 0, padding: s.px(6), borderRadius: s.px(9), backgroundColor: selected ? colors.secondary : colors.card, borderWidth: selected ? 2 : 1, borderColor: selected ? colors.primary : colors.border, gap: s.px(4) }}
                   >
                     <View style={{ height: s.px(58), borderRadius: s.px(7), overflow: "hidden", backgroundColor: itemColors.background, borderWidth: 1, borderColor: itemColors.border }}>
-                      {item.wallpaper ? <ProceduralWallpaper theme={item.id} mode={value.mode} accentColor={wallpaperColorOf(item.id, value.wallpaperColor)} /> : null}
-                      <View style={{ position: "absolute", left: s.px(6), right: s.px(6), bottom: s.px(5), height: s.px(4), borderRadius: s.px(3), backgroundColor: itemColors.primary }} />
+                      <View style={{ position: "absolute", left: 0, top: 0, width: "58%", height: "100%", backgroundColor: itemColors.secondary, opacity: 0.9 }} />
+                      <View style={{ position: "absolute", left: s.px(7), top: s.px(7), width: "36%", height: s.px(5), borderRadius: s.px(3), backgroundColor: itemColors.mutedForeground }} />
+                      <View style={{ position: "absolute", left: s.px(7), right: s.px(7), bottom: s.px(6), height: s.px(5), borderRadius: s.px(3), backgroundColor: itemColors.primary }} />
                     </View>
                     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 2 }}>
                       <Text className={selected ? "font-semibold text-primary" : "font-medium text-foreground"} numberOfLines={1} style={{ flex: 1, fontSize: s.type(10, 8) }}>{item.name}</Text>
