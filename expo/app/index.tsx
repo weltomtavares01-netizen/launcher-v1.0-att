@@ -134,8 +134,8 @@ export default function Painel() {
     AsyncStorage.setItem(LOOK_KEY, JSON.stringify(next)).catch(() => {});
   }, [look.photo]);
 
-  const backFromPersonalization = useCallback(() => {
-    setPanel((current) => current?.kind === "personalize" ? current.from : null);
+  const backFromSettings = useCallback(() => {
+    setPanel((current) => current?.kind === "settings" ? current.from : null);
   }, []);
 
   const themeVars = useMemo(() => themeVarsOf(colors), [colors]);
@@ -539,7 +539,7 @@ export default function Painel() {
           <SettingsPanel
             music={music}
             isDefault={isDefault}
-            onBack={backFromPersonalization}
+            onBack={backFromSettings}
             onSetDefault={() => void setDefault()}
             onSystem={(action) => void system(action)}
             onResetShortcuts={() => {
