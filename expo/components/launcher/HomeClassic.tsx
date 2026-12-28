@@ -13,13 +13,13 @@ import type { HomeProps } from "./home";
 import { Progress } from "./Progress";
 import { ShortcutGrid } from "./Shortcuts";
 import { useScale } from "./scale";
-import { Icon, ModeButton } from "./ui";
+import { HomeCustomizeButton, Icon, ModeButton } from "./ui";
 
 /**
  * The first home screen: the clock and the player on the left, the nine shortcuts three by three on the right,
  * the maker's mark and the volume along the foot. Drawn again only when what it shows changes.
  */
-export const HomeClassic = memo(function HomeClassic({ hidden, staticPreview = false, width, time, date, brand, vehicle, music, art, onBrokenCover, slots, apps, cardStyle, light, onToggleMode, offerDefault, onSetDefault, onPlay, onPlayer, onOpenSlot, onHoldSlot }: HomeProps) {
+export const HomeClassic = memo(function HomeClassic({ hidden, staticPreview = false, width, time, date, brand, vehicle, music, art, onBrokenCover, slots, apps, cardStyle, light, onToggleMode, onCustomize, offerDefault, onSetDefault, onPlay, onPlayer, onOpenSlot, onHoldSlot }: HomeProps) {
   const s = useScale();
   const colors = useThemeColors();
   const { px, type, tap, side } = s;
@@ -187,6 +187,7 @@ export const HomeClassic = memo(function HomeClassic({ hidden, staticPreview = f
             ) : undefined}
           </View>
           <View className="flex-row items-center" style={{ gap: px(24) }}>
+            <HomeCustomizeButton onPress={onCustomize} size={66} />
             <View style={{ marginRight: px(24) }}>
               <ModeButton light={light} onPress={command(onToggleMode)} />
             </View>
