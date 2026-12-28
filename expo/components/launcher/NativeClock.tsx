@@ -1,7 +1,8 @@
 import { requireNativeViewManager } from "expo-modules-core";
 import { useMemo, type ComponentType } from "react";
 import { getNativeDeviceProfile } from "@/lib/device-profile";
-import { Platform, Text, View, type ViewProps } from "react-native";
+import { Platform, View, type ViewProps } from "react-native";
+import { Text } from "./LauncherText";
 
 type NativeClockProps = ViewProps & {
   time: string;
