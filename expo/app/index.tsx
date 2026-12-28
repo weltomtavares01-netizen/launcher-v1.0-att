@@ -458,26 +458,26 @@ export default function Painel() {
           <ThemeColorsScope value={homeColors}>
             <View style={[{ flex: 1 }, homeThemeVars]}>
               <Home
-            hidden={homeHidden}
-            width={W}
-            time={`${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`}
-            date={`${WEEKDAYS[now.getDay()]}, ${now.getDate()} de ${MONTHS[now.getMonth()]}`}
-            brand={brandOf(look.brand)}
-            vehicle={look.vehicle}
-            music={homeMusic}
-            art={art}
-            onBrokenCover={setBrokenCover}
-            slots={slots}
-            apps={appsByPackage}
-            cardStyle={cardStyle}
-            light={light}
-            onToggleMode={onToggleMode}
-            offerDefault={launcherAvailable && !isDefault}
-            onSetDefault={onSetDefault}
-            onPlay={onPlay}
-            onPlayer={onPlayer}
-            onOpenSlot={onOpenSlot}
-            onHoldSlot={onHoldSlot}
+                hidden={homeHidden}
+                width={W}
+                time={`${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`}
+                date={`${WEEKDAYS[now.getDay()]}, ${now.getDate()} de ${MONTHS[now.getMonth()]}`}
+                brand={brandOf(look.brand)}
+                vehicle={look.vehicle}
+                music={homeMusic}
+                art={art}
+                onBrokenCover={setBrokenCover}
+                slots={slots}
+                apps={appsByPackage}
+                cardStyle={cardStyle}
+                light={light}
+                onToggleMode={onToggleMode}
+                offerDefault={launcherAvailable && !isDefault}
+                onSetDefault={onSetDefault}
+                onPlay={onPlay}
+                onPlayer={onPlayer}
+                onOpenSlot={onOpenSlot}
+                onHoldSlot={onHoldSlot}
               />
             </View>
           </ThemeColorsScope>
