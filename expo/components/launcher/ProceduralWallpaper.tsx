@@ -24,32 +24,33 @@ const BACKGROUNDS: Record<ThemeId, Record<Mode, WallpaperColors>> = {
   pista: { escuro: ["#050505", "#17110D", "#030303"], claro: ["#FFFBF8", "#EADFD7", "#F6EFEA"] },
 };
 
-const HEX_GRID = Array.from({ length: 13 }, (_, row) =>
-  Array.from({ length: 10 }, (_, col) => {
-    const x = 34 + col * 56 + (row % 2 ? 28 : 0);
-    const y = 20 + row * 49;
+const HEX_GRID = Array.from({ length: 7 }, (_, row) =>
+  Array.from({ length: 6 }, (_, col) => {
+    const x = 72 + col * 78 + (row % 2 ? 39 : 0);
+    const y = 55 + row * 82;
     return `M ${x} ${y - 16} L ${x + 14} ${y - 8} L ${x + 14} ${y + 8} L ${x} ${y + 16} L ${x - 14} ${y + 8} L ${x - 14} ${y - 8} Z`;
   }).join(" ")
 ).join(" ");
 
-const CARBON_LINES = Array.from({ length: 18 }, (_, i) => {
+const CARBON_LINES = Array.from({ length: 7 }, (_, i) => {
   const x = i * 34 - 120;
   return `M ${x} 0 L ${x + 420} 720 M ${x + 420} 0 L ${x} 720`;
 }).join(" ");
 
-const RAYS = Array.from({ length: 22 }, (_, i) => {
-  const y = 30 + i * 34;
-  const x = 1245 - i * 28;
+const RAYS = Array.from({ length: 13 }, (_, i) => {
+  const y = 50 + i * 48;
+  const x = 1220 - i * 48;
   return { x1: 1245, y1: 0, x2: Math.max(250, x), y2: y };
 });
 
-const ProceduralArtwork = memo(function ProceduralArtwork({ theme, light }: { theme: ThemeId; light: boolean }) {
-  const blue = light ? "#3975B5" : "#60B5FF";
-  const silver = light ? "#60758D" : "#AFC9E6";
-  const red = light ? "#B84B3D" : "#FF4B39";
-  const gold = light ? "#A8792F" : "#FFC56A";
-  const green = light ? "#238B72" : "#48E6BA";
-  const violet = light ? "#7652B4" : "#C08BFF";
+const ProceduralArtwork = memo(function ProceduralArtwork({ theme, light, accentColor }: { theme: ThemeId; light: boolean; accentColor: string }) {
+  // One controlled accent keeps the composition coherent when the owner changes the wallpaper color.
+  const blue = accentColor;
+  const silver = accentColor;
+  const red = accentColor;
+  const gold = accentColor;
+  const green = accentColor;
+  const violet = accentColor;
 
   return (
     <Svg width="100%" height="100%" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" style={StyleSheet.absoluteFillObject}>
@@ -67,7 +68,7 @@ const ProceduralArtwork = memo(function ProceduralArtwork({ theme, light }: { th
         <SvgGradient id="redEdge" x1="0" y1="0" x2="1" y2="0">
           <Stop offset="0" stopColor={red} stopOpacity="0.08" />
           <Stop offset="0.72" stopColor={red} stopOpacity="0.95" />
-          <Stop offset="1" stopColor="#FFB16B" stopOpacity="0.95" />
+          <Stop offset="1" stopColor={accentColor} stopOpacity="0.72" />
         </SvgGradient>
         <SvgGradient id="goldRays" x1="1" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor={light ? "#FFF4D7" : "#FFE2AE"} stopOpacity="0.95" />
@@ -77,12 +78,12 @@ const ProceduralArtwork = memo(function ProceduralArtwork({ theme, light }: { th
         <SvgGradient id="greenRibbon" x1="0" y1="1" x2="1" y2="0">
           <Stop offset="0" stopColor={green} stopOpacity="0.02" />
           <Stop offset="0.55" stopColor={green} stopOpacity={light ? "0.20" : "0.32"} />
-          <Stop offset="1" stopColor="#0A493D" stopOpacity="0.03" />
+          <Stop offset="1" stopColor={accentColor} stopOpacity="0.02" />
         </SvgGradient>
         <SvgGradient id="violetEdge" x1="0" y1="0" x2="1" y2="1">
           <Stop offset="0" stopColor={violet} stopOpacity="0.06" />
           <Stop offset="0.7" stopColor={violet} stopOpacity="0.95" />
-          <Stop offset="1" stopColor="#F1B4FF" stopOpacity="0.85" />
+          <Stop offset="1" stopColor={accentColor} stopOpacity="0.78" />
         </SvgGradient>
         <SvgGradient id="metal" x1="0" y1="0" x2="1" y2="1">
           <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.02" />
@@ -140,7 +141,7 @@ const ProceduralArtwork = memo(function ProceduralArtwork({ theme, light }: { th
       {theme === "ambar" ? (
         <>
           <Circle cx="1250" cy="0" r="280" fill="url(#goldRays)" opacity="0.28" />
-          {RAYS.map((ray, i) => <Line key={i} {...ray} stroke={i % 3 === 0 ? "#FFE3B4" : gold} strokeWidth={i % 4 === 0 ? 2 : 1} strokeOpacity={i % 3 === 0 ? "0.34" : "0.18"} />)}
+          {RAYS.map((ray, i) => <Line key={i} {...ray} stroke={gold} strokeWidth={i % 4 === 0 ? 1.5 : 1} strokeOpacity={i % 3 === 0 ? "0.26" : "0.13"} />)}
           <Path d="M1280 84 C1030 160 900 265 770 390" fill="none" stroke={gold} strokeWidth="2" strokeOpacity="0.38" />
         </>
       ) : null}
@@ -150,7 +151,7 @@ const ProceduralArtwork = memo(function ProceduralArtwork({ theme, light }: { th
           <Path d="M-80 520 C180 560 350 640 575 624 C820 606 925 476 1055 326 C1140 228 1230 110 1370 -40 L1370 270 C1240 415 1150 518 1040 594 C860 718 655 742 430 685 C240 635 85 598 -80 605 Z" fill="url(#greenRibbon)" />
           <Path d="M-80 520 C180 560 350 640 575 624 C820 606 925 476 1055 326 C1140 228 1230 110 1370 -40" fill="none" stroke={green} strokeWidth="3" strokeOpacity="0.84" />
           <Path d="M-60 590 C205 620 365 694 592 674 C820 654 945 520 1080 390 C1185 285 1270 190 1370 100" fill="none" stroke={green} strokeWidth="2" strokeOpacity="0.38" />
-          <Path d="M-80 430 C165 490 350 570 565 555 C785 540 900 410 1030 255" fill="none" stroke="#8DF5D8" strokeWidth="1" strokeOpacity="0.36" />
+          <Path d="M-80 430 C165 490 350 570 565 555 C785 540 900 410 1030 255" fill="none" stroke={accentColor} strokeWidth="1" strokeOpacity="0.24" />
         </>
       ) : null}
 
@@ -221,9 +222,11 @@ const ProceduralArtwork = memo(function ProceduralArtwork({ theme, light }: { th
 export const ProceduralWallpaper = memo(function ProceduralWallpaper({
   theme,
   mode,
+  accentColor,
 }: {
   theme: ThemeId;
   mode: Mode;
+  accentColor: string;
 }) {
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
@@ -233,7 +236,8 @@ export const ProceduralWallpaper = memo(function ProceduralWallpaper({
         end={{ x: 1, y: 1 }}
         style={StyleSheet.absoluteFill}
       />
-      <ProceduralArtwork theme={theme} light={mode === "claro"} />
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: accentColor, opacity: mode === "claro" ? 0.025 : 0.045 }]} />
+      <ProceduralArtwork theme={theme} light={mode === "claro"} accentColor={accentColor} />
     </View>
   );
 });
