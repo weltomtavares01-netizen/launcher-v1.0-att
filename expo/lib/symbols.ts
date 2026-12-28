@@ -175,6 +175,7 @@ const material: Partial<Record<string, AndroidSymbol>> = {
   "puzzlepiece": "extension",
   "paintbrush": "brush",
   "paintpalette": "palette",
+  "textformat": "text_fields",
   "scissors": "content_cut",
   "hammer": "build",
   "wrench": "build",
