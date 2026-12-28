@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleShee
 import { startErrand } from "@/lib/away";
 import { BRANDS } from "@/lib/brands";
 import { BUTTON_COLORS, WALLPAPER_COLORS, brandOf, cleanVehicle, colorsOf, colorsWithButtonColor, DEFAULT_PERSONALIZATION, type LayoutId, LAYOUTS, type Personalization, showsPhoto, themeOf, type ThemeId, THEMES, VEHICLE_MAX, wallpaperColorOf, withAlpha } from "@/lib/personalization";
-import { photoAvailable, pickPhoto } from "@/lib/photo";
+import { pickPhoto } from "@/lib/photo";
 import { useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
@@ -58,9 +58,6 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   const [photoFailed, setPhotoFailed] = useState(false);
   // A prévia reaproveita o layout real da HOME com dados congelados e sem interação.
   const [gallery, setGallery] = useState<"layout" | "wallpaper" | "photo" | null>(section === "home" ? "layout" : null);
-  const [galleryColumnWidth, setGalleryColumnWidth] = useState(0);
-  const [colorPickerOpen, setColorPickerOpen] = useState(false);
-  const [colorPickerTab, setColorPickerTab] = useState<"buttons" | "wallpaper">("buttons");
   // Browsing themes and layouts updates only the selected values. Their previews are drawn from native gradients,
   // without loading or decoding wallpaper image files. The launcher itself is recolored once, on leaving.
   const [browsing, setBrowsing] = useState<{ theme?: ThemeId; layout?: LayoutId } | null>(null);
@@ -141,7 +138,6 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   };
 
   const tileW = s.px(150);
-  const themeW = s.px(264);
   const label = s.type(20, 12);
   const colorOption = (
     id: string,
@@ -253,21 +249,25 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
       </KeyboardAvoidingView>
       ) : null}
       <Modal visible={section === "home" && gallery !== null} animationType="fade" presentationStyle="fullScreen" onRequestClose={() => { /* A personalização só termina pelo botão Concluir. */ }}>
-        <View style={{ flex: 1, backgroundColor: colors.background, paddingHorizontal: s.px(10), paddingTop: s.px(5), paddingBottom: s.px(5) }}>
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: s.px(5) }}>
-            <View>
+        <View style={{ flex: 1, backgroundColor: colors.background, paddingHorizontal: s.px(12), paddingTop: s.px(8), paddingBottom: s.px(8) }}>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: s.px(9) }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
               <Text className="font-semibold text-foreground" style={{ fontSize: s.type(22, 13) }}>Personalizar tela inicial</Text>
-              <Text className="text-muted-foreground" style={{ fontSize: s.type(12, 8), marginTop: 1 }}>Escolha o wallpaper e o layout. A launcher muda ao concluir.</Text>
+              <Text className="text-muted-foreground" style={{ fontSize: s.type(12, 8), marginTop: 2 }}>Escolha o layout, o tema e as cores. A prévia acompanha suas escolhas.</Text>
             </View>
-
+            <View style={{ alignItems: "flex-end", paddingLeft: s.px(10) }}>
+              <Text className="font-semibold text-primary" style={{ fontSize: s.type(13, 9) }}>{LAYOUTS[currentLayoutIndex].name}</Text>
+              <Text className="text-muted-foreground" style={{ fontSize: s.type(10, 8) }}>{THEMES[currentWallpaperIndex].name}</Text>
+            </View>
           </View>
-          <View style={{ flex: 1, minHeight: 0, flexDirection: "row", gap: s.px(10), overflow: "hidden" }}>
-            <View style={{ flex: 2.25, minWidth: 0, minHeight: 0, borderRadius: s.px(14), backgroundColor: colors.card, padding: s.px(8), borderWidth: 1, borderColor: colors.border, overflow: "hidden", zIndex: 0, elevation: 0 }}>
-              <View style={{ width: "100%", flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: s.px(6) }}>
-                <Text className="font-semibold text-foreground" style={{ fontSize: s.type(16, 10), letterSpacing: 0.8 }}>PRÉVIA DA HOME</Text>
-                <Text className="text-muted-foreground" style={{ fontSize: s.type(13, 8) }}>{LAYOUTS[currentLayoutIndex].name} · {previewPhoto ? "Minha foto" : THEMES[currentWallpaperIndex].name}</Text>
+
+          <View style={{ flex: 1, minHeight: 0, flexDirection: "row", gap: s.px(10) }}>
+            <View style={{ flex: 1.35, minWidth: 0, minHeight: 0, borderRadius: s.px(14), backgroundColor: colors.card, padding: s.px(8), borderWidth: 1, borderColor: colors.border, overflow: "hidden" }}>
+              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: s.px(6) }}>
+                <Text className="font-semibold text-foreground" style={{ fontSize: s.type(14, 9), letterSpacing: 0.7 }}>PRÉVIA DA HOME</Text>
+                <Text className="text-muted-foreground" style={{ fontSize: s.type(10, 8) }}>{previewPhoto ? "Minha foto" : THEMES[currentWallpaperIndex].name}</Text>
               </View>
-              <View style={{ width: "100%", flex: 1, minWidth: 0, minHeight: 0, alignItems: "center", justifyContent: "center", backgroundColor: colors.background, borderRadius: s.px(10), padding: s.px(8), overflow: "hidden" }}>
+              <View style={{ flex: 1, minHeight: 0, alignItems: "center", justifyContent: "center", backgroundColor: colors.background, borderRadius: s.px(10), padding: s.px(6), overflow: "hidden" }}>
                 <StaticHomePreview
                   layout={previewLayout}
                   wallpaperTheme={previewThemeWallpaper ? shownTheme : null}
@@ -288,190 +288,128 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
               </View>
             </View>
 
-            <View onLayout={(event) => setGalleryColumnWidth(event.nativeEvent.layout.width)} style={{ flex: 1, minWidth: 0, gap: s.px(8) }}>
-              <View style={{ flex: 1, minHeight: 0, borderRadius: s.px(12), backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, padding: s.px(10), justifyContent: "space-between" }}>
-                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-                  <Text className="font-semibold text-foreground" style={{ fontSize: s.type(14, 9), letterSpacing: 0.8 }}>GALERIA DE LAYOUTS</Text>
-                  <Text className="text-muted-foreground" style={{ fontSize: s.type(11, 8) }}>{currentLayoutIndex + 1}/{LAYOUTS.length}</Text>
-                </View>
-                <View style={{ flex: 1, minHeight: 0, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: s.px(8) }}>
-                  <Pressable
-                    disabled={currentLayoutIndex === 0}
-                    onPress={() => changeLayout(currentLayoutIndex - 1)}
-                    accessibilityRole="button"
-                    accessibilityLabel="Layout anterior"
-                    style={{ width: s.tap(32), height: s.tap(40), flexShrink: 0, borderRadius: s.px(8), alignItems: "center", justifyContent: "center", backgroundColor: colors.secondary, borderWidth: 1, borderColor: colors.primary, opacity: 1, zIndex: 5 }}
-                  >
-                    <Text style={{ color: colors.foreground, fontSize: s.px(34), lineHeight: s.px(38), fontWeight: "700", includeFontPadding: false }}>‹</Text>
-                  </Pressable>
-                  <View style={{ flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center" }}>
-                    <LayoutSketch layout={LAYOUTS[currentLayoutIndex].id} width={Math.max(s.px(64), Math.min(s.px(240), galleryColumnWidth > 0 ? galleryColumnWidth - s.px(92) : viewport.width * 0.18))} selected />
-                    <Text className="font-semibold text-foreground" numberOfLines={1} style={{ fontSize: s.type(15, 10), marginTop: s.px(8) }}>{LAYOUTS[currentLayoutIndex].name}</Text>
-                    <Text className="text-muted-foreground" numberOfLines={2} style={{ fontSize: s.type(11, 8), textAlign: "center", marginTop: s.px(3) }}>{LAYOUTS[currentLayoutIndex].note}</Text>
+            <View style={{ flex: 1, minWidth: 0, minHeight: 0, borderRadius: s.px(14), backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, paddingHorizontal: s.px(10), paddingTop: s.px(8), paddingBottom: s.px(4) }}>
+              <ScrollView
+                style={{ flex: 1, minHeight: 0 }}
+                contentContainerStyle={{ paddingBottom: s.px(18), gap: s.px(13) }}
+                showsVerticalScrollIndicator
+                nestedScrollEnabled
+                keyboardShouldPersistTaps="handled"
+              >
+                <View>
+                  <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: s.px(6) }}>
+                    <Text className="font-semibold text-foreground" style={{ fontSize: s.type(13, 9), letterSpacing: 0.6 }}>1. LAYOUT DA HOME</Text>
+                    <Text className="text-muted-foreground" style={{ fontSize: s.type(10, 8) }}>{currentLayoutIndex + 1}/{LAYOUTS.length}</Text>
                   </View>
-                  <Pressable
-                    disabled={currentLayoutIndex === LAYOUTS.length - 1}
-                    onPress={() => changeLayout(currentLayoutIndex + 1)}
-                    accessibilityRole="button"
-                    accessibilityLabel="Próximo layout"
-                    style={{ width: s.tap(32), height: s.tap(40), flexShrink: 0, borderRadius: s.px(8), alignItems: "center", justifyContent: "center", backgroundColor: colors.secondary, borderWidth: 1, borderColor: colors.primary, opacity: 1, zIndex: 5 }}
-                  >
-                    <Text style={{ color: colors.foreground, fontSize: s.px(34), lineHeight: s.px(38), fontWeight: "700", includeFontPadding: false }}>›</Text>
-                  </Pressable>
+                  <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: s.px(7), paddingBottom: s.px(3) }}>
+                    {LAYOUTS.map((item) => {
+                      const selected = shownLayout === item.id;
+                      return (
+                        <Pressable
+                          key={item.id}
+                          accessibilityRole="button"
+                          accessibilityState={{ selected }}
+                          accessibilityLabel={`Usar layout ${item.name}`}
+                          onPress={() => browse({ layout: item.id })}
+                          style={{ width: s.px(128), padding: s.px(7), borderRadius: s.px(10), backgroundColor: selected ? colors.secondary : colors.background, borderWidth: selected ? 2 : 1, borderColor: selected ? colors.primary : colors.border, gap: s.px(5) }}
+                        >
+                          <LayoutSketch layout={item.id} width={s.px(112)} selected={selected} />
+                          <Text className={selected ? "font-semibold text-primary" : "font-medium text-foreground"} numberOfLines={1} style={{ fontSize: s.type(11, 8) }}>{item.name}</Text>
+                          <Text className="text-muted-foreground" numberOfLines={2} style={{ fontSize: s.type(9, 7), lineHeight: s.type(11, 8) }}>{item.note}</Text>
+                        </Pressable>
+                      );
+                    })}
+                  </ScrollView>
                 </View>
-              </View>
 
-              <View style={{ flex: 1, minHeight: 0, borderRadius: s.px(12), backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, padding: s.px(10), justifyContent: "space-between" }}>
-                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-                  <Text className="font-semibold text-foreground" style={{ fontSize: s.type(14, 9), letterSpacing: 0.8 }}>GALERIA DE PAPÉIS DE PAREDE</Text>
-                  <Text className="text-muted-foreground" style={{ fontSize: s.type(11, 8) }}>{currentWallpaperIndex + 1}/{THEMES.length}</Text>
-                </View>
-                <View style={{ flex: 1, minHeight: 0, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: s.px(8) }}>
-                  <Pressable
-                    disabled={currentWallpaperIndex === 0}
-                    onPress={() => changeWallpaper(currentWallpaperIndex - 1)}
-                    accessibilityRole="button"
-                    accessibilityLabel="Wallpaper anterior"
-                    style={{ width: s.tap(32), height: s.tap(40), flexShrink: 0, borderRadius: s.px(8), alignItems: "center", justifyContent: "center", backgroundColor: colors.secondary, borderWidth: 1, borderColor: colors.primary, opacity: 1, zIndex: 5 }}
-                  >
-                    <Text accessible={false} style={{ color: colors.foreground, fontSize: s.px(34), lineHeight: s.px(38), fontWeight: "700", includeFontPadding: false }}>‹</Text>
-                  </Pressable>
-                  <View style={{ flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center" }}>
-                    <View style={{ width: "100%", maxWidth: Math.max(s.px(64), Math.min(s.px(240), galleryColumnWidth > 0 ? galleryColumnWidth - s.px(92) : viewport.width * 0.18)), aspectRatio: 16 / 9, maxHeight: s.px(150), borderRadius: s.px(10), overflow: "hidden", borderWidth: 2, borderColor: !photoOn || browsing?.theme ? colors.primary : colors.border, backgroundColor: colorsOf(themeOf(THEMES[currentWallpaperIndex].id), value.mode).background }}>
-                      {THEMES[currentWallpaperIndex].wallpaper
-                        ? <ProceduralWallpaper theme={THEMES[currentWallpaperIndex].id} mode={value.mode} accentColor={wallpaperColorOf(THEMES[currentWallpaperIndex].id, value.wallpaperColor)} />
-                        : <View style={{ flex: 1, backgroundColor: colorsOf(themeOf(THEMES[currentWallpaperIndex].id), value.mode).background }} />}
-                    </View>
-                    <Text className="font-semibold text-foreground" numberOfLines={1} style={{ fontSize: s.type(15, 10), marginTop: s.px(7) }}>{THEMES[currentWallpaperIndex].name}</Text>
+                <View>
+                  <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: s.px(6) }}>
+                    <Text className="font-semibold text-foreground" style={{ fontSize: s.type(13, 9), letterSpacing: 0.6 }}>2. TEMAS</Text>
+                    <Text className="text-muted-foreground" style={{ fontSize: s.type(10, 8) }}>{currentWallpaperIndex + 1}/{THEMES.length}</Text>
+                  </View>
+                  <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: s.px(7), paddingBottom: s.px(3) }}>
+                    {THEMES.map((item) => {
+                      const selected = shownTheme === item.id;
+                      const itemColors = colorsOf(item, value.mode);
+                      return (
+                        <Pressable
+                          key={item.id}
+                          accessibilityRole="button"
+                          accessibilityState={{ selected }}
+                          accessibilityLabel={`Usar tema ${item.name}`}
+                          onPress={() => browse({ theme: item.id })}
+                          style={{ width: s.px(104), padding: s.px(6), borderRadius: s.px(10), backgroundColor: selected ? colors.secondary : colors.background, borderWidth: selected ? 2 : 1, borderColor: selected ? colors.primary : colors.border, gap: s.px(5) }}
+                        >
+                          <View style={{ height: s.px(48), borderRadius: s.px(7), overflow: "hidden", backgroundColor: itemColors.background, borderWidth: 1, borderColor: itemColors.border }}>
+                            {item.wallpaper ? <ProceduralWallpaper theme={item.id} mode={value.mode} accentColor={wallpaperColorOf(item.id, value.wallpaperColor)} /> : null}
+                            <View style={{ position: "absolute", left: s.px(7), right: s.px(7), bottom: s.px(6), height: s.px(5), borderRadius: s.px(3), backgroundColor: itemColors.primary }} />
+                          </View>
+                          <Text className={selected ? "font-semibold text-primary" : "font-medium text-foreground"} numberOfLines={1} style={{ fontSize: s.type(10, 8) }}>{item.name}</Text>
+                        </Pressable>
+                      );
+                    })}
+                  </ScrollView>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: s.px(8), marginTop: s.px(7) }}>
+                    <Pressable onPress={() => { setGallery(null); void choosePhoto(); }} accessibilityRole="button" style={{ flexDirection: "row", alignItems: "center", gap: s.px(5), paddingHorizontal: s.px(10), minHeight: s.tap(30), borderRadius: s.px(8), backgroundColor: colors.secondary, borderWidth: 1, borderColor: colors.border }}>
+                      <Icon name="plus" size={s.px(14)} color={colors.foreground} />
+                      <Text className="text-foreground" style={{ fontSize: s.type(10, 8) }}>Adicionar foto</Text>
+                    </Pressable>
                     {value.photo ? (
-                      <Pressable onPress={() => onChange({ ...commitBrowsing(), photoOn: true })} style={{ marginTop: s.px(4), paddingHorizontal: s.px(8), paddingVertical: s.px(3), borderRadius: s.px(8), backgroundColor: photoOn ? colors.primary : colors.secondary }}>
-                        <Text style={{ fontSize: s.type(10, 8), color: photoOn ? colors.background : colors.foreground }}>Usar minha foto</Text>
+                      <Pressable
+                        onPress={() => onChange({ ...commitBrowsing(), photoOn: !photoOn })}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: photoOn }}
+                        style={{ paddingHorizontal: s.px(9), minHeight: s.tap(30), justifyContent: "center", borderRadius: s.px(8), backgroundColor: photoOn ? colors.primary : colors.secondary }}
+                      >
+                        <Text style={{ fontSize: s.type(10, 8), color: photoOn ? colors.primaryForeground : colors.foreground }}>{photoOn ? "Foto ativa" : "Usar minha foto"}</Text>
                       </Pressable>
                     ) : null}
+                    {photoFailed ? <Text className="text-muted-foreground" style={{ fontSize: s.type(9, 7) }}>Não foi possível carregar a foto.</Text> : null}
                   </View>
-                  <Pressable
-                    disabled={currentWallpaperIndex === THEMES.length - 1}
-                    onPress={() => changeWallpaper(currentWallpaperIndex + 1)}
-                    accessibilityRole="button"
-                    accessibilityLabel="Próximo wallpaper"
-                    style={{ width: s.tap(32), height: s.tap(40), flexShrink: 0, borderRadius: s.px(8), alignItems: "center", justifyContent: "center", backgroundColor: colors.secondary, borderWidth: 1, borderColor: colors.primary, opacity: 1, zIndex: 5 }}
-                  >
-                    <Text accessible={false} style={{ color: colors.foreground, fontSize: s.px(34), lineHeight: s.px(38), fontWeight: "700", includeFontPadding: false }}>›</Text>
-                  </Pressable>
                 </View>
-                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: s.px(8) }}>
-                  <Pressable onPress={() => { setGallery(null); void choosePhoto(); }} style={{ flexDirection: "row", alignItems: "center", gap: s.px(5), paddingHorizontal: s.px(10), paddingVertical: s.px(5), borderRadius: s.px(8), backgroundColor: colors.secondary }}>
-                    <Icon name="plus" size={s.px(15)} color={colors.foreground} />
-                    <Text className="text-foreground" style={{ fontSize: s.type(11, 8) }}>Adicionar foto</Text>
-                  </Pressable>
+
+                <View>
+                  <Text className="font-semibold text-foreground" style={{ fontSize: s.type(13, 9), letterSpacing: 0.6, marginBottom: s.px(6) }}>3. CORES DOS BOTÕES</Text>
+                  <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: s.px(7), paddingBottom: s.px(3) }}>
+                    {BUTTON_COLORS.map((choice) => {
+                      const selected = value.buttonColor === choice.id;
+                      const swatch = choice.color ?? colorsOf(themeOf(shownTheme), value.mode).primary;
+                      return (
+                        <Pressable key={choice.id} accessibilityRole="button" accessibilityState={{ selected }} accessibilityLabel={`Cor dos botões: ${choice.name}`} onPress={() => { const current = commitBrowsing(); onChange({ ...current, buttonColor: choice.id }); }}
+                          style={{ minWidth: s.px(76), paddingHorizontal: s.px(8), paddingVertical: s.px(7), borderRadius: s.px(9), borderWidth: selected ? 2 : 1, borderColor: selected ? colors.primary : colors.border, backgroundColor: selected ? colors.secondary : colors.background, alignItems: "center", gap: s.px(4) }}>
+                          <View style={{ width: s.px(23), height: s.px(23), borderRadius: s.px(12), backgroundColor: swatch, borderWidth: 1, borderColor: colors.border }} />
+                          <Text className="text-foreground" numberOfLines={1} style={{ fontSize: s.type(9, 7) }}>{choice.name}</Text>
+                        </Pressable>
+                      );
+                    })}
+                  </ScrollView>
                 </View>
-              </View>
+
+                <View>
+                  <Text className="font-semibold text-foreground" style={{ fontSize: s.type(13, 9), letterSpacing: 0.6, marginBottom: s.px(6) }}>4. CORES DO PAPEL DE PAREDE</Text>
+                  <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: s.px(7), paddingBottom: s.px(3) }}>
+                    {WALLPAPER_COLORS.map((choice) => {
+                      const selected = value.wallpaperColor === choice.id;
+                      const swatch = wallpaperColorOf(shownTheme, choice.id);
+                      return (
+                        <Pressable key={choice.id} accessibilityRole="button" accessibilityState={{ selected }} accessibilityLabel={`Cor do papel de parede: ${choice.name}`} onPress={() => { const current = commitBrowsing(); onChange({ ...current, wallpaperColor: choice.id }); }}
+                          style={{ minWidth: s.px(76), paddingHorizontal: s.px(8), paddingVertical: s.px(7), borderRadius: s.px(9), borderWidth: selected ? 2 : 1, borderColor: selected ? colors.primary : colors.border, backgroundColor: selected ? colors.secondary : colors.background, alignItems: "center", gap: s.px(4) }}>
+                          <View style={{ width: s.px(23), height: s.px(23), borderRadius: s.px(12), backgroundColor: swatch, borderWidth: 1, borderColor: colors.border }} />
+                          <Text className="text-foreground" numberOfLines={1} style={{ fontSize: s.type(9, 7) }}>{choice.name}</Text>
+                        </Pressable>
+                      );
+                    })}
+                  </ScrollView>
+                </View>
+
+                <Text className="text-muted-foreground" style={{ fontSize: s.type(9, 7) }}>Role para baixo para acessar todas as opções. Arraste as galerias para os lados.</Text>
+              </ScrollView>
             </View>
           </View>
-          {colorPickerOpen ? (
-            <>
-              <Pressable
-                style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.18)", zIndex: 10 }]}
-                accessibilityRole="button"
-                accessibilityLabel="Fechar seletor de cores"
-                onPress={() => setColorPickerOpen(false)}
-              />
-              <View
-                style={{
-                  position: "absolute",
-                  left: s.px(12),
-                  bottom: s.px(58),
-                  width: Math.min(s.px(450), viewport.width * 0.48),
-                  padding: s.px(12),
-                  borderRadius: s.px(15),
-                  backgroundColor: colors.card,
-                  borderWidth: 1,
-                  borderColor: colors.border,
-                  zIndex: 11,
-                  elevation: 12,
-                  gap: s.px(10),
-                }}
-              >
-                <View className="flex-row items-center justify-between">
-                  <View>
-                    <Text className="font-semibold text-foreground" style={{ fontSize: s.type(14, 9) }}>Personalizar cores</Text>
-                    <Text className="text-muted-foreground" style={{ fontSize: s.type(10, 8), marginTop: 2 }}>Escolha os detalhes da sua tela inicial</Text>
-                  </View>
-                  <Pressable onPress={() => setColorPickerOpen(false)} accessibilityRole="button" accessibilityLabel="Fechar">
-                    <Icon name="xmark" android="close" size={s.px(18)} color={colors.mutedForeground} />
-                  </Pressable>
-                </View>
-                <View style={{ flexDirection: "row", gap: s.px(6), padding: s.px(3), borderRadius: s.px(10), backgroundColor: colors.secondary }}>
-                  {([{ id: "buttons", label: "Botões" }, { id: "wallpaper", label: "Papel de parede" }] as const).map((tab) => {
-                    const selected = colorPickerTab === tab.id;
-                    return (
-                      <Pressable
-                        key={tab.id}
-                        accessibilityRole="button"
-                        accessibilityState={{ selected }}
-                        onPress={() => setColorPickerTab(tab.id)}
-                        style={{ flex: 1, minHeight: s.tap(30), borderRadius: s.px(8), alignItems: "center", justifyContent: "center", backgroundColor: selected ? colors.card : "transparent" }}
-                      >
-                        <Text className={selected ? "font-semibold text-foreground" : "text-muted-foreground"} style={{ fontSize: s.type(11, 8) }}>{tab.label}</Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: s.px(7) }}>
-                  {colorPickerTab === "buttons"
-                    ? BUTTON_COLORS.map((choice) => colorOption(
-                        choice.id,
-                        choice.name,
-                        choice.color ?? colors.primary,
-                        value.buttonColor === choice.id,
-                        `Cor dos botões: ${choice.name}`,
-                        () => {
-                          onChange({ ...value, buttonColor: choice.id });
-                          setColorPickerOpen(false);
-                        },
-                      ))
-                    : WALLPAPER_COLORS.map((choice) => colorOption(
-                        choice.id,
-                        choice.name,
-                        wallpaperColorOf(shownTheme, choice.id),
-                        value.wallpaperColor === choice.id,
-                        `Cor do papel de parede: ${choice.name}`,
-                        () => {
-                          onChange({ ...value, wallpaperColor: choice.id });
-                          setColorPickerOpen(false);
-                        },
-                      ))}
-                </View>
-              </View>
-            </>
-          ) : null}
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: s.px(5), minHeight: s.tap(48) }}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Personalizar cores da tela inicial"
-              accessibilityState={{ expanded: colorPickerOpen }}
-              onPress={() => setColorPickerOpen((open) => !open)}
-              style={{
-                minHeight: s.tap(40),
-                flexDirection: "row",
-                alignItems: "center",
-                gap: s.px(8),
-                borderRadius: s.px(10),
-                borderWidth: 1,
-                borderColor: colors.border,
-                backgroundColor: colors.card,
-                paddingHorizontal: s.px(12),
-                paddingVertical: s.px(5),
-              }}
-            >
-              <View style={{ flexDirection: "row", alignItems: "center" }}>
-                <View style={{ width: s.px(13), height: s.px(13), borderRadius: s.px(7), backgroundColor: BUTTON_COLORS.find((choice) => choice.id === value.buttonColor)?.color ?? colors.primary, borderWidth: 1, borderColor: colors.border }} />
-                <View style={{ width: s.px(13), height: s.px(13), borderRadius: s.px(7), marginLeft: -s.px(4), backgroundColor: wallpaperColorOf(shownTheme, value.wallpaperColor), borderWidth: 1, borderColor: colors.card }} />
-              </View>
-              <Text className="text-foreground" style={{ fontSize: s.type(12, 9) }}>Cores da tela</Text>
-              <Icon name={colorPickerOpen ? "chevron.down" : "chevron.up"} size={s.px(15)} color={colors.mutedForeground} />
-            </Pressable>
-            <TextButton label="Concluir personalização" primary onPress={() => { setColorPickerOpen(false); commitBrowsing(); onBack(); }} />
+
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: s.px(8), minHeight: s.tap(48) }}>
+            <Text className="text-muted-foreground" style={{ fontSize: s.type(10, 8) }}>As escolhas são salvas automaticamente.</Text>
+            <TextButton label="Concluir personalização" primary onPress={() => { commitBrowsing(); onBack(); }} />
           </View>
         </View>
       </Modal>
