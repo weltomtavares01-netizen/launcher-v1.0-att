@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import { BRANDS } from "./brands";
-import { BUTTON_COLORS, brandOf, channels, colorsOf, colorsWithButtonColor, otherMode, LAYOUTS, cleanVehicle, DEFAULT_PERSONALIZATION, restorePersonalization, showsPhoto, THEMES, themeOf, withAlpha } from "./personalization";
+import { BUTTON_COLORS, WALLPAPER_COLORS, brandOf, channels, colorsOf, colorsWithButtonColor, otherMode, LAYOUTS, cleanVehicle, DEFAULT_PERSONALIZATION, restorePersonalization, showsPhoto, THEMES, themeOf, wallpaperColorOf, withAlpha } from "./personalization";
 
 test("it starts with the Renault mark and the name LOGAN", () => {
   expect(brandOf(DEFAULT_PERSONALIZATION.brand)?.name).toBe("Renault");
@@ -87,6 +87,16 @@ test("the owner's photo takes the wallpaper's place only while there is one and 
   // Switched on with no photo, or with a damaged one, there is nothing to show.
   expect(restorePersonalization({ photoOn: true }).photoOn).toBe(false);
   expect(showsPhoto(restorePersonalization({ photo: 7, photoOn: true }))).toBe(false);
+});
+
+test("wallpaper accent is optional, independently saved and defaults to each theme's signature color", () => {
+  expect(DEFAULT_PERSONALIZATION.wallpaperColor).toBe("tema");
+  expect(restorePersonalization({ ...DEFAULT_PERSONALIZATION, wallpaperColor: "azul" }).wallpaperColor).toBe("azul");
+  expect(restorePersonalization({ wallpaperColor: "neon" }).wallpaperColor).toBe("tema");
+  expect(wallpaperColorOf("aurora", "tema")).toBe("#40DAB0");
+  expect(wallpaperColorOf("aurora", "azul")).toBe("#55AFFF");
+  expect(wallpaperColorOf("aurora", "roxo")).toBe("#AD8BFF");
+  expect(WALLPAPER_COLORS).toHaveLength(9);
 });
 
 test("the original and new automotive themes all keep their own procedural wallpapers", () => {
