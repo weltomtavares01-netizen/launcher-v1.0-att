@@ -148,6 +148,24 @@ const plain = (text: string) =>
   ` ${text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `;
 
 /** Installed apps whose name carries one of the words, as whole words and without regard to accents or case. */
+/** Prefer the head unit's own video player when its installed-app label identifies it clearly. */
+export function preferredVideoApp<T extends { label: string }>(apps: T[]): T | null {
+  const matches = matchApps(apps, BUILTINS.video.find ?? []);
+  const nativeNames = [
+    "video",
+    "videos",
+    "video player",
+    "reprodutor de video",
+    "player de video",
+    "filmes",
+    "movies",
+  ];
+  const exact = matches.filter((app) => nativeNames.includes(plain(app.label).trim()));
+  if (exact.length === 1) return exact[0]!;
+  if (exact.length > 1) return null;
+  return matches.length === 1 ? matches[0]! : null;
+}
+
 export function matchApps<T extends { label: string }>(apps: T[], words: string[]): T[] {
   return apps.filter((app) => {
     const label = plain(app.label);
