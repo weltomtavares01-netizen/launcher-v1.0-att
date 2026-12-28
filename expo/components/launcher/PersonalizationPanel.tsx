@@ -337,7 +337,7 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
                         disabled={value.brand === DEFAULT_PERSONALIZATION.brand && value.vehicle === DEFAULT_PERSONALIZATION.vehicle}
                         onPress={() => {
                           setText(DEFAULT_PERSONALIZATION.vehicle);
-                          onChange({ ...value, brand: DEFAULT_PERSONALIZATION.brand, vehicle: DEFAULT_PERSONALIZATION.vehicle });
+                          onChange({ ...commitBrowsing(), brand: DEFAULT_PERSONALIZATION.brand, vehicle: DEFAULT_PERSONALIZATION.vehicle });
                         }}
                       />
                     </View>
