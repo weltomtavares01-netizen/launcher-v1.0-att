@@ -353,13 +353,13 @@ export default function Painel() {
   const turned = window.width < window.height;
   const W = turned ? window.height : window.width;
   const H = turned ? window.width : window.height;
-  // During customization the single, live HOME instance is scaled into the left workspace.
-  // This keeps its real player, shortcuts and state; no second preview tree is mounted.
+  // During customization, show the one live HOME as a proportionally reduced whole screen.
+  // Its full-size layout is scaled to 60% and centered in the left 60% workspace;
+  // the editor remains at its normal scale in the right 40%.
   const editingHome = panel?.kind === "personalize";
-  // A true side-by-side workspace: render the one live HOME at 60% width and the editor at 40%.
-  // No overlay and no transform that could shrink the HOME under the controls.
   const homePaneW = W * 0.60;
-  const homeW = editingHome ? homePaneW : W * 0.94;
+  const homeScale = 0.60;
+  const homeW = W * 0.94;
 
   // Fit component measurements to both actual window axes, with a 12% safety margin
   // to further reduce the overall UI scale while keeping the HOME canvas exactly W × H.
@@ -436,7 +436,18 @@ export default function Painel() {
                     {!photo && theme.wallpaper ? <ProceduralWallpaper theme={theme.id} mode={look.mode} accentColor={wallpaperAccent} /> : undefined}
                     {hasWallpaper ? <View style={[StyleSheet.absoluteFill, { backgroundColor: photo ? withAlpha(colors.background, 0.6) : light ? withAlpha("#111820", 0.18) : withAlpha(colors.background, 0.2) }]} /> : undefined}
                   </View>
-                  <View style={{ width: homeW, flex: 1, alignSelf: "center", minWidth: 0 }}>
+                  <View
+                    style={{
+                      position: editingHome ? "absolute" : "relative",
+                      left: editingHome ? -W * (1 - homeScale) / 2 : undefined,
+                      top: editingHome ? -H * (1 - homeScale) / 2 : undefined,
+                      width: homeW,
+                      height: "100%",
+                      alignSelf: "center",
+                      minWidth: 0,
+                      transform: editingHome ? [{ scale: homeScale }] : undefined,
+                    }}
+                  >
                     <Home
                       hidden={homeHidden}
                       width={homeW}
