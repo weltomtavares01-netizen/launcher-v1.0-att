@@ -217,6 +217,9 @@ export const WALLPAPER_COLORS = [
 
 export type WallpaperColorId = (typeof WALLPAPER_COLORS)[number]["id"];
 
+/** Android system font families: no font files or extra runtime downloads are required. */
+export type LauncherFontId = "sans-serif" | "sans-serif-medium" | "sans-serif-condensed" | "sans-serif-light" | "serif" | "monospace";
+
 const THEME_WALLPAPER_ACCENTS: Record<ThemeId, string> = {
   onda: "#55AFFF",
   lamina: "#5EA8F4",
@@ -261,9 +264,9 @@ export function otherMode(mode: Mode): Mode {
  * `brand` is null when the owner wants no mark beside the name. `photo` is the owner's own picture, kept on the
  * device; while `photoOn` it takes the place of the theme's wallpaper, and the theme still gives the colors.
  */
-export type Personalization = { brand: string | null; vehicle: string; vehicleModel: string; vehicleGeneration: string; theme: ThemeId; mode: Mode; layout: LayoutId; buttonColor: ButtonColorId; wallpaperColor: WallpaperColorId; photo: string | null; photoOn: boolean };
+export type Personalization = { brand: string | null; vehicle: string; vehicleModel: string; vehicleGeneration: string; theme: ThemeId; mode: Mode; layout: LayoutId; buttonColor: ButtonColorId; wallpaperColor: WallpaperColorId; photo: string | null; photoOn: boolean; fontFamily: LauncherFontId; fontScale: number };
 
-export const DEFAULT_PERSONALIZATION: Personalization = { brand: "renault", vehicle: "LOGAN", vehicleModel: "Logan", vehicleGeneration: "2011–2013", theme: "colmeia", mode: "escuro", layout: "classico", buttonColor: "tema", wallpaperColor: "tema", photo: null, photoOn: false };
+export const DEFAULT_PERSONALIZATION: Personalization = { brand: "renault", vehicle: "LOGAN", vehicleModel: "Logan", vehicleGeneration: "2011–2013", theme: "colmeia", mode: "escuro", layout: "classico", buttonColor: "tema", wallpaperColor: "tema", photo: null, photoOn: false, fontFamily: "sans-serif", fontScale: 1 };
 
 /** The owner's picture is the background only while there is one and it is switched on. */
 export function showsPhoto(look: Pick<Personalization, "photo" | "photoOn">): boolean {
@@ -302,6 +305,8 @@ export function restorePersonalization(raw: unknown): Personalization {
     wallpaperColor: WALLPAPER_COLORS.some((choice) => choice.id === saved.wallpaperColor) ? (saved.wallpaperColor as WallpaperColorId) : DEFAULT_PERSONALIZATION.wallpaperColor,
     photo,
     photoOn: photo !== null && saved.photoOn === true,
+    fontFamily: ["sans-serif", "sans-serif-medium", "sans-serif-condensed", "sans-serif-light", "serif", "monospace"].includes(String(saved.fontFamily)) ? (saved.fontFamily as LauncherFontId) : DEFAULT_PERSONALIZATION.fontFamily,
+    fontScale: typeof saved.fontScale === "number" && Number.isFinite(saved.fontScale) ? Math.max(0.85, Math.min(1.2, saved.fontScale)) : DEFAULT_PERSONALIZATION.fontScale,
   };
 }
 
