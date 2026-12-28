@@ -378,10 +378,10 @@ export default function Painel() {
   const sideInset = Math.max(pad.left, pad.right);
   const scale: Scale = useMemo(() => {
     const px = (n: number) => Math.round(n * u);
-    return { px, type: (n: number, min: number) => Math.max(min, px(n)), tap: (n: number) => Math.max(44, px(n)), side: sideInset + px(64), top: pad.top, bottom: pad.bottom };
+    return { px, type: (n: number, min: number) => Math.max(min, px(n)), tap: (n: number) => Math.max(44, px(n)), side: sideInset, top: pad.top, bottom: pad.bottom };
   }, [u, sideInset, pad.top, pad.bottom]);
   const { px, side } = scale;
-  const topPad = px(36);
+  const topPad = 0;
   const previewFrame = useMemo<HomePreviewFrame>(() => ({
     width: W,
     height: H,
@@ -395,7 +395,7 @@ export default function Painel() {
       paddingLeft: side,
       paddingRight: side,
       paddingTop: pad.top + topPad,
-      paddingBottom: pad.bottom + px(16),
+      paddingBottom: pad.bottom,
     },
   }), [W, H, window.width, window.height, turned, side, pad.top, pad.bottom, topPad, px]);
   const homeForLayout = (layout: LayoutId) => layout === "drive" ? HomeDrive : layout === "vertice" ? HomeVertex : layout === "console" ? HomeConsole : layout === "painel" ? HomeDash : layout === "minimo" ? HomeMinimal : HomeClassic;
@@ -442,7 +442,7 @@ export default function Painel() {
           paddingLeft: side,
           paddingRight: side,
           paddingTop: pad.top + topPad,
-          paddingBottom: pad.bottom + px(16),
+          paddingBottom: pad.bottom,
         }}
       >
         {homeVisible ? (
