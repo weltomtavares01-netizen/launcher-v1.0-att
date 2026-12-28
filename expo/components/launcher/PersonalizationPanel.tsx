@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions, type ViewStyle } from "react-native";
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type ViewStyle } from "react-native";
 
 import { startErrand } from "@/lib/away";
 import { BRANDS } from "@/lib/brands";
@@ -58,6 +58,7 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   // A prévia reaproveita o layout real da HOME com dados congelados e sem interação.
   const [gallery, setGallery] = useState<"layout" | "wallpaper" | "photo" | null>(section === "home" ? "layout" : null);
   const [galleryColumnWidth, setGalleryColumnWidth] = useState(0);
+  const [buttonColorsOpen, setButtonColorsOpen] = useState(false);
   // Browsing themes and layouts updates only the selected values. Their previews are drawn from native gradients,
   // without loading or decoding wallpaper image files. The launcher itself is recolored once, on leaving.
   const [browsing, setBrowsing] = useState<{ theme?: ThemeId; layout?: LayoutId } | null>(null);
@@ -332,41 +333,99 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
               </View>
             </View>
           </View>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: s.px(10), paddingTop: s.px(5), minHeight: s.tap(50) }}>
-            <View style={{ width: s.px(124), gap: 2 }}>
-              <Text className="font-semibold text-foreground" style={{ fontSize: s.type(12, 8), letterSpacing: 0.5 }}>COR DOS BOTÕES</Text>
-              <Text className="text-muted-foreground" numberOfLines={1} style={{ fontSize: s.type(11, 8) }}>
-                {BUTTON_COLORS.find((choice) => choice.id === value.buttonColor)?.name ?? "Padrão"} · Opcional
-              </Text>
-            </View>
-            <View style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: s.px(5) }}>
-              {BUTTON_COLORS.map((choice) => {
-                const selected = value.buttonColor === choice.id;
-                const swatch = choice.color ?? colors.primary;
-                return (
-                  <Pressable
-                    key={choice.id}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Cor dos botões: ${choice.name}`}
-                    accessibilityState={{ selected }}
-                    onPress={() => onChange({ ...value, buttonColor: choice.id })}
-                    style={{
-                      width: s.tap(38),
-                      height: s.tap(38),
-                      borderRadius: s.tap(19),
-                      alignItems: "center",
-                      justifyContent: "center",
-                      borderWidth: selected ? 2 : 1,
-                      borderColor: selected ? colors.foreground : colors.border,
-                      padding: s.px(3),
-                    }}
-                  >
-                    <View style={{ width: "100%", height: "100%", borderRadius: s.tap(18), backgroundColor: swatch, borderWidth: 1, borderColor: colors.border }} />
+          {buttonColorsOpen ? (
+            <>
+              <Pressable
+                style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.22)", zIndex: 10 }]}
+                accessibilityRole="button"
+                accessibilityLabel="Fechar seletor de cores"
+                onPress={() => setButtonColorsOpen(false)}
+              />
+              <View
+                style={{
+                  position: "absolute",
+                  left: s.px(12),
+                  bottom: s.px(58),
+                  width: Math.min(s.px(430), viewport.width * 0.46),
+                  padding: s.px(12),
+                  borderRadius: s.px(14),
+                  backgroundColor: colors.card,
+                  borderWidth: 1,
+                  borderColor: colors.border,
+                  zIndex: 11,
+                  elevation: 12,
+                  gap: s.px(9),
+                }}
+              >
+                <View className="flex-row items-center justify-between">
+                  <Text className="font-semibold text-foreground" style={{ fontSize: s.type(14, 9) }}>Escolha a cor dos botões</Text>
+                  <Pressable onPress={() => setButtonColorsOpen(false)} accessibilityRole="button" accessibilityLabel="Fechar">
+                    <Icon name="xmark" android="close" size={s.px(18)} color={colors.mutedForeground} />
                   </Pressable>
-                );
-              })}
-            </View>
-            <TextButton label="Concluir personalização" primary onPress={() => { commitBrowsing(); onBack(); }} />
+                </View>
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: s.px(7) }}>
+                  {BUTTON_COLORS.map((choice) => {
+                    const selected = value.buttonColor === choice.id;
+                    const swatch = choice.color ?? colors.primary;
+                    return (
+                      <Pressable
+                        key={choice.id}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Cor dos botões: ${choice.name}`}
+                        accessibilityState={{ selected }}
+                        onPress={() => {
+                          onChange({ ...value, buttonColor: choice.id });
+                          setButtonColorsOpen(false);
+                        }}
+                        style={{
+                          width: "31.5%",
+                          minHeight: s.tap(36),
+                          flexDirection: "row",
+                          alignItems: "center",
+                          justifyContent: "flex-start",
+                          gap: s.px(7),
+                          borderRadius: s.px(9),
+                          borderWidth: selected ? 2 : 1,
+                          borderColor: selected ? colors.foreground : colors.border,
+                          paddingHorizontal: s.px(7),
+                          paddingVertical: s.px(4),
+                        }}
+                      >
+                        <View style={{ width: s.px(17), height: s.px(17), borderRadius: s.px(9), backgroundColor: swatch, borderWidth: 1, borderColor: colors.border }} />
+                        <Text className="text-foreground" numberOfLines={1} style={{ fontSize: s.type(11, 8) }}>{choice.name}</Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+            </>
+          ) : null}
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: s.px(5), minHeight: s.tap(48) }}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Personalizar cor dos botões"
+              accessibilityState={{ expanded: buttonColorsOpen }}
+              onPress={() => setButtonColorsOpen((open) => !open)}
+              style={{
+                minHeight: s.tap(40),
+                flexDirection: "row",
+                alignItems: "center",
+                gap: s.px(8),
+                borderRadius: s.px(10),
+                borderWidth: 1,
+                borderColor: colors.border,
+                backgroundColor: colors.card,
+                paddingHorizontal: s.px(12),
+                paddingVertical: s.px(5),
+              }}
+            >
+              <View style={{ width: s.px(16), height: s.px(16), borderRadius: s.px(8), backgroundColor: BUTTON_COLORS.find((choice) => choice.id === value.buttonColor)?.color ?? colors.primary, borderWidth: 1, borderColor: colors.border }} />
+              <Text className="text-foreground" style={{ fontSize: s.type(12, 9) }}>
+                Cor dos botões · {BUTTON_COLORS.find((choice) => choice.id === value.buttonColor)?.name ?? "Padrão"}
+              </Text>
+              <Icon name={buttonColorsOpen ? "chevron.down" : "chevron.up"} size={s.px(15)} color={colors.mutedForeground} />
+            </Pressable>
+            <TextButton label="Concluir personalização" primary onPress={() => { setButtonColorsOpen(false); commitBrowsing(); onBack(); }} />
           </View>
         </View>
       </Modal>
