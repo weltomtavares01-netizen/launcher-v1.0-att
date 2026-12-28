@@ -8,7 +8,7 @@ import type { HomeProps } from "./home";
 import { Progress } from "./Progress";
 import { ShortcutGrid } from "./Shortcuts";
 import { useScale } from "./scale";
-import { Icon, ModeButton } from "./ui";
+import { HomeCustomizeButton, Icon, ModeButton } from "./ui";
 import { tick } from "@/lib/haptics";
 import { trackTitle } from "@/lib/media-files";
 import { VOLUME_MAX } from "@/lib/player-queue";
@@ -18,7 +18,7 @@ import { useThemeColors } from "@/lib/theme";
 export const HomeDrive = memo(function HomeDrive({
   hidden, staticPreview = false, width, time, date, brand, vehicle, music, art, onBrokenCover,
   slots, apps, cardStyle, light, onToggleMode, offerDefault, onSetDefault, onPlay, onPlayer,
-  onOpenSlot, onHoldSlot,
+  onOpenSlot, onHoldSlot, onCustomize,
 }: HomeProps) {
   const s = useScale();
   const colors = useThemeColors();
@@ -55,6 +55,7 @@ export const HomeDrive = memo(function HomeDrive({
             <Icon name="antenna.radiowaves.left.and.right" size={s.type(22, 13)} color={colors.mutedForeground} />
             <Icon name="wifi" size={s.type(22, 13)} color={colors.mutedForeground} />
           </View>
+          <HomeCustomizeButton onPress={onCustomize} size={54} />
           <ModeButton light={light} size={58} onPress={() => { tick(); onToggleMode(); }} />
           <BrandMark brand={brand} vehicle={vehicle} />
         </View>
