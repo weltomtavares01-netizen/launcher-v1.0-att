@@ -42,6 +42,7 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   const [tab, setTab] = useState<CustomizeTab>("layout");
   const [vehicleText, setVehicleText] = useState(value.vehicle);
   const [photoFailed, setPhotoFailed] = useState(false);
+  const [gridW, setGridW] = useState(0);
   const brand = brandOf(value.brand);
   const photoOn = showsPhoto(value);
 
@@ -61,6 +62,9 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
     setPhotoFailed(picked === "failed");
     if (picked && picked !== "failed") update({ photo: picked.uri, photoOn: true });
   };
+
+  // The drawing of each layout is sized from the card that holds it, so it never spills over the next card.
+  const sketchW = gridW > 0 ? Math.max(0, Math.floor(gridW * 0.485) - 2 * s.px(7) - 4) : 0;
 
   const tabButton = (id: CustomizeTab, label: string, icon: "rectangle.grid.2x2" | "circle.lefthalf.filled" | "paintpalette" | "textformat" | "car") => {
     const selected = tab === id;
@@ -169,7 +173,10 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
         {tab === "layout" ? (
           <>
             {sectionHeading("Layout da tela inicial", "Escolha como os atalhos e o player ficam organizados.")}
-            <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: s.px(8) }}>
+            <View
+              onLayout={(e) => setGridW(Math.round(e.nativeEvent.layout.width))}
+              style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: s.px(8) }}
+            >
               {LAYOUTS.map((item) => {
                 const selected = value.layout === item.id;
                 return (
@@ -181,7 +188,7 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
                     onPress={() => update({ layout: item.id as LayoutId })}
                     style={{ width: "48.5%", minWidth: 0, padding: s.px(7), borderRadius: s.px(10), backgroundColor: selected ? colors.secondary : colors.card, borderWidth: selected ? 2 : 1, borderColor: selected ? colors.primary : colors.border, gap: s.px(5) }}
                   >
-                    <LayoutSketch layout={item.id} width={s.px(245)} selected={selected} />
+                    {sketchW > 0 ? <LayoutSketch layout={item.id} width={sketchW} selected={selected} /> : null}
                     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: s.px(4) }}>
                       <Text className={selected ? "font-semibold text-primary" : "font-medium text-foreground"} numberOfLines={1} style={{ flex: 1, fontSize: s.type(11, 8) }}>{item.name}</Text>
                       {selected ? <Icon name="checkmark.circle.fill" size={s.px(14)} color={colors.primary} /> : null}
@@ -413,7 +420,7 @@ function LayoutSketch({ layout, width, selected }: { layout: LayoutId; width: nu
       style={{
         width,
         height: (width * 9) / 16,
-        borderRadius: s.px(20),
+        borderRadius: Math.min(s.px(20), width * 0.1),
         borderWidth: 2,
         borderColor: selected ? colors.primary : colors.border,
         backgroundColor: colors.background,
