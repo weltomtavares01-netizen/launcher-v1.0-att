@@ -93,41 +93,30 @@ export function AccessGate({ children }: { children: ReactNode }) {
     setMessage("Senha incorreta. Confira e tente novamente.");
   };
 
-  if (status === "premium") return <>{children}</>;
+  // Trial and Premium both show the normal launcher. The timer runs in the background.
+  if (status === "premium" || status === "trial") return <>{children}</>;
   if (status === "loading") return <View style={styles.screen} />;
-  const minutes = Math.floor(remaining / 60000);
-  const seconds = Math.floor((remaining % 60000) / 1000);
 
   return (
     <View style={styles.screen}>
       <Text style={styles.brand}>NEXOR</Text>
-      <Text style={styles.heading}>{status === "trial" ? "Versão de teste" : status === "expired" ? "Teste encerrado" : "Acesso à Nexor"}</Text>
-      {status === "trial" ? (
-        <>
-          <Text style={styles.body}>Acesso liberado por tempo limitado.</Text>
-          <Text style={styles.time}>{String(minutes).padStart(2, "0")}:{String(seconds).padStart(2, "0")}</Text>
-          <Text style={styles.body}>Tempo restante</Text>
-        </>
-      ) : (
-        <>
-          <Text style={styles.body}>{status === "expired" ? "Seu período de teste terminou. Para continuar, adquira o acesso Premium." : "Digite sua senha para iniciar o teste ou liberar o acesso Premium."}</Text>
-          <TextInput
-            value={code}
-            onChangeText={setCode}
-            placeholder="Digite a senha"
-            placeholderTextColor="#777"
-            secureTextEntry
-            keyboardType="number-pad"
-            maxLength={12}
-            style={styles.input}
-            onSubmitEditing={() => void unlock()}
-          />
-          <Pressable style={styles.button} onPress={() => void unlock()}>
-            <Text style={styles.buttonText}>LIBERAR ACESSO</Text>
-          </Pressable>
-          {message ? <Text style={styles.error}>{message}</Text> : null}
-        </>
-      )}
+      <Text style={styles.heading}>{status === "expired" ? "Teste encerrado" : "Acesso à Nexor"}</Text>
+      <Text style={styles.body}>{status === "expired" ? "Seu período de teste terminou. Para continuar, adquira o acesso Premium." : "Digite sua senha para iniciar o teste ou liberar o acesso Premium."}</Text>
+      <TextInput
+        value={code}
+        onChangeText={setCode}
+        placeholder="Digite a senha"
+        placeholderTextColor="#777"
+        secureTextEntry
+        keyboardType="number-pad"
+        maxLength={12}
+        style={styles.input}
+        onSubmitEditing={() => void unlock()}
+      />
+      <Pressable style={styles.button} onPress={() => void unlock()}>
+        <Text style={styles.buttonText}>LIBERAR ACESSO</Text>
+      </Pressable>
+      {message ? <Text style={styles.error}>{message}</Text> : null}
       <Text style={styles.footer}>Nexor Launcher · Acesso local</Text>
     </View>
   );
@@ -138,7 +127,6 @@ const styles = StyleSheet.create({
   brand: { color: "#fff", fontSize: 15, fontWeight: "800", letterSpacing: 7, marginBottom: 22 },
   heading: { color: "#fff", fontSize: 27, fontWeight: "700", textAlign: "center", marginBottom: 12 },
   body: { color: "#aeb4ba", fontSize: 14, textAlign: "center", maxWidth: 420, lineHeight: 21 },
-  time: { color: "#fff", fontSize: 48, fontWeight: "700", fontVariant: ["tabular-nums"], marginTop: 22 },
   input: { width: "100%", maxWidth: 340, height: 54, marginTop: 24, borderWidth: 1, borderColor: "#343a40", borderRadius: 10, color: "#fff", backgroundColor: "#111519", paddingHorizontal: 16, fontSize: 18, textAlign: "center" },
   button: { width: "100%", maxWidth: 340, height: 52, borderRadius: 10, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", marginTop: 14 },
   buttonText: { color: "#080a0c", fontSize: 13, fontWeight: "800", letterSpacing: 1 },
