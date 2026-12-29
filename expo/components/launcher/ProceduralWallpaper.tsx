@@ -58,7 +58,7 @@ const ProceduralArtwork = memo(function ProceduralArtwork({ theme, light, accent
   const violet = accentColor;
 
   return (
-    <Svg width="100%" height="100%" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" style={StyleSheet.absoluteFillObject}>
+    <Svg width="100%" height="100%" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" style={StyleSheet.absoluteFill}>
       <Defs>
         <SvgGradient id="blueWave" x1="0" y1="0" x2="1" y2="1">
           <Stop offset="0" stopColor={light ? "#FFFFFF" : "#0B2445"} stopOpacity="0.04" />
