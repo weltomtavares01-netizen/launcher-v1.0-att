@@ -8,20 +8,20 @@ import type { Mode, ThemeId } from "@/lib/personalization";
 type WallpaperColors = readonly [string, string, string];
 
 const BACKGROUNDS: Record<ThemeId, Record<Mode, WallpaperColors>> = {
-  onda: { escuro: ["#020711", "#071A35", "#020711"], claro: ["#F7FBFF", "#D9E9FA", "#EFF5FC"] },
-  lamina: { escuro: ["#020407", "#0B1422", "#030609"], claro: ["#FAFCFF", "#DDE7F4", "#EFF3F8"] },
-  colmeia: { escuro: ["#030405", "#11151B", "#030405"], claro: ["#F8FAFC", "#DDE3EA", "#EEF1F5"] },
-  seda: { escuro: ["#02050B", "#12243A", "#03060D"], claro: ["#F8FBFF", "#D6E4F3", "#ECF3FA"] },
-  brasa: { escuro: ["#030303", "#100807", "#020202"], claro: ["#FFF9F7", "#F1DDD7", "#F8EFEB"] },
-  ambar: { escuro: ["#030302", "#171006", "#030302"], claro: ["#FFFCF6", "#F4E5C9", "#FAF3E8"] },
-  aurora: { escuro: ["#010806", "#05231E", "#020907"], claro: ["#F6FFFB", "#CDEBE1", "#EAF6F1"] },
-  violeta: { escuro: ["#03020A", "#10091D", "#03020A"], claro: ["#FCFAFF", "#E4D8F8", "#F3EFFB"] },
-  noite: { escuro: ["#0B121C", "#0B121C", "#0B121C"], claro: ["#E9EEF5", "#E9EEF5", "#E9EEF5"] },
-  preto: { escuro: ["#000000", "#08090B", "#000000"], claro: ["#FFFFFF", "#F3F4F6", "#FFFFFF"] },
-  carbono: { escuro: ["#020405", "#101820", "#020405"], claro: ["#F8FAFC", "#D8E0E8", "#EEF2F6"] },
-  titanio: { escuro: ["#03070C", "#142337", "#05090F"], claro: ["#F8FBFF", "#D6E1ED", "#ECF2F8"] },
-  noturno: { escuro: ["#01050B", "#071B2A", "#01050A"], claro: ["#F5FAFF", "#D5E6F1", "#EAF3F8"] },
-  pista: { escuro: ["#050505", "#17110D", "#030303"], claro: ["#FFFBF8", "#EADFD7", "#F6EFEA"] },
+  onda: { escuro: ["#020711", "#071A35", "#020711"], claro: ["#F2F4F7", "#E6EDF5", "#EEF2F6"] },
+  lamina: { escuro: ["#020407", "#0B1422", "#030609"], claro: ["#F3F5F7", "#E7ECF3", "#EEF1F4"] },
+  colmeia: { escuro: ["#030405", "#11151B", "#030405"], claro: ["#F2F4F6", "#E7EBEF", "#EEF0F3"] },
+  seda: { escuro: ["#02050B", "#12243A", "#03060D"], claro: ["#F2F4F7", "#E4EBF2", "#EDF1F5"] },
+  brasa: { escuro: ["#030303", "#100807", "#020202"], claro: ["#F5F4F4", "#EFE8E7", "#F2F0EF"] },
+  ambar: { escuro: ["#030302", "#171006", "#030302"], claro: ["#F5F5F4", "#F0ECE2", "#F3F1EE"] },
+  aurora: { escuro: ["#010806", "#05231E", "#020907"], claro: ["#F1F6F6", "#E1EEEB", "#ECF2F2"] },
+  violeta: { escuro: ["#03020A", "#10091D", "#03020A"], claro: ["#F4F4F7", "#EAE6F4", "#F0F0F6"] },
+  noite: { escuro: ["#0B121C", "#0B121C", "#0B121C"], claro: ["#ECEFF3", "#ECEFF3", "#ECEFF3"] },
+  preto: { escuro: ["#000000", "#08090B", "#000000"], claro: ["#F5F6F7", "#F0F2F4", "#F5F6F7"] },
+  carbono: { escuro: ["#020405", "#101820", "#020405"], claro: ["#F2F4F6", "#E5EAEE", "#EEF1F4"] },
+  titanio: { escuro: ["#03070C", "#142337", "#05090F"], claro: ["#F2F4F7", "#E4EAF0", "#EDF1F4"] },
+  noturno: { escuro: ["#01050B", "#071B2A", "#01050A"], claro: ["#F1F4F7", "#E4ECF2", "#ECF1F4"] },
+  pista: { escuro: ["#050505", "#17110D", "#030303"], claro: ["#F5F4F4", "#ECE9E7", "#F1F0EF"] },
 };
 
 const HEX_GRID = Array.from({ length: 7 }, (_, row) =>
@@ -43,6 +43,9 @@ const RAYS = Array.from({ length: 13 }, (_, i) => {
   return { x1: 1245, y1: 0, x2: Math.max(250, x), y2: y };
 });
 
+// The artwork stays a faint trace behind the controls, so the screen reads calm and the lettering leads.
+const styles = StyleSheet.create({ quiet: { opacity: 0.42 }, quietLight: { opacity: 0.34 } });
+
 function rgba(hex: string, opacity: number): string {
   const channels = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
   return `rgba(${channels[0]}, ${channels[1]}, ${channels[2]}, ${opacity})`;
@@ -58,7 +61,7 @@ const ProceduralArtwork = memo(function ProceduralArtwork({ theme, light, accent
   const violet = accentColor;
 
   return (
-    <Svg width="100%" height="100%" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" style={StyleSheet.absoluteFill}>
+    <Svg width="100%" height="100%" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" style={[StyleSheet.absoluteFill, light ? styles.quietLight : styles.quiet]}>
       <Defs>
         <SvgGradient id="blueWave" x1="0" y1="0" x2="1" y2="1">
           <Stop offset="0" stopColor={light ? "#FFFFFF" : "#0B2445"} stopOpacity="0.04" />
@@ -242,7 +245,7 @@ export const ProceduralWallpaper = memo(function ProceduralWallpaper({
         style={StyleSheet.absoluteFill}
       />
       <LinearGradient
-        colors={[rgba(accentColor, mode === "claro" ? 0.035 : 0.055), rgba(accentColor, mode === "claro" ? 0.13 : 0.19), rgba(accentColor, mode === "claro" ? 0.025 : 0.045)]}
+        colors={[rgba(accentColor, mode === "claro" ? 0.015 : 0.02), rgba(accentColor, mode === "claro" ? 0.05 : 0.08), rgba(accentColor, mode === "claro" ? 0.01 : 0.015)]}
         start={{ x: 0.05, y: 0.15 }}
         end={{ x: 0.95, y: 0.85 }}
         style={StyleSheet.absoluteFill}
