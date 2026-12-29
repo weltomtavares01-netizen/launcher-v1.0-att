@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useCallback, useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { AppState, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 const ACCESS_KEY = "nexor/access-v1";
@@ -7,7 +8,7 @@ const TRIAL_MS = 60 * 60 * 1000;
 type AccessRecord = { premium?: true; trialEndsAt?: number };
 type GateState = "loading" | "locked" | "trial" | "premium" | "expired";
 
-export function AccessGate({ children }: { children: React.ReactNode }) {
+export function AccessGate({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<GateState>("loading");
   const [code, setCode] = useState("");
   const [message, setMessage] = useState("");
