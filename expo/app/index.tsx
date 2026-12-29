@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { AccessGate } from "@/components/launcher/AccessGate";
 import { Image } from "expo-image";
 import { setStatusBarHidden, StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -60,7 +61,7 @@ type PanelState =
   | { kind: "settings"; from: PanelState | null }
   | { kind: "personalize"; from: PanelState | null };
 
-export default function Painel() {
+function PainelContent() {
   const window = useWindowDimensions();
   const toast = useToast();
   const now = useNow("minute");
@@ -595,5 +596,14 @@ export default function Painel() {
     </View>
     </View>
     </ScaleContext.Provider>
+  );
+}
+
+
+export default function Painel() {
+  return (
+    <AccessGate>
+      <PainelContent />
+    </AccessGate>
   );
 }
