@@ -1,10 +1,16 @@
 // Home-screen functions of Android: installed apps, opening them and the default launcher role.
 import Constants from "expo-constants";
+import { requireOptionalNativeModule } from "expo-modules-core";
 import { Linking, Platform, TurboModuleRegistry } from "react-native";
 import type * as KitModule from "react-native-launcher-kit";
 
 const Kit: typeof KitModule | null =
   Platform.OS === "android" && TurboModuleRegistry?.get("LauncherKit") ? require("react-native-launcher-kit") : null;
+
+// Reads both regular Android launcher activities and Android TV/automotive launcher activities.
+const NexorApps = Platform.OS === "android"
+  ? requireOptionalNativeModule<{ getApps: () => Promise<InstalledApp[]> }>("NexorInstalledApps")
+  : null;
 
 /** False in Quick view, on iOS and in an Android build made before the launcher functions were added. */
 export const launcherAvailable = Kit !== null;
@@ -15,7 +21,7 @@ const OWN_PACKAGE = Constants.expoConfig?.android?.package ?? "";
 
 export async function listApps(): Promise<InstalledApp[]> {
   if (!Kit) return [];
-  const apps = await Kit.InstalledApps.getSortedApps();
+  const apps = NexorApps ? await NexorApps.getApps() : await Kit.InstalledApps.getSortedApps();
   return apps
     .filter((app) => app.packageName && app.packageName !== OWN_PACKAGE)
     .map((app) => ({
