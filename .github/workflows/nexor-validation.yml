@@ -1,4 +1,4 @@
-name: Nexor Launcher validation
+name: Nexor Launcher validation (retry)
 
 on:
   pull_request:
