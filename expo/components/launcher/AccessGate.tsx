@@ -1,25 +1,48 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { validateOnlineLicense } from "@/lib/license";
 import { useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { AppState, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 const ACCESS_KEY = "nexor/access-v1";
 const TRIAL_MS = 60 * 60 * 1000;
-type AccessRecord = { premium?: true; trialEndsAt?: number };
+type AccessRecord = { premium?: true; trialEndsAt?: number; licenseId?: string };
 type GateState = "loading" | "locked" | "trial" | "premium" | "expired";
+
+function licenseMessage(reason?: string, fallback?: string) {
+  if (reason === "already_used") return "Este ID já foi ativado em outro aparelho e não pode ser reutilizado.";
+  if (reason === "revoked") return "Este ID foi desativado. Entre em contato com o suporte Nexor.";
+  if (reason === "invalid") return "ID inválido. Confira o código informado.";
+  if (reason === "configuration") return fallback ?? "A validação online ainda não foi configurada nesta versão.";
+  if (reason === "network") return fallback ?? "Não foi possível validar online. Verifique a conexão e tente novamente.";
+  return fallback ?? "Não foi possível validar este ID. Tente novamente.";
+}
 
 export function AccessGate({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<GateState>("loading");
   const [code, setCode] = useState("");
   const [message, setMessage] = useState("");
   const [remaining, setRemaining] = useState(TRIAL_MS);
+  const [busy, setBusy] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
       const raw = await AsyncStorage.getItem(ACCESS_KEY);
       const record: AccessRecord = raw ? JSON.parse(raw) : {};
+      // Preserve the permanent administrator credential and already-issued admin access.
       if (record.premium === true) {
         setStatus("premium");
+        return;
+      }
+      if (record.licenseId) {
+        const result = await validateOnlineLicense(record.licenseId);
+        if (result.ok) {
+          setStatus("premium");
+          setMessage("");
+        } else {
+          setStatus("locked");
+          setMessage(licenseMessage(result.reason, result.error));
+        }
         return;
       }
       if (typeof record.trialEndsAt === "number") {
@@ -30,7 +53,7 @@ export function AccessGate({ children }: { children: ReactNode }) {
         setStatus("locked");
       }
     } catch {
-      setMessage("Não foi possível verificar o acesso. Feche e abra o aplicativo novamente.");
+      setMessage("Não foi possível verificar o acesso. Verifique a conexão e tente novamente.");
       setStatus("locked");
     }
   }, []);
@@ -56,23 +79,29 @@ export function AccessGate({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   const unlock = async () => {
+    if (busy) return;
+    setBusy(true);
     setMessage("");
-    if (code === "35982648") {
-      try {
+    const entered = code.trim();
+    try {
+      if (entered === "35982648") {
         await AsyncStorage.setItem(ACCESS_KEY, JSON.stringify({ premium: true }));
         setStatus("premium");
         setCode("");
-      } catch {
-        setMessage("Não foi possível salvar a licença neste aparelho.");
+        return;
       }
-      return;
-    }
-    if (code === "123456") {
-      try {
+      if (entered === "123456") {
         const raw = await AsyncStorage.getItem(ACCESS_KEY);
         const record: AccessRecord = raw ? JSON.parse(raw) : {};
         if (record.premium === true) {
           setStatus("premium");
+        } else if (record.licenseId) {
+          const result = await validateOnlineLicense(record.licenseId);
+          if (result.ok) setStatus("premium");
+          else {
+            setStatus("locked");
+            setMessage(licenseMessage(result.reason, result.error));
+          }
         } else if (typeof record.trialEndsAt === "number") {
           const left = record.trialEndsAt - Date.now();
           setRemaining(Math.max(0, left));
@@ -85,15 +114,26 @@ export function AccessGate({ children }: { children: ReactNode }) {
           setStatus("trial");
         }
         setCode("");
-      } catch {
-        setMessage("Não foi possível iniciar o teste. Verifique o armazenamento do aparelho.");
+        return;
       }
-      return;
+
+      const result = await validateOnlineLicense(entered);
+      if (!result.ok) {
+        setStatus("locked");
+        setMessage(licenseMessage(result.reason, result.error));
+        return;
+      }
+      await AsyncStorage.setItem(ACCESS_KEY, JSON.stringify({ licenseId: entered.toUpperCase() }));
+      setStatus("premium");
+      setCode("");
+    } catch {
+      setMessage("Não foi possível salvar ou validar o acesso. Tente novamente.");
+    } finally {
+      setBusy(false);
     }
-    setMessage("Senha incorreta. Confira e tente novamente.");
   };
 
-  // Trial and Premium both show the normal launcher. The timer runs in the background.
+  // Trial and Premium both show the normal launcher. A paid license is revalidated online on app start/resume.
   if (status === "premium" || status === "trial") return <>{children}</>;
   if (status === "loading") return <View style={styles.screen} />;
 
@@ -101,23 +141,29 @@ export function AccessGate({ children }: { children: ReactNode }) {
     <View style={styles.screen}>
       <Text style={styles.brand}>NEXOR</Text>
       <Text style={styles.heading}>{status === "expired" ? "Teste encerrado" : "Acesso à Nexor"}</Text>
-      <Text style={styles.body}>{status === "expired" ? "Seu período de teste terminou. Para continuar, adquira o acesso Premium." : "Digite sua senha para iniciar o teste ou liberar o acesso Premium."}</Text>
+      <Text style={styles.body}>
+        {status === "expired"
+          ? "Seu período de teste terminou. Digite seu ID de acesso permanente para continuar."
+          : "Digite o código de teste, a senha administrativa ou o ID individual da sua compra."}
+      </Text>
       <TextInput
         value={code}
         onChangeText={setCode}
-        placeholder="Digite a senha"
+        placeholder="Digite seu código ou ID"
         placeholderTextColor="#777"
         secureTextEntry
-        keyboardType="number-pad"
-        maxLength={12}
+        autoCapitalize="characters"
+        keyboardType="default"
+        maxLength={32}
+        editable={!busy}
         style={styles.input}
         onSubmitEditing={() => void unlock()}
       />
-      <Pressable style={styles.button} onPress={() => void unlock()}>
-        <Text style={styles.buttonText}>LIBERAR ACESSO</Text>
+      <Pressable style={[styles.button, busy && styles.buttonDisabled]} disabled={busy} onPress={() => void unlock()}>
+        <Text style={styles.buttonText}>{busy ? "VALIDANDO..." : "LIBERAR ACESSO"}</Text>
       </Pressable>
       {message ? <Text style={styles.error}>{message}</Text> : null}
-      <Text style={styles.footer}>Nexor Launcher · Acesso local</Text>
+      <Text style={styles.footer}>Nexor Launcher · Validação de licença</Text>
     </View>
   );
 }
@@ -127,9 +173,10 @@ const styles = StyleSheet.create({
   brand: { color: "#fff", fontSize: 15, fontWeight: "800", letterSpacing: 7, marginBottom: 22 },
   heading: { color: "#fff", fontSize: 27, fontWeight: "700", textAlign: "center", marginBottom: 12 },
   body: { color: "#aeb4ba", fontSize: 14, textAlign: "center", maxWidth: 420, lineHeight: 21 },
-  input: { width: "100%", maxWidth: 340, height: 54, marginTop: 24, borderWidth: 1, borderColor: "#343a40", borderRadius: 10, color: "#fff", backgroundColor: "#111519", paddingHorizontal: 16, fontSize: 18, textAlign: "center" },
+  input: { width: "100%", maxWidth: 340, height: 54, marginTop: 24, borderWidth: 1, borderColor: "#343a40", borderRadius: 10, color: "#fff", backgroundColor: "#111519", paddingHorizontal: 16, fontSize: 16, textAlign: "center" },
   button: { width: "100%", maxWidth: 340, height: 52, borderRadius: 10, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", marginTop: 14 },
+  buttonDisabled: { opacity: 0.55 },
   buttonText: { color: "#080a0c", fontSize: 13, fontWeight: "800", letterSpacing: 1 },
-  error: { color: "#ff8585", marginTop: 14, textAlign: "center" },
+  error: { color: "#ff8585", marginTop: 14, textAlign: "center", maxWidth: 360 },
   footer: { color: "#5f686f", fontSize: 11, marginTop: 34, letterSpacing: 1 },
 });
