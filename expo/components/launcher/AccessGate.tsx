@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { validateOnlineLicense } from "@/lib/license";
 import { useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { AppState, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { AppState, Linking, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 const ACCESS_KEY = "nexor/access-v1";
 const TRIAL_MS = 60 * 60 * 1000;
@@ -77,6 +77,14 @@ export function AccessGate({ children }: { children: ReactNode }) {
     });
     return () => sub.remove();
   }, [refresh]);
+
+  const openWifiSettings = async () => {
+    try {
+      await Linking.sendIntent("android.settings.WIFI_SETTINGS");
+    } catch {
+      try { await Linking.sendIntent("android.settings.SETTINGS"); } catch { setMessage("Abra as configurações do Android e conecte-se a uma rede Wi-Fi para ativar seu ID."); }
+    }
+  };
 
   const unlock = async () => {
     if (busy) return;
@@ -173,7 +181,7 @@ const styles = StyleSheet.create({
   brand: { color: "#fff", fontSize: 15, fontWeight: "800", letterSpacing: 7, marginBottom: 22 },
   heading: { color: "#fff", fontSize: 27, fontWeight: "700", textAlign: "center", marginBottom: 12 },
   body: { color: "#aeb4ba", fontSize: 14, textAlign: "center", maxWidth: 420, lineHeight: 21 },
-  input: { width: "100%", maxWidth: 340, height: 54, marginTop: 24, borderWidth: 1, borderColor: "#343a40", borderRadius: 10, color: "#fff", backgroundColor: "#111519", paddingHorizontal: 16, fontSize: 16, textAlign: "center" },
+  wifiNotice: { width: "100%", maxWidth: 420, marginTop: 20, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: "#35414b", backgroundColor: "#10161b", alignItems: "center" },\n  wifiTitle: { color: "#fff", fontSize: 14, fontWeight: "700", textAlign: "center" },\n  wifiBody: { color: "#aeb4ba", fontSize: 12, lineHeight: 18, textAlign: "center", marginTop: 5 },\n  wifiButton: { minHeight: 42, paddingHorizontal: 16, marginTop: 10, borderRadius: 8, backgroundColor: "#29343d", justifyContent: "center", alignItems: "center" },\n  wifiButtonText: { color: "#fff", fontSize: 11, fontWeight: "800", letterSpacing: 0.5 },\n  input: { width: "100%", maxWidth: 340, height: 54, marginTop: 24, borderWidth: 1, borderColor: "#343a40", borderRadius: 10, color: "#fff", backgroundColor: "#111519", paddingHorizontal: 16, fontSize: 16, textAlign: "center" },
   button: { width: "100%", maxWidth: 340, height: 52, borderRadius: 10, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", marginTop: 14 },
   buttonDisabled: { opacity: 0.55 },
   buttonText: { color: "#080a0c", fontSize: 13, fontWeight: "800", letterSpacing: 1 },
