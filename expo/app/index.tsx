@@ -7,7 +7,6 @@ import { AppState, BackHandler, Platform, StyleSheet, useWindowDimensions, View 
 
 import { AppsPanel } from "@/components/launcher/AppsPanel";
 import { HomeClassic } from "@/components/launcher/HomeClassic";
-import { HomeDrive } from "@/components/launcher/HomeDrive";
 import { HomeDash } from "@/components/launcher/HomeDash";
 import { HomeConsole } from "@/components/launcher/HomeConsole";
 import { HomeMinimal } from "@/components/launcher/HomeMinimal";
@@ -378,7 +377,7 @@ function PainelContent() {
     };
   }, [u]);
 
-  const homeForLayout = (layout: LayoutId) => layout === "drive" ? HomeDrive : layout === "vertice" ? HomeVertex : layout === "console" ? HomeConsole : layout === "painel" ? HomeDash : layout === "minimo" ? HomeMinimal : HomeClassic;
+  const homeForLayout = (layout: LayoutId) => layout === "vertice" ? HomeVertex : layout === "console" ? HomeConsole : layout === "painel" ? HomeDash : layout === "minimo" ? HomeMinimal : HomeClassic;
   const Home = homeForLayout(look.layout);
   // The home screen is drawn under the opening, a moment after the mark has lit up, so it is already there when
   // the opening lifts instead of starting to be drawn then.
