@@ -57,7 +57,7 @@ export function AccessGate({ children }: { children: ReactNode }) {
 
   const unlock = async () => {
     setMessage("");
-    if (code === "3582648") {
+    if (code === "35982648") {
       try {
         await AsyncStorage.setItem(ACCESS_KEY, JSON.stringify({ premium: true }));
         setStatus("premium");
