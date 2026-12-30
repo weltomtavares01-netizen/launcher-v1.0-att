@@ -24,9 +24,9 @@ class NexorAppsModule : Module() {
       intents.forEach { intent ->
         @Suppress("DEPRECATION")
         val activities = pm.queryIntentActivities(intent, 0)
-        activities.forEach { info ->
-          val packageName = info.activityInfo?.packageName ?: return@forEach
-          if (packageName == context.packageName || found.containsKey(packageName)) return@forEach
+        activities.forEach activityLoop@ { info ->
+          val packageName = info.activityInfo?.packageName ?: return@activityLoop
+          if (packageName == context.packageName || found.containsKey(packageName)) return@activityLoop
           val label = info.loadLabel(pm)?.toString()?.trim().takeUnless { it.isNullOrBlank() } ?: packageName
           val icon = try {
             drawableToDataUri(info.loadIcon(pm))
