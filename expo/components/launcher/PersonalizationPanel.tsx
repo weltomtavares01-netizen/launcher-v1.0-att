@@ -1,4 +1,4 @@
-import { memo, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 import { startErrand } from "@/lib/away";
@@ -19,6 +19,7 @@ import {
   wallpaperColorOf,
 } from "@/lib/personalization";
 import { pickPhoto } from "@/lib/photo";
+import { deleteOfflineMap, downloadCurrentOfflineArea, listOfflineMaps, requestGpsPermission, resumeOfflineMaps, type OfflineMapSummary } from "@/lib/gps-offline";
 import { useThemeColors } from "@/lib/theme";
 
 import { BrandLogo } from "./BrandMark";
@@ -26,7 +27,7 @@ import { LAUNCHER_FONTS } from "./LauncherText";
 import { useScale } from "./scale";
 import { Icon, Pill, TextButton } from "./ui";
 
-type CustomizeTab = "layout" | "theme" | "colors" | "fonts" | "vehicle";
+type CustomizeTab = "layout" | "theme" | "colors" | "fonts" | "vehicle" | "gps";
 
 export const PersonalizationPanel = memo(function PersonalizationPanel({
   value,
@@ -43,11 +44,66 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   const [vehicleText, setVehicleText] = useState(value.vehicle);
   const [photoFailed, setPhotoFailed] = useState(false);
   const [gridW, setGridW] = useState(0);
+  const [gpsBusy, setGpsBusy] = useState(false);
+  const [gpsProgress, setGpsProgress] = useState(0);
+  const [gpsError, setGpsError] = useState("");
+  const [offlineMaps, setOfflineMaps] = useState<OfflineMapSummary[]>([]);
   const brand = brandOf(value.brand);
   const photoOn = showsPhoto(value);
 
   const update = (patch: Partial<Personalization>) => {
     onChange({ ...value, ...patch });
+  };
+
+  useEffect(() => {
+    if (tab !== "gps") return;
+    let active = true;
+    resumeOfflineMaps()
+      .then(() => listOfflineMaps())
+      .then((maps) => { if (active) setOfflineMaps(maps); })
+      .catch((error) => { if (active) setGpsError(error instanceof Error ? error.message : "Não foi possível carregar os mapas."); });
+    return () => { active = false; };
+  }, [tab]);
+
+  const enableGps = async () => {
+    setGpsBusy(true);
+    setGpsError("");
+    try {
+      const granted = await requestGpsPermission();
+      if (!granted) throw new Error("Permissão de localização negada. Ative a localização nas configurações do Android.");
+      update({ gpsEnabled: true });
+    } catch (error) {
+      setGpsError(error instanceof Error ? error.message : "Não foi possível ativar o GPS neste aparelho.");
+    } finally {
+      setGpsBusy(false);
+    }
+  };
+
+  const downloadMap = async () => {
+    setGpsBusy(true);
+    setGpsProgress(0);
+    setGpsError("");
+    try {
+      await downloadCurrentOfflineArea((progress, error) => {
+        setGpsProgress(progress);
+        if (error) setGpsError(error);
+      });
+      const maps = await listOfflineMaps();
+      setOfflineMaps(maps);
+    } catch (error) {
+      setGpsError(error instanceof Error ? error.message : "Falha ao baixar o mapa offline.");
+    } finally {
+      setGpsBusy(false);
+    }
+  };
+
+  const removeMap = async (id: string) => {
+    try {
+      await deleteOfflineMap(id);
+      setOfflineMaps(await listOfflineMaps());
+    } catch (error) {
+      setGpsError(error instanceof Error ? error.message : "Não foi possível excluir o mapa.");
+    }
   };
 
   const renameVehicle = (typed: string) => {
@@ -66,7 +122,7 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
   // The drawing of each layout is sized from the card that holds it, so it never spills over the next card.
   const sketchW = gridW > 0 ? Math.max(0, Math.floor(gridW * 0.485) - 2 * s.px(7) - 4) : 0;
 
-  const tabButton = (id: CustomizeTab, label: string, icon: "rectangle.grid.2x2" | "circle.lefthalf.filled" | "paintpalette" | "textformat" | "car") => {
+  const tabButton = (id: CustomizeTab, label: string, icon: "rectangle.grid.2x2" | "circle.lefthalf.filled" | "paintpalette" | "textformat" | "car" | "location.fill") => {
     const selected = tab === id;
     return (
       <Pressable
@@ -160,6 +216,7 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
         {tabButton("colors", "Cores", "paintpalette")}
         {tabButton("fonts", "Fontes", "textformat")}
         {tabButton("vehicle", "Veículo", "car")}
+        {tabButton("gps", "GPS", "location.fill")}
       </View>
 
       <ScrollView
@@ -198,6 +255,58 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
                 );
               })}
             </View>
+          </>
+        ) : null}
+
+        {tab === "gps" ? (
+          <>
+            {sectionHeading("GPS e mapas offline", "Ative sua localização e salve uma área para usar o mapa sem internet.")}
+            <View style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: s.px(10), padding: s.px(10), gap: s.px(7) }}>
+              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: s.px(8) }}>
+                <View style={{ flex: 1 }}>
+                  <Text className="font-semibold text-foreground" style={{ fontSize: s.type(12, 9) }}>Localização GPS</Text>
+                  <Text className="text-muted-foreground" style={{ fontSize: s.type(9, 7) }}>{value.gpsEnabled ? "Ativa: o mapa acompanha o veículo." : "Desativada: o mapa aparece sem rastrear sua posição."}</Text>
+                </View>
+                <Pressable accessibilityRole="button" disabled={gpsBusy} onPress={() => value.gpsEnabled ? update({ gpsEnabled: false }) : void enableGps()} style={{ minHeight: s.tap(36), paddingHorizontal: s.px(12), borderRadius: s.px(8), justifyContent: "center", backgroundColor: value.gpsEnabled ? colors.primary : colors.secondary, opacity: gpsBusy ? 0.5 : 1 }}>
+                  <Text style={{ color: value.gpsEnabled ? colors.primaryForeground : colors.foreground, fontSize: s.type(10, 8), fontWeight: "700" }}>{gpsBusy ? "Aguarde..." : value.gpsEnabled ? "Desativar" : "Ativar GPS"}</Text>
+                </Pressable>
+              </View>
+            </View>
+
+            <View style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: s.px(10), padding: s.px(10), gap: s.px(7) }}>
+              <Text className="font-semibold text-foreground" style={{ fontSize: s.type(12, 9) }}>Mapas para uso offline</Text>
+              <Text className="text-muted-foreground" style={{ fontSize: s.type(9, 7), lineHeight: s.type(13, 9) }}>Baixe uma área próxima à sua localização atual antes de sair. O mapa salvo funciona sem internet. O tamanho varia conforme a região e os detalhes disponíveis.</Text>
+              <Pressable accessibilityRole="button" disabled={!value.gpsEnabled || gpsBusy} onPress={() => void downloadMap()} style={{ minHeight: s.tap(42), paddingHorizontal: s.px(12), borderRadius: s.px(8), alignItems: "center", justifyContent: "center", backgroundColor: colors.primary, opacity: !value.gpsEnabled || gpsBusy ? 0.45 : 1 }}>
+                <Text style={{ color: colors.primaryForeground, fontSize: s.type(10, 8), fontWeight: "700" }}>{gpsBusy ? "Processando..." : "Baixar mapa da região atual"}</Text>
+              </Pressable>
+              {gpsProgress > 0 && gpsProgress < 100 ? (
+                <View style={{ height: s.px(6), borderRadius: s.px(4), overflow: "hidden", backgroundColor: colors.secondary }}>
+                  <View style={{ width: gpsProgress + "%", height: "100%", backgroundColor: colors.primary }} />
+                </View>
+              ) : null}
+              {gpsProgress === 100 ? <Text className="text-muted-foreground" style={{ fontSize: s.type(9, 7) }}>Download concluído.</Text> : null}
+              {!value.gpsEnabled ? <Text className="text-muted-foreground" style={{ fontSize: s.type(9, 7) }}>Ative o GPS para identificar a região que será baixada.</Text> : null}
+              <Text className="text-muted-foreground" style={{ fontSize: s.type(8, 7), lineHeight: s.type(11, 8) }}>Limites do provedor: até 3.000 tiles e 50 MB por área. A Nexor limita o zoom e o tamanho da região para reduzir o consumo.</Text>
+            </View>
+
+            {offlineMaps.length > 0 ? (
+              <View style={{ gap: s.px(6) }}>
+                <Text className="font-semibold text-foreground" style={{ fontSize: s.type(11, 8) }}>Mapas salvos</Text>
+                {offlineMaps.map((map) => (
+                  <View key={map.id} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: s.px(8), backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: s.px(8), padding: s.px(8) }}>
+                    <View style={{ flex: 1 }}>
+                      <Text className="text-foreground" style={{ fontSize: s.type(10, 8), fontWeight: "600" }}>Região offline</Text>
+                      <Text className="text-muted-foreground" style={{ fontSize: s.type(8, 7) }}>{map.state === "complete" ? "Disponível sem internet" : map.progress > 0 ? "Download " + map.progress + "%" : "Download pendente ou em andamento"}</Text>
+                    </View>
+                    <Pressable accessibilityRole="button" onPress={() => void removeMap(map.id)} style={{ minHeight: s.tap(32), paddingHorizontal: s.px(9), justifyContent: "center", borderRadius: s.px(7), backgroundColor: colors.secondary }}>
+                      <Text className="text-foreground" style={{ fontSize: s.type(9, 7) }}>Excluir</Text>
+                    </Pressable>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+            {gpsError ? <Text style={{ color: colors.destructive, fontSize: s.type(9, 7), lineHeight: s.type(12, 8) }}>{gpsError}</Text> : null}
+            <Text className="text-muted-foreground" style={{ fontSize: s.type(8, 7), lineHeight: s.type(11, 8) }}>O mapa offline fornece cartografia e sua posição GPS. Rotas curva a curva e instruções de voz não estão incluídas nesta versão.</Text>
           </>
         ) : null}
 
