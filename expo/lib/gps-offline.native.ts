@@ -4,7 +4,7 @@ TransformRequestManager.addHeader({
   id: "nexor-openfreemap-user-agent",
   name: "User-Agent",
   value: "NexorLauncher/1.0",
-  match: /tiles\\.openfreemap\\.org/,
+  match: /tiles\.openfreemap\.org/,
 });
 
 export const GPS_MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
