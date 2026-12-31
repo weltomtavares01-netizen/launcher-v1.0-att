@@ -36,6 +36,7 @@
     "expo-haptics": "~58.0.8",
     "expo-image": "~58.0.19",
     "expo-linear-gradient": "~58.0.4",
+    "@maplibre/maplibre-react-native": "^11.5.0",
     "expo-linking": "~58.0.17",
     "expo-mesh-gradient": "~58.0.4",
     "expo-notifications": "~58.1.12",

@@ -180,6 +180,8 @@ export const LAYOUTS = [
   { id: "minimo", name: "Minimalista", note: "Relógio grande, música em uma linha, atalhos em barra" },
   { id: "painel", name: "Painel", note: "Barra lateral, atalhos em blocos, estilo CarPlay" },
   { id: "vertice", name: "Vértice", note: "Atalhos em destaque e central de música vertical" },
+  { id: "drive", name: "Drive", note: "Painel automotivo com atalhos e player" },
+  { id: "gps", name: "Nexor Drive GPS", note: "Mapa integrado com localização e mapas offline" },
 ] as const;
 
 export type LayoutId = (typeof LAYOUTS)[number]["id"];
@@ -264,9 +266,9 @@ export function otherMode(mode: Mode): Mode {
  * `brand` is null when the owner wants no mark beside the name. `photo` is the owner's own picture, kept on the
  * device; while `photoOn` it takes the place of the theme's wallpaper, and the theme still gives the colors.
  */
-export type Personalization = { brand: string | null; vehicle: string; vehicleModel: string; vehicleGeneration: string; theme: ThemeId; mode: Mode; layout: LayoutId; buttonColor: ButtonColorId; wallpaperColor: WallpaperColorId; photo: string | null; photoOn: boolean; fontFamily: LauncherFontId; fontScale: number };
+export type Personalization = { brand: string | null; vehicle: string; vehicleModel: string; vehicleGeneration: string; theme: ThemeId; mode: Mode; layout: LayoutId; buttonColor: ButtonColorId; wallpaperColor: WallpaperColorId; photo: string | null; photoOn: boolean; fontFamily: LauncherFontId; fontScale: number; gpsEnabled: boolean };
 
-export const DEFAULT_PERSONALIZATION: Personalization = { brand: "renault", vehicle: "LOGAN", vehicleModel: "Logan", vehicleGeneration: "2011–2013", theme: "colmeia", mode: "escuro", layout: "classico", buttonColor: "tema", wallpaperColor: "tema", photo: null, photoOn: false, fontFamily: "inter", fontScale: 1 };
+export const DEFAULT_PERSONALIZATION: Personalization = { brand: "renault", vehicle: "LOGAN", vehicleModel: "Logan", vehicleGeneration: "2011–2013", theme: "colmeia", mode: "escuro", layout: "classico", buttonColor: "tema", wallpaperColor: "tema", photo: null, photoOn: false, fontFamily: "inter", fontScale: 1, gpsEnabled: false };
 
 /** The owner's picture is the background only while there is one and it is switched on. */
 export function showsPhoto(look: Pick<Personalization, "photo" | "photoOn">): boolean {
@@ -300,13 +302,14 @@ export function restorePersonalization(raw: unknown): Personalization {
     vehicleGeneration: typeof saved.vehicleGeneration === "string" ? saved.vehicleGeneration : DEFAULT_PERSONALIZATION.vehicleGeneration,
     theme: THEMES.some((theme) => theme.id === saved.theme) ? (saved.theme as ThemeId) : DEFAULT_PERSONALIZATION.theme,
     mode: saved.mode === "claro" ? "claro" : "escuro",
-    layout: saved.layout === "mylink" || saved.layout === "chevrolet" || saved.layout === "drive" ? DEFAULT_PERSONALIZATION.layout : LAYOUTS.some((layout) => layout.id === saved.layout) ? (saved.layout as LayoutId) : DEFAULT_PERSONALIZATION.layout,
+    layout: saved.layout === "mylink" || saved.layout === "chevrolet" ? "drive" : LAYOUTS.some((layout) => layout.id === saved.layout) ? (saved.layout as LayoutId) : DEFAULT_PERSONALIZATION.layout,
     buttonColor: BUTTON_COLORS.some((choice) => choice.id === saved.buttonColor) ? (saved.buttonColor as ButtonColorId) : DEFAULT_PERSONALIZATION.buttonColor,
     wallpaperColor: WALLPAPER_COLORS.some((choice) => choice.id === saved.wallpaperColor) ? (saved.wallpaperColor as WallpaperColorId) : DEFAULT_PERSONALIZATION.wallpaperColor,
     photo,
     photoOn: photo !== null && saved.photoOn === true,
     fontFamily: ["inter", "rajdhani", "orbitron", "exo2", "spaceGrotesk", "montserrat"].includes(String(saved.fontFamily)) ? (saved.fontFamily as LauncherFontId) : DEFAULT_PERSONALIZATION.fontFamily,
     fontScale: typeof saved.fontScale === "number" && Number.isFinite(saved.fontScale) ? Math.max(0.85, Math.min(1.2, saved.fontScale)) : DEFAULT_PERSONALIZATION.fontScale,
+    gpsEnabled: saved.gpsEnabled === true,
   };
 }
 

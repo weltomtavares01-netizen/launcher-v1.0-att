@@ -60,8 +60,8 @@ test("home button colors are saved, restored and safely fall back to the theme a
   expect(BUTTON_COLORS).toHaveLength(9);
 });
 
-test("all six home layouts are kept, with classic as the default and the chosen one restored after a restart", () => {
-  expect(LAYOUTS.map((layout) => layout.id)).toEqual(["classico", "console", "minimo", "painel", "vertice", "drive"]);
+test("all seven home layouts are kept, with classic as the default and the chosen one restored after a restart", () => {
+  expect(LAYOUTS.map((layout) => layout.id)).toEqual(["classico", "console", "minimo", "painel", "vertice", "drive", "gps"]);
   expect(DEFAULT_PERSONALIZATION.layout).toBe("classico");
   // Saved before the second layout existed.
   expect(restorePersonalization({ brand: "fiat", vehicle: "UNO", theme: "preto" }).layout).toBe("classico");
@@ -70,9 +70,12 @@ test("all six home layouts are kept, with classic as the default and the chosen 
   expect(restorePersonalization({ layout: "painel" }).layout).toBe("painel");
   expect(restorePersonalization({ layout: "vertice" }).layout).toBe("vertice");
   expect(restorePersonalization({ layout: "drive" }).layout).toBe("drive");
+  expect(restorePersonalization({ layout: "gps" }).layout).toBe("gps");
   // Older saved choices are migrated to the single remaining automotive layout.
   expect(restorePersonalization({ layout: "chevrolet" }).layout).toBe("drive");
   expect(restorePersonalization({ layout: "mylink" }).layout).toBe("drive");
+  expect(restorePersonalization({ layout: "gps", gpsEnabled: true })).toMatchObject({ layout: "gps", gpsEnabled: true });
+  expect(DEFAULT_PERSONALIZATION.gpsEnabled).toBe(false);
   expect(restorePersonalization({ layout: "outro" }).layout).toBe("classico");
 });
 
