@@ -603,6 +603,30 @@ function LayoutSketch({ layout, width, selected }: { layout: LayoutId; width: nu
           </View>
         </>
 
+      ) : layout === "gps" ? (
+        <>
+          <View className="flex-1 overflow-hidden" style={[card, { backgroundColor: "#17212a", padding: 6 * u, gap: 5 * u }]}>
+            <View className="flex-row items-center justify-between">
+              {line(42, 5, "#e8eef4")}
+              {line(18, 5, "#7dc9a8")}
+            </View>
+            <View className="flex-1 flex-row" style={{ gap: 5 * u }}>
+              <View className="flex-1 rounded-md" style={{ backgroundColor: "#263b43", overflow: "hidden", justifyContent: "center", alignItems: "center" }}>
+                <View style={{ width: "70%", height: 2 * u, backgroundColor: "#a4c2b1", transform: [{ rotate: "-25deg" }] }} />
+                <View style={{ position: "absolute", width: 7 * u, height: 7 * u, borderRadius: 5 * u, backgroundColor: "#e7f2ed" }} />
+              </View>
+              <View className="justify-around" style={{ width: 42 * u }}>
+                {tile(0, 9)}
+                {tile(1, 9)}
+                {tile(2, 9)}
+              </View>
+            </View>
+          </View>
+          <View className="flex-row items-center justify-between">
+            {line(42, 4, colors.mutedForeground)}
+            {line(22, 4, colors.primary)}
+          </View>
+        </>
       ) : layout === "drive" ? (
         <>
           <View className="flex-row items-center justify-between">
