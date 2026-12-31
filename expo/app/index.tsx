@@ -40,6 +40,7 @@ import {
 } from "@/lib/launcher";
 import { brandOf, colorsOf, colorsWithButtonColor, DEFAULT_PERSONALIZATION, otherMode, type LayoutId, type Personalization, restorePersonalization, showsPhoto, themeOf, wallpaperColorOf, withAlpha } from "@/lib/personalization";
 import { forgetPhoto } from "@/lib/photo";
+import { requestGpsPermission } from "@/lib/gps-offline";
 import { addApp, assign, BUILTINS, DEFAULT_SLOTS, isFixed, keepOriginalLooks, matchApps, replaceApp, restoreSlots, preferredVideoApp, type Slot, slotLabel } from "@/lib/shortcuts";
 import { setThemeColors, ThemeColorsScope } from "@/lib/theme";
 import { themeVarsOf } from "@/lib/theme-vars";
@@ -339,7 +340,15 @@ function PainelContent() {
   // A biblioteca de pastas e músicas fica no botão próprio dentro do player.
   const openPlayer = () => setPanel({ kind: "playing" });
   const toggleMode = () => saveLook({ ...look, mode: otherMode(look.mode) });
-  const toggleGps = () => saveLook({ ...look, gpsEnabled: !look.gpsEnabled });
+  const toggleGps = async () => {
+    if (look.gpsEnabled) {
+      saveLook({ ...look, gpsEnabled: false });
+      return;
+    }
+    const granted = await requestGpsPermission().catch(() => false);
+    if (granted) saveLook({ ...look, gpsEnabled: true });
+    else toast.show({ message: "Permita o acesso à localização para ativar o GPS." });
+  };
   const openPersonalization = () => {
     tick();
     setMenu(null);
