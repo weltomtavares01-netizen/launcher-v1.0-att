@@ -286,7 +286,7 @@ export const PersonalizationPanel = memo(function PersonalizationPanel({
               ) : null}
               {gpsProgress === 100 ? <Text className="text-muted-foreground" style={{ fontSize: s.type(9, 7) }}>Download concluído.</Text> : null}
               {!value.gpsEnabled ? <Text className="text-muted-foreground" style={{ fontSize: s.type(9, 7) }}>Ative o GPS para identificar a região que será baixada.</Text> : null}
-              <Text className="text-muted-foreground" style={{ fontSize: s.type(8, 7), lineHeight: s.type(11, 8) }}>Limites do provedor: até 3.000 tiles e 50 MB por área. A Nexor limita o zoom e o tamanho da região para reduzir o consumo.</Text>
+              <Text className="text-muted-foreground" style={{ fontSize: s.type(8, 7), lineHeight: s.type(11, 8) }}>Limites do provedor: até 3.000 tiles e 50 MB por área. A Nexor aplica um teto conservador de 2.000 tiles por instalação e limita a região e o zoom para reduzir o consumo.</Text>
             </View>
 
             {offlineMaps.length > 0 ? (
