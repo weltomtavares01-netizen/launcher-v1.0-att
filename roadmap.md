@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Regenerate `expo/bun.lock` after adding MapLibre, then run the repository validation workflow (unit tests, TypeScript, lint, web export and Android APK build) before merging the GPS feature.
+
 - [ ] Nexor Drive GPS: verify MapLibre rendering, GPS permission/position tracking, offline region download/resume/delete and airplane-mode rendering on Android head units. OpenFreeMap offline downloads must remain within 3,000 tiles and 50 MB per user-triggered area. Physical-device verification is required.
 
 - [ ] Check on an Android device after a new installation: default shortcuts (Vídeo, CarPlay, Rádio, Equalizador, Pastas) finding their apps by name, replacing a shortcut with an installed app, HOME button and default-home prompt, app list and opening apps, storage picker with the USB drive, playback and background sound, and the start: black system screen instead of white, then the chosen maker's mark, how long it takes on the head unit, and the app list kept between starts (icons on the home screen at once, a newly installed app showing up without a restart). Waits on the owner installing it; nothing here can run Android.
