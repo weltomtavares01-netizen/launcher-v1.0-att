@@ -11,6 +11,8 @@ import { HomeDash } from "@/components/launcher/HomeDash";
 import { HomeConsole } from "@/components/launcher/HomeConsole";
 import { HomeMinimal } from "@/components/launcher/HomeMinimal";
 import { HomeVertex } from "@/components/launcher/HomeVertex";
+import { HomeDrive } from "@/components/launcher/HomeDrive";
+import { HomeGps } from "@/components/launcher/HomeGps";
 import { MusicPanel, type MusicTab } from "@/components/launcher/MusicPanel";
 import { NowPlayingPanel } from "@/components/launcher/NowPlayingPanel";
 import { PersonalizationPanel } from "@/components/launcher/PersonalizationPanel";
@@ -337,14 +339,16 @@ function PainelContent() {
   // A biblioteca de pastas e músicas fica no botão próprio dentro do player.
   const openPlayer = () => setPanel({ kind: "playing" });
   const toggleMode = () => saveLook({ ...look, mode: otherMode(look.mode) });
+  const toggleGps = () => saveLook({ ...look, gpsEnabled: !look.gpsEnabled });
   const openPersonalization = () => {
     tick();
     setMenu(null);
     setPanel({ kind: "personalize", from: null });
   };
-  const homeActions = useRef({ play, setDefault, openPlayer, toggleMode, openPersonalization });
-  homeActions.current = { play, setDefault, openPlayer, toggleMode, openPersonalization };
+  const homeActions = useRef({ play, setDefault, openPlayer, toggleMode, toggleGps, openPersonalization });
+  homeActions.current = { play, setDefault, openPlayer, toggleMode, toggleGps, openPersonalization };
   const onToggleMode = useCallback(() => homeActions.current.toggleMode(), []);
+  const onToggleGps = useCallback(() => homeActions.current.toggleGps(), []);
   const onCustomize = useCallback(() => homeActions.current.openPersonalization(), []);
   const onPlay = useCallback(() => homeActions.current.play(), []);
   const onSetDefault = useCallback(() => void homeActions.current.setDefault(), []);
@@ -377,7 +381,7 @@ function PainelContent() {
     };
   }, [u]);
 
-  const homeForLayout = (layout: LayoutId) => layout === "vertice" ? HomeVertex : layout === "console" ? HomeConsole : layout === "painel" ? HomeDash : layout === "minimo" ? HomeMinimal : HomeClassic;
+  const homeForLayout = (layout: LayoutId) => layout === "gps" ? HomeGps : layout === "drive" ? HomeDrive : layout === "vertice" ? HomeVertex : layout === "console" ? HomeConsole : layout === "painel" ? HomeDash : layout === "minimo" ? HomeMinimal : HomeClassic;
   const Home = homeForLayout(look.layout);
   // The home screen is drawn under the opening, a moment after the mark has lit up, so it is already there when
   // the opening lifts instead of starting to be drawn then.
@@ -475,6 +479,8 @@ function PainelContent() {
                       onPlayer={onPlayer}
                       onOpenSlot={onOpenSlot}
                       onHoldSlot={onHoldSlot}
+                      gpsEnabled={look.gpsEnabled}
+                      onToggleGps={onToggleGps}
                     />
                     </LauncherFontScope>
                   </View>
