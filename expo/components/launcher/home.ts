@@ -35,4 +35,6 @@ export type HomeProps = {
   onPlayer: () => void;
   onOpenSlot: (slot: Slot, index: number) => void;
   onHoldSlot: (slot: Slot, index: number) => void;
+  gpsEnabled: boolean;
+  onToggleGps: () => void;
 };
