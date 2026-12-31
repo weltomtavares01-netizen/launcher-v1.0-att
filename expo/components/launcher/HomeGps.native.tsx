@@ -1,5 +1,5 @@
-import { Camera, Map, UserLocation } from "@maplibre/maplibre-react-native";
-import { memo, useRef } from "react";
+import { Camera, LocationManager, Map, UserLocation } from "@maplibre/maplibre-react-native";
+import { memo, useEffect, useRef } from "react";
 import { Pressable, View } from "react-native";
 import { trackTitle } from "@/lib/media-files";
 import { useThemeColors } from "@/lib/theme";
@@ -23,6 +23,11 @@ export const HomeGps = memo(function HomeGps({
   const s = useScale();
   const colors = useThemeColors();
   const camera = useRef<any>(null);
+  useEffect(() => {
+    if (!gpsEnabled) return;
+    void LocationManager.start();
+    return () => { void LocationManager.stop(); };
+  }, [gpsEnabled]);
   const mapWidth = width * 0.68;
   const sideWidth = width - mapWidth;
   const song = music.track ? trackTitle(music.track) : "Nenhuma música selecionada";
