@@ -27,7 +27,7 @@ export async function downloadCurrentOfflineArea(onProgress: (progress: number, 
   const latDelta = 0.055;
   const lonDelta = Math.min(0.12, latDelta / Math.max(0.25, Math.cos((latitude * Math.PI) / 180)));
 
-  await OfflineManager.setTileCountLimit(3000);
+  await OfflineManager.setTileCountLimit(2000);
   OfflineManager.setProgressEventThrottle(1000);
 
   const pack = await OfflineManager.createPack(
