@@ -1,4 +1,11 @@
-import { LocationManager, OfflineManager } from "@maplibre/maplibre-react-native";
+import { LocationManager, OfflineManager, TransformRequestManager } from "@maplibre/maplibre-react-native";
+
+TransformRequestManager.addHeader({
+  id: "nexor-openfreemap-user-agent",
+  name: "User-Agent",
+  value: "NexorLauncher/1.0",
+  match: /tiles\\.openfreemap\\.org/,
+});
 
 export const GPS_MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 
