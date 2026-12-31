@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Nexor Drive GPS: verify MapLibre rendering, GPS permission/position tracking, offline region download/resume/delete and airplane-mode rendering on Android head units. OpenFreeMap offline downloads must remain within 3,000 tiles and 50 MB per user-triggered area. Physical-device verification is required.
+
 - [ ] Check on an Android device after a new installation: default shortcuts (Vídeo, CarPlay, Rádio, Equalizador, Pastas) finding their apps by name, replacing a shortcut with an installed app, HOME button and default-home prompt, app list and opening apps, storage picker with the USB drive, playback and background sound, and the start: black system screen instead of white, then the chosen maker's mark, how long it takes on the head unit, and the app list kept between starts (icons on the home screen at once, a newly installed app showing up without a restart). Waits on the owner installing it; nothing here can run Android.
 - [ ] Check on the Android device after a new installation: − and + on the home screen changing the device's media volume (Android's volume bar shows), with another app playing too.
 - [ ] Check on the Android device after a new installation: no Android bar at the top (some head units keep their own bar whatever the app asks), and the large player opened from the home card, with the cover and a touch on the bar moving the song.
